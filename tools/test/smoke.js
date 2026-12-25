@@ -63,6 +63,12 @@ fs.mkdirSync(OUT, { recursive: true });
   await m.click("[data-go]"); await m.waitForSelector(".windows"); await m.waitForTimeout(900); await shot(m, "4-maker");
   await m.click("#share"); await m.waitForTimeout(200); const link = await m.evaluate(() => navigator.clipboard.readText());
   ok("share copies an invite link", /#join-[A-Z2-9]{10}$/.test(link));
+  const before = m.url();
+  await m.evaluate(() => { window.seen = []; const r = history.replaceState.bind(history); history.replaceState = (...a) => { seen.push(String(a[2])); r(...a); }; navigator.share = async d => { window.shared = { ...d, at: location.href }; }; });
+  await m.click("#share"); await m.waitForFunction(() => window.shared);
+  const s = await m.evaluate(() => ({ ...shared, seen }));
+  ok("the share sheet gets the invite, after its address was held for the icon", s.url === link && s.seen[0] === link);
+  ok("the page keeps its own address", s.at === before && m.url() === before && await m.locator(".windows").count() === 1);
 
   const l = await phone("de-AT", true);
   const wire = []; l.on("response", async r => { if (/firestore/.test(r.url())) wire.push(await r.text().catch(() => "")); });

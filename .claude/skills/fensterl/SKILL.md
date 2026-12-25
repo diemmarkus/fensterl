@@ -19,3 +19,7 @@ Before every commit: `python3 tools/bump-version.py`, `sh tools/test/run.sh`. If
 ## Look
 
 After Otto Wagner, at Markus's request (a first Secession version with the gold dome was not what Markus meant): the rose tiles, straight windows and lion cornice of the Majolikahaus, the green ironwork and gilded sunflowers of the Stadtbahn, the bolted slabs of the Postsparkasse. All drawn in `scenes.js`, one stylised plant per month behind the windows. Federo for headings. Green, ivory, gold; rose only in the ornament and on tickets.
+
+## Shared domain
+
+Every app on `diemmarkus.github.io` shares one host. Chrome's Android share sheet shows its stored icon for the exact shared address, else that of any page on the host, so `learnIcon` in `app.js` holds the invite address for a moment before sharing. Don't remove it as dead code.

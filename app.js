@@ -1,7 +1,7 @@
-import * as store from "./store.js?v=8";
-import { t, lang, setLang, locale } from "./i18n.js?v=8";
-import { scene, crown, medallion, vines, garland, railing } from "./scenes.js?v=8";
-import { legalDoc } from "./legal.js?v=8";
+import * as store from "./store.js?v=9";
+import { t, lang, setLang, locale } from "./i18n.js?v=9";
+import { scene, crown, medallion, vines, garland, railing } from "./scenes.js?v=9";
+import { legalDoc } from "./legal.js?v=9";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -69,8 +69,9 @@ const house = items => `<div class="street"><div class="house">${crown()}<div cl
 
 /* ---------- pages ----------
    #c-ID · #c-ID-2027-03 · #join-CODE · #imprint · #privacy */
-const hash = () => location.hash.slice(1);
-const go = (h, replace) => { if (hash() === h) return render(); if (replace || !h) { history[replace ? "replaceState" : "pushState"](null, "", h ? `#${h}` : location.pathname + location.search); render(true); } else location.hash = h; };
+let lent = null; // the page being shown while the address is lent out, see learnIcon
+const hash = () => lent ? lent.hash : location.hash.slice(1);
+const go = (h, replace) => { giveBack(); if (hash() === h) return render(); if (replace || !h) { history[replace ? "replaceState" : "pushState"](null, "", h ? `#${h}` : location.pathname + location.search); render(true); } else location.hash = h; };
 const inviteLink = c => store.demo?.link(c) ?? `${location.origin}${location.pathname}#join-${c.code}`;
 
 function listen(key, begin) {
@@ -104,8 +105,8 @@ function render(moved) {
   if (ym && c.opens[ym] && (mine(c) || isOpen(c, ym))) return pageMonth(c, ym);
   return mine(c) ? pageMaker(c) : pageLoved(c);
 }
-addEventListener("hashchange", () => render(true));
-addEventListener("popstate", () => render(true));
+addEventListener("hashchange", () => { lent = null; render(true); });
+addEventListener("popstate", () => { lent = null; render(true); });
 
 const head = (back, title, right = "") => `<header class="top">${back != null ? iconBtn("back", t("back"), `data-go="${back}"`) : ""}${title}${right}
   <button class="me" id="me" aria-label="${esc(t("menu"))}" aria-haspopup="true">${avatar(store.me)}</button></header>`;
@@ -211,8 +212,25 @@ function pageMaker(c) {
   $("#share").onclick = () => share(c);
   $("#set").onclick = () => settings(c, data);
 }
+// Chrome's share sheet shows the icon it has stored for the shared address. For one it has
+// never opened it takes any page of the same host, so an invite could carry the icon of
+// another app on this domain. Holding the invite address for a moment stores ours for it.
+const iconKnown = new Set();
+async function learnIcon(url) {
+  if (iconKnown.has(url)) return;
+  iconKnown.add(url);
+  lent = { hash: hash(), href: location.href, url };
+  history.replaceState(history.state, "", url);
+  await new Promise(r => setTimeout(r, 400));
+  giveBack();
+}
+function giveBack() {
+  if (lent && location.href === lent.url) history.replaceState(history.state, "", lent.href);
+  lent = null;
+}
 async function share(c) {
   const url = inviteLink(c), text = t("share.text", { name: c.to });
+  if (navigator.share && !store.demo) await learnIcon(url);
   if (navigator.share && !store.demo) { try { return await navigator.share({ text, url }); } catch (e) { if (e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(url); toast(t("share.copied")); } catch { toast(t("share.failed", { url })); }
 }
