@@ -1,7 +1,7 @@
-import * as store from "./store.js?v=4";
-import { t, lang, setLang, locale } from "./i18n.js?v=4";
-import { scene } from "./scenes.js?v=4";
-import { legalDoc } from "./legal.js?v=4";
+import * as store from "./store.js?v=5";
+import { t, lang, setLang, locale } from "./i18n.js?v=5";
+import { scene, crown, medallion } from "./scenes.js?v=5";
+import { legalDoc } from "./legal.js?v=5";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -63,10 +63,9 @@ function avatar(p, cls = "") {
 }
 
 /* ---------- the house ---------- */
-const HEART = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17C1 11 2 4 6 4c2 0 4 2 4 3 0-1 2-3 4-3 4 0 5 7-4 13z" fill="#fff"/></svg>';
-const frame = ym => `<span class="frame"><span class="pic">${scene(ym)}</span><span class="shut l"></span><span class="shut r"></span><span class="knob">${HEART}</span></span>`;
-const house = items => `<div class="street"><div class="house"><div class="roof"></div><div class="cornice"></div><div class="wall"><ul class="windows">${items.map(w => `
-  <li><button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym)}<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span></button></li>`).join("")}</ul></div><div class="base"></div></div><div class="pave"></div></div>`;
+const frame = ym => `<span class="frame"><span class="pic">${scene(ym)}</span><span class="shut l"></span><span class="shut r"></span><span class="knob">${medallion}</span></span>`;
+const house = items => `<div class="street"><div class="house">${crown()}<div class="frieze"><span>${esc(t("house.motto"))}</span></div><div class="wall"><ul class="windows">${items.map(w => `
+  <li><button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym)}<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span></button></li>`).join("")}</ul></div><div class="base"></div></div></div>`;
 
 /* ---------- pages ----------
    #c-ID · #c-ID-2027-03 · #join-CODE · #imprint · #privacy */

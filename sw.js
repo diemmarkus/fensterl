@@ -12,7 +12,7 @@
 //   time: on install, and when a new deploy arrives, before open pages are told about it. So the first
 //   start after a visit, and the reload after an update, need no network at all.
 
-const CACHE = "fensterl-v1"; // a new name drops every old cached file (e.g. after an icon change)
+const CACHE = "fensterl-v2"; // a new name drops every old cached file (e.g. after an icon change)
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(async c => { await c.add("./"); await warm(c, await (await c.match("./")).text()); }).catch(() => {}).then(() => self.skipWaiting()));

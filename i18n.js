@@ -11,6 +11,7 @@ const DICT = {
     "err.save": "Couldn't save that. Check your internet and try again.",
     "setup.title": "Almost there", "setup.text": "Firebase isn't connected yet. Follow the setup steps in the README.",
 
+    "house.motto": "To every month its window",
     "sign.head": "A year of surprises for someone you love",
     "sign.text": "Fill twelve windows with poems, photos, tickets and plans. On the first of each month, the next one opens.",
     "sign.google": "Sign in with Google", "sign.invHead": "Someone made you a calendar",
@@ -60,6 +61,7 @@ const DICT = {
     "err.save": "Speichern hat nicht geklappt. Prüf dein Internet und versuch es nochmal.",
     "setup.title": "Fast fertig", "setup.text": "Firebase ist noch nicht verbunden. Die Schritte stehen im README.",
 
+    "house.motto": "Jedem Monat sein Fenster",
     "sign.head": "Ein Jahr voller Überraschungen für einen lieben Menschen",
     "sign.text": "Fülle zwölf Fenster mit Gedichten, Fotos, Tickets und Plänen. Am Ersten jedes Monats geht das nächste auf.",
     "sign.google": "Mit Google anmelden", "sign.invHead": "Jemand hat dir einen Kalender gemacht",

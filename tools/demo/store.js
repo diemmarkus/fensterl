@@ -29,7 +29,7 @@ const seed = {
   "2027-03": [say("A month in colour", "Ein Monat in Farbe"), [
     { type: "poem", title: say("March", "März"), poem: say("The snow has gone without a word,\nthe courtyard smells of rain.\nI hung my winter coat away\nand walked you home again.", "Der Schnee ist ohne Wort gegangen,\nder Hof riecht nach dem ersten Regen.\nMein Wintermantel hängt im Kasten,\nund ich lauf dir entgegen."), by: "Jonas" },
     { type: "ticket", what: say("The Magic Flute", "Die Zauberflöte"), date: "2027-03-20", time: "19:00", place: "Volksoper", more: say("Two seats in the second row. I kept them secret since autumn.", "Zwei Plätze in der zweiten Reihe. Seit Herbst mein Geheimnis.") },
-    { type: "photo", caption: say("Remember this one? Same boat, same lake, this July.", "Weißt du noch? Gleiches Boot, gleicher See, diesen Juli."), file: { id: "sample", n: 1, name: "lake.jpg", type: "image/jpeg", size: 1 } }]],
+    { type: "photo", caption: say("The poppies behind the house. We go back this July.", "Der Mohn hinterm Haus. Im Juli fahren wir wieder hin."), file: { id: "sample", n: 1, name: "poppies.jpg", type: "image/jpeg", size: 1 } }]],
   "2027-04": [say("Umbrella weather", "Schirmwetter"), [{ type: "note", text: say("A rainy Saturday, a sofa and the film you choose.", "Ein verregneter Samstag, ein Sofa und der Film, den du aussuchst.") }]],
   "2027-06": ["", [{ type: "plan", do: say("Strawberry picking", "Erdbeeren pflücken"), date: "2027-06-12" }]],
 };

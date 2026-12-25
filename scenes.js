@@ -1,36 +1,63 @@
-// What you see through each open window, one small picture per calendar month. viewBox 0 0 60 80.
-const g = (id, a, b) => `<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-const dots = (pts, r, c) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+// What you see through each open window: one plant for every calendar month, drawn flat and
+// symmetrical with gold contours, after the Vienna Secession. viewBox 0 0 60 80.
+const GOLD = "#c9a24b";
+const both = s => `${s}<g transform="matrix(-1 0 0 1 60 0)">${s}</g>`;             // mirrored left and right
+const at = (x, y, s, art, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${art}</g>`;
+const ring = (n, art) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${i * 360 / n})">${art}</g>`).join("");
+const p = (d, fill, more = `stroke="${GOLD}" stroke-width=".7"`) => `<path d="${d}" fill="${fill}" ${more}/>`;
+const line = (d, c, w = 1.4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const dot = (x, y, r, c = GOLD) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 
+// The whiplash stems and leaves most plants share
+const stems = (c, leaf) => both(line("M30 80C30 66 27 58 20 52C12 45 10 38 14 34", c) + p("M30 80C18 76 7 66 5 50C16 54 28 64 30 80z", leaf)) + line("M30 80V34", c, 1.8);
+const blades = (c, leaf) => both(p("M29 80C20 70 13 56 12 38C20 50 28 62 30 80z", leaf) + p("M30 80C26 66 23 54 23 44C28 54 31 66 30 80z", leaf)) + line("M30 80V34", c, 1.8);
+
+const petal5 = c => ring(5, p("M0 0C-7 -4 -7 -12 0 -13C7 -12 7 -4 0 0z", c)) + dot(0, 0, 2.6) + ring(8, dot(0, -4.4, .6));
+const snowdrop = p("M0 0C-3 4 -8 9 -6 16C-3 15 -1 9 0 4C1 9 3 15 6 16C8 9 3 4 0 0z", "#f6f4ea") + p("M0 1C-3 7 -3 12 0 15C3 12 3 7 0 1z", "#fff") + dot(0, 0, 1.8, "#7f9f6a");
+const crocus = p("M0 8C-9 2 -9 -8 -7 -13L-2 -6L0 -15L2 -6L7 -13C9 -8 9 2 0 8z", "#8d79ad") + p("M0 8C-4 1 -3 -8 0 -15C3 -8 4 1 0 8z", "#b8a7cf") + line("M0 2V-7", GOLD, 1.2);
+const tulip = p("M0 9C-10 7 -10 -5 -7 -12C-4 -10 -2 -7 0 -3C2 -7 4 -10 7 -12C10 -5 10 7 0 9z", "#b5533f") + p("M0 9C-5 3 -4 -8 0 -14C4 -8 5 3 0 9z", "#d07d5f");
+const bell = p("M0 0C-4 1 -4 5 -5 7C-3 7.500 -2 6.500 0 7.500C2 6.500 3 7.500 5 7C4 5 4 1 0 0z", "#fbf8ee");
+const rose = `<circle r="11" fill="#b56a72" stroke="${GOLD}" stroke-width=".8"/>` + line("M-9 3C-4 10 7 8 8 0C8 -6 0 -9 -4 -4C-7 1 0 5 3 1C4 -2 0 -3 -1 -1", "#f0d3cf", 1.3) + line("M-6 -7C0 -12 9 -6 9 1", "#f0d3cf", 1.1);
+const poppy = p("M0 0C-14 4 -15 -10 -7 -13C-3 -14 -1 -11 0 -9C1 -11 3 -14 7 -13C15 -10 14 4 0 0z", "#a93e2d") + p("M0 1C-9 8 -15 2 -12 -4C-7 -3 -2 -3 0 1C2 -3 7 -3 12 -4C15 2 9 8 0 1z", "#c45a42") + dot(0, 0, 3, "#25312c") + ring(9, dot(0, -4.600, .6));
+const sunflower = ring(16, p("M0 -5C-2.500 -8 -2 -12 0 -14.500C2 -12 2.500 -8 0 -5z", "#d9a530")) + `<circle r="6.500" fill="#5a4024" stroke="${GOLD}" stroke-width=".8"/>` + ring(8, dot(0, -4, .7)) + ring(4, dot(0, -1.600, .6));
+const ginkgo = p("M0 10C-1 4 -8 2 -13 -3C-10 -10 -4 -12 -1 -11L0 -5L1 -11C4 -12 10 -10 13 -3C8 2 1 4 0 10z", "#d3a63a", 'stroke="#8d6a1d" stroke-width=".7"') + [-8, -4, 4, 8].map(x => line(`M0 7C${x / 4} 2 ${x * .7} -2 ${x} -6`, "#8d6a1d", .6)).join("");
+const lantern = p("M0 -9C-9 -6 -9 5 0 12C9 5 9 -6 0 -9z", "#c9682f") + line("M0 -9V12M0 -9C-5 -4 -5 5 0 12M0 -9C5 -4 5 5 0 12", "#f0c07a", .8);
+const grapes = [[-7, 0], [-2.400, 0], [2.400, 0], [7, 0], [-4.800, 4.600], [0, 4.600], [4.800, 4.600], [-2.400, 9.200], [2.400, 9.200], [0, 13.800]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.800" fill="#5e4a72" stroke="${GOLD}" stroke-width=".6"/>`).join("");
+const vine = p("M0 6C-4 8 -9 7 -11 3L-8 1L-11 -4L-5 -4L-4 -9L0 -6L4 -9L5 -4L11 -4L8 1L11 3C9 7 4 8 0 6z", "#7d8f52");
+const star = ring(8, p("M0 0L-1.400 -4L0 -9L1.400 -4z", GOLD, ""));
+
+// ground, halo behind the plant, plant
 const S = [
-  // January: snow under the moon
-  ['#1d3a78', '#7fa3d8', `<circle cx="42" cy="17" r="8" fill="#fff6d8"/><path d="M0 58q18-14 36-5t24-2v29H0z" fill="#dfeaf8"/><path d="M0 68q22-9 60 0v12H0z" fill="#fff"/><path d="M12 60l7-16 7 16zM14 51l5-14 5 14z" fill="#24508a"/><path d="M19 37l5 14h-5z" fill="#173b6b"/>${dots([[8, 14], [20, 25], [30, 9], [52, 34], [36, 38], [10, 40], [50, 46]], 1.3, '#fff')}`],
-  // February: a heart balloon over the roofs
-  ['#ff9db0', '#ffd9c7', `<path d="M31 48q-4 9 2 15t0 12" fill="none" stroke="#7c1f35" stroke-width="1"/><path d="M31 48C6 32 13 13 24 15c5 1 7 5 7 8 0-3 3-7 8-8 11-1 16 18-8 33z" fill="#d92f4b"/><path d="M31 48c24-15 19-34 8-33 6 7 4 21-8 33z" fill="#ad1f3a"/><path d="M19 22q2-3 5-3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M0 70l10-8 10 8 9-6 9 6 12-10 10 8v12H0z" fill="#8b3350"/>`],
-  // March: crocuses through the last snow
-  ['#a9dcf2', '#eef8f5', `<path d="M0 62q30-10 60 0v18H0z" fill="#fff"/><path d="M0 70q30-6 60 2v8H0z" fill="#79b04f"/>${[[15, 50, 1], [31, 42, 1.25], [47, 52, .9]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 8v18M0 24q-6-4-7-12M0 24q6-4 7-12" stroke="#3f7d34" stroke-width="2" fill="none"/><path d="M-7-6q1 14 7 15 6-1 7-15l-4 4-3-8-3 8z" fill="#8a56c2"/><path d="M0-10l3 8 4-4q-1 14-7 15z" fill="#6a3aa3"/><path d="M-1-3h2v7h-2z" fill="#ffb42e"/></g>`).join('')}`],
-  // April: umbrella in the rain
-  ['#7f9fb8', '#c9dbe0', `<path d="M6 10l-3 8M20 6l-3 8M36 8l-3 8M52 5l-3 8M9 56l-3 8M54 52l-3 8M48 66l-3 8M16 68l-3 8" stroke="#eaf6fb" stroke-width="1.6" stroke-linecap="round"/><path d="M30 22v42q0 6 6 6t5-6" fill="none" stroke="#5b3a29" stroke-width="2.4" stroke-linecap="round"/><path d="M6 44a24 24 0 0 1 48 0q-4-4-8 0-4-4-8 0-4-5-8 0-4-5-8 0-4-4-8 0-4-4-8 0z" fill="#f2b632"/><path d="M30 20a24 24 0 0 1 24 24q-4-4-8 0-4-4-8 0 0-16-8-24z" fill="#d98f1b"/>`],
-  // May: a tree in blossom
-  ['#8fd3ee', '#e7f6df', `<path d="M0 64q30-10 60 0v16H0z" fill="#7dbb52"/><path d="M28 70q3-14 0-26h6q-2 14 2 26z" fill="#6b4430"/><circle cx="21" cy="36" r="14" fill="#ff9fbd"/><circle cx="40" cy="38" r="13" fill="#ef7fa6"/><circle cx="32" cy="24" r="14" fill="#ffb7cd"/>${dots([[24, 20], [36, 28], [18, 36], [42, 40], [30, 38]], 1.8, '#fff')}${dots([[12, 60], [48, 63], [22, 68]], 1.5, '#ff9fbd')}`],
-  // June: strawberries
-  ['#fff1c9', '#ffd98a', `<path d="M30 6q-2 12-12 18M30 6q4 14 12 26" stroke="#4d8a3a" stroke-width="2" fill="none"/>${[[18, 26, 1], [42, 36, 1.15]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-11 4C-13 16-4 27 0 28 4 27 13 16 11 4 7-2-7-2-11 4z" fill="#e2352f"/><path d="M4 0c7 0 9 16-4 28C4 27 13 16 11 4 9 1 7 0 4 0z" fill="#b8221f"/><path d="M-11 4q4-7 11-6 7-1 11 6-5-1-6 1-3-2-5 2-2-4-5-2-1-2-6-1z" fill="#5a9a40"/>${dots([[-5, 10], [2, 9], [-2, 16], [5, 15], [0, 22]], .9, '#ffe08a')}</g>`).join('')}`],
-  // July: sailing
-  ['#59c1ec', '#c8effa', `<circle cx="47" cy="15" r="7" fill="#ffd84d"/><path d="M0 54h60v26H0z" fill="#1f7fb8"/><path d="M29 14v40H10z" fill="#fff"/><path d="M32 20v34h16z" fill="#e4472f"/><path d="M9 57h43q-5 10-10 10H18q-6 0-9-10z" fill="#7a3f22"/><path d="M0 70q8-4 15 0t15 0 15 0 15 0v10H0z" fill="#15608f"/>`],
-  // August: ice cream
-  ['#ff8f66', '#ffd2a1', `<path d="M19 40h22L30 74z" fill="#e0a052"/><path d="M30 40h11L30 74z" fill="#bd7c35"/><path d="M22 46l12 14M27 42l9 11M38 46L28 62" stroke="#a5692a" stroke-width="1"/><circle cx="22" cy="33" r="10" fill="#fff3d6"/><circle cx="38" cy="33" r="10" fill="#e85a7d"/><circle cx="30" cy="20" r="11" fill="#8fd0b5"/><path d="M34 10a11 11 0 0 1 0 20 14 14 0 0 0 0-20z" fill="#66ad92"/><circle cx="30" cy="8" r="3.5" fill="#d3202f"/>`],
-  // September: kite over stubble fields
-  ['#86bfe6', '#f8e7b9', `<path d="M0 60q28-14 60-2v22H0z" fill="#e0a73c"/><path d="M0 70q30-9 60 0v10H0z" fill="#c1812a"/><path d="M36 10l14 14-20 18-6-18z" fill="#e4472f"/><path d="M36 10l14 14-20 18z" fill="#b7311d"/><path d="M36 10l-6 32M24 24h26" stroke="#fff" stroke-width="1"/><path d="M30 42q-10 6-4 13t-12 13" stroke="#24457f" stroke-width="1.4" fill="none"/><path d="M24 48l7 1-5 4zM22 60l7 1-6 3z" fill="#24457f"/>`],
-  // October: pumpkin
-  ['#5d3a6e', '#f0915a', `<path d="M0 62h60v18H0z" fill="#6b3a2a"/><ellipse cx="30" cy="54" rx="22" ry="16" fill="#ee7a1d"/><ellipse cx="30" cy="54" rx="12" ry="16" fill="#ff9636"/><path d="M36 38c14-2 18 28 0 32 8-6 8-26 0-32z" fill="#c95b10"/><path d="M28 40q0-8 6-11l3 3q-4 2-4 8z" fill="#4f6b2a"/><path d="M10 12q6 2 8 9-8 0-8-9zM46 18q-7 1-8 9 8 0 8-9z" fill="#ffc04a"/>`],
-  // November: a candle in the dark
-  ['#152850', '#3a4f7f', `<circle cx="30" cy="28" r="24" fill="#f7b844" opacity=".22"/><circle cx="30" cy="28" r="15" fill="#f9c860" opacity=".35"/><path d="M30 12q9 11 5 18a6 6 0 0 1-10 0q-4-7 5-18z" fill="#ffb02e"/><path d="M30 21q4 5 2 9a3 3 0 0 1-4 0q-2-4 2-9z" fill="#fff3c4"/><path d="M29.200 32h1.600v6h-1.600z" fill="#332"/><path d="M22 38h16v28H22z" fill="#fbeedb"/><path d="M32 38h6v28h-6z" fill="#dcc5a4"/><path d="M12 66h36q-2 8-9 8H21q-7 0-9-8z" fill="#c98a2b"/>`],
-  // December: the tree
-  ['#1b2f63', '#5a5f9c', `<path d="M0 68q30-8 60 0v12H0z" fill="#fff"/><path d="M27 64h6v8h-6z" fill="#6b4430"/><path d="M30 14l11 17h-6l9 15h-6l9 19H13l9-19h-6l9-15h-6z" fill="#2f7d4f"/><path d="M30 14l11 17h-6l9 15h-6l9 19H30z" fill="#1f5e3a"/><path d="M30 5l2.500 6 6.500.5-5 4 1.500 6.500-5.500-3.500-5.500 3.500 1.500-6.500-5-4 6.500-.5z" fill="#ffd04a"/>${dots([[26, 34], [35, 44], [24, 52], [38, 59], [28, 61]], 2, '#e4472f')}${dots([[31, 27], [28, 44], [33, 53], [20, 61]], 1.6, '#ffd04a')}`],
+  ["#33504f", "#6f8b86", stems("#a9bda4", "#6d8c7a") + both(at(14, 33, .72, petal5("#e9ebe4"))) + at(30, 28, 1.150, petal5("#fbfaf4"))],                       // January: hellebore
+  ["#56716a", "#92a89b", blades("#c4d1a8", "#8aa473") + both(line("M30 60C28 44 22 30 14 30", "#c4d1a8") + at(14, 30, .95, snowdrop)) + line("M30 40C30 24 33 18 30 18", "#c4d1a8") + at(30, 18, 1.200, snowdrop)], // February: snowdrop
+  ["#d9d3bd", "#efe9d6", blades("#6f8656", "#89a069") + both(at(14, 36, .8, crocus, -10)) + at(30, 30, 1.200, crocus)],                                        // March: crocus
+  ["#a9bfae", "#d5dfcc", stems("#52714f", "#6c8d62") + both(at(14, 32, .78, tulip, -8)) + at(30, 28, 1.200, tulip)],                                          // April: tulip
+  ["#3f6251", "#6f917a", both(p("M29 80C14 72 4 52 8 24C22 38 31 58 30 80z", "#8fae7b") + line("M29 78C18 66 12 50 11 32", "#c9d8a6", .8)) + line("M30 78C30 50 30 34 30 14", "#dbe6c0") + both([[22, 24], [20, 36], [22, 48]].map(([x, y]) => line(`M30 ${y - 6}Q24 ${y - 7} ${x} ${y}`, "#dbe6c0", .9) + at(x, y, 1, bell)).join("")) + at(30, 12, .9, bell)], // May: lily of the valley
+  ["#dfd6c4", "#f3ecdd", stems("#5f7a5b", "#7c9670") + both(at(14, 33, .72, rose)) + at(30, 27, 1.150, rose)],                                                 // June: rose
+  ["#c9b98a", "#eadfb9", stems("#5d7048", "#7d8f5c") + both(at(14, 34, .7, poppy)) + at(30, 29, 1.150, poppy)],                                               // July: poppy
+  ["#4d7280", "#86a6ab", stems("#a9b86f", "#7f9854") + both(at(13, 36, .62, sunflower)) + at(30, 27, 1.180, sunflower)],                                       // August: sunflower
+  ["#cfc39d", "#ece3c4", line("M30 80C26 60 34 40 30 8", "#6b5136", 2) + both(line("M30 24C20 22 12 26 13 34", "#6b5136", 1.200) + at(13, 38, .9, grapes) + at(15, 24, .8, vine)) + at(30, 46, 1.100, grapes) + at(30, 20, 1.200, vine)], // September: grapes
+  ["#5c3b36", "#96685a", both(line("M30 80C30 60 22 52 14 44", "#d8b97a") + line("M30 66C30 50 22 34 14 22", "#d8b97a") + at(14, 42, .8, ginkgo, -28) + at(15, 20, .75, ginkgo, -20)) + line("M30 80V34", "#d8b97a", 1.800) + at(30, 30, 1.150, ginkgo)], // October: ginkgo
+  ["#2c3a4c", "#5d6e80", both(line("M30 80C30 56 20 48 13 30", "#a3a879") + at(13, 38, .85, lantern) + p("M28 74C18 72 12 64 11 56C20 58 27 64 28 74z", "#77865f")) + line("M30 80C31 50 29 30 30 14", "#a3a879", 1.800) + at(30, 28, 1.200, lantern)], // November: physalis
+  ["#1f3a35", "#48675c", line("M30 80V20", "#8d6a3a", 2.200) + both([28, 38, 48, 58, 68].map((y, i) => p(`M30 ${y - 10}C${26 - i * 2} ${y - 2} ${22 - i * 3.500} ${y + 1} ${20 - i * 4} ${y}C${22 - i * 3} ${y + 5} ${27 - i} ${y + 4} 30 ${y + 3}z`, i % 2 ? "#4f7a62" : "#3f6852") + dot(21 - i * 3.800, y + 4, 1.500)).join("")) + [34, 45, 56, 67].map(y => dot(30, y, 1.200)).join("") + at(30, 14, 1, star)], // December: the tree
 ];
 
 export function scene(ym) {
-  const m = Number(ym.slice(5)) - 1;
-  const [a, b, art] = S[m];
-  return `<svg viewBox="0 0 60 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${g('sky' + m, a, b)}</defs><rect width="60" height="80" fill="url(#sky${m})"/>${art}</svg>`;
+  const [ground, halo, art] = S[Number(ym.slice(5)) - 1];
+  return `<svg viewBox="0 0 60 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${ground}" d="M0 0h60v80H0z"/><circle cx="30" cy="29" r="23" fill="${halo}" stroke="${GOLD}" stroke-width=".9"/><circle cx="30" cy="29" r="25.500" fill="none" stroke="${GOLD}" stroke-width=".5"/>${art}</svg>`;
+}
+
+// The gilded medallion on closed shutters
+export const medallion = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11.500" fill="#c9a24b"/><circle r="9.300" fill="none" stroke="#7a5b1c" stroke-width=".8"/>${ring(6, '<path d="M0 -1.500C-3 -3.500 -2.800 -7 0 -8C2.800 -7 3 -3.500 0 -1.500z" fill="#7a5b1c"/>')}<circle r="1.500" fill="#7a5b1c"/></svg>`;
+
+// The top of the house: two pylons and, between them, a dome of gilded laurel leaves
+export function crown() {
+  const leaves = [];
+  for (let r = 0; r < 7; r++) for (let a = 8 + (r % 2) * 5; a <= 172; a += 10.200 - r * .3) {
+    const R = 74 - r * 10, x = 200 - Math.cos(a * Math.PI / 180) * R, y = 100 - Math.sin(a * Math.PI / 180) * R;
+    leaves.push(`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a - 90 + (leaves.length % 3 - 1) * 16).toFixed(0)})" d="M0 -7C5 -3 4 4 0 7C-4 4 -5 -3 0 -7z" fill="${["#c9a24b", "#b18a35", "#dcbc6c"][leaves.length % 3]}"/>`);
+  }
+  const wreath = x => `<g transform="translate(${x} 62)">${ring(14, '<path d="M0 -15C3 -13 3 -9 0 -7C-3 -9 -3 -13 0 -15z" fill="#c9a24b"/>')}</g>`;
+  const pylon = x => `<path d="M${x} 32h70v68h-70z" fill="var(--wall)"/><path d="M${x - 4} 26h78v7h-78z" fill="var(--trim)"/><path d="M${x - 4} 33h78v2h-78z" fill="#c9a24b"/>${wreath(x + 35)}${[-6, 0, 6].map(d => `<path d="M${x + 35 + d} 80v20" stroke="#c9a24b" stroke-width="1.500"/>`).join("")}`;
+  return `<svg class="crown" viewBox="0 0 400 100" aria-hidden="true"><path d="M126 100a74 74 0 0 1 148 0z" fill="#8d6a1d"/>${leaves.join("")}${pylon(56)}${pylon(274)}<path d="M20 78h36v22H20zM344 78h36v22h-36z" fill="var(--wall)"/><path d="M16 74h40v5H16zM344 74h40v5h-40z" fill="var(--trim)"/></svg>`;
 }

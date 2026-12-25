@@ -15,3 +15,7 @@ Sibling of Cartly (diemmarkus/cartly) with the same stack and taste: read its sk
 - Strings in both languages. Markus edits the German himself: keep his wording.
 
 Before every commit: `python3 tools/bump-version.py`, `sh tools/test/run.sh`. If `firestore.rules` changed, give Markus the full block to paste.
+
+## Look
+
+Vienna Secession, at Markus's request ("more grown up", Jugendstil): ivory plaster, gilded laurel dome, patina-green shutters, checkerboard bands, one stylised plant per month (`scenes.js`), Federo for headings. Keep it restrained: dark green, ivory and gold, deep red only for tickets.
