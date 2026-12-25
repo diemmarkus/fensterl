@@ -1,7 +1,7 @@
-import * as store from "./store.js?v=6";
-import { t, lang, setLang, locale } from "./i18n.js?v=6";
-import { scene, crown, medallion } from "./scenes.js?v=6";
-import { legalDoc } from "./legal.js?v=6";
+import * as store from "./store.js?v=8";
+import { t, lang, setLang, locale } from "./i18n.js?v=8";
+import { scene, crown, medallion, vines, garland, railing } from "./scenes.js?v=8";
+import { legalDoc } from "./legal.js?v=8";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,8 +64,8 @@ function avatar(p, cls = "") {
 
 /* ---------- the house ---------- */
 const frame = ym => `<span class="frame"><span class="pic">${scene(ym)}</span><span class="shut l"></span><span class="shut r"></span><span class="knob">${medallion}</span></span>`;
-const house = items => `<div class="street"><div class="house">${crown()}<div class="frieze"><span>${esc(t("house.motto"))}</span></div><div class="wall"><ul class="windows">${items.map(w => `
-  <li><button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym)}<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span></button></li>`).join("")}</ul></div><div class="base"></div></div></div>`;
+const house = items => `<div class="street"><div class="house">${crown()}<div class="frieze"><span>${esc(t("house.motto"))}</span></div><div class="wall">${garland()}<ul class="windows">${items.map((w, i) => `
+  <li><span class="v3">${vines(Math.floor(i / 3))}</span><span class="v4">${vines(Math.floor(i / 4))}</span><button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym)}<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span></button></li>`).join("")}</ul>${railing}</div><div class="base"></div></div></div>`;
 
 /* ---------- pages ----------
    #c-ID · #c-ID-2027-03 · #join-CODE · #imprint · #privacy */

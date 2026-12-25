@@ -47,17 +47,45 @@ export function scene(ym) {
   return `<svg viewBox="0 0 60 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${ground}" d="M0 0h60v80H0z"/><circle cx="30" cy="29" r="23" fill="${halo}" stroke="${GOLD}" stroke-width=".9"/><circle cx="30" cy="29" r="25.500" fill="none" stroke="${GOLD}" stroke-width=".5"/>${art}</svg>`;
 }
 
-// The gilded medallion on closed shutters
-export const medallion = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11.500" fill="#c9a24b"/><circle r="9.300" fill="none" stroke="#7a5b1c" stroke-width=".8"/>${ring(6, '<path d="M0 -1.500C-3 -3.500 -2.800 -7 0 -8C2.800 -7 3 -3.500 0 -1.500z" fill="#7a5b1c"/>')}<circle r="1.500" fill="#7a5b1c"/></svg>`;
+// The gilded sunflower of the Karlsplatz station, on closed shutters
+export const medallion = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11.600" fill="#8f6f22"/>${ring(16, '<path d="M0 -4C-2.200 -6.500 -1.900 -9.500 0 -11.300C1.900 -9.500 2.200 -6.500 0 -4z" fill="#d6b45c"/>')}<circle r="4.800" fill="#8f6f22"/><circle r="3.900" fill="#d6b45c"/>${ring(6, '<circle cy="-2.200" r=".6" fill="#8f6f22"/>')}</svg>`;
 
-// The top of the house: two pylons and, between them, a dome of gilded laurel leaves
-export function crown() {
-  const leaves = [];
-  for (let r = 0; r < 7; r++) for (let a = 8 + (r % 2) * 5; a <= 172; a += 10.200 - r * .3) {
-    const R = 74 - r * 10, x = 200 - Math.cos(a * Math.PI / 180) * R, y = 100 - Math.sin(a * Math.PI / 180) * R;
-    leaves.push(`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a - 90 + (leaves.length % 3 - 1) * 16).toFixed(0)})" d="M0 -7C5 -3 4 4 0 7C-4 4 -5 -3 0 -7z" fill="${["#c9a24b", "#b18a35", "#dcbc6c"][leaves.length % 3]}"/>`);
-  }
-  const wreath = x => `<g transform="translate(${x} 62)">${ring(14, '<path d="M0 -15C3 -13 3 -9 0 -7C-3 -9 -3 -13 0 -15z" fill="#c9a24b"/>')}</g>`;
-  const pylon = x => `<path d="M${x} 32h70v68h-70z" fill="var(--wall)"/><path d="M${x - 4} 26h78v7h-78z" fill="var(--trim)"/><path d="M${x - 4} 33h78v2h-78z" fill="#c9a24b"/>${wreath(x + 35)}${[-6, 0, 6].map(d => `<path d="M${x + 35 + d} 80v20" stroke="#c9a24b" stroke-width="1.500"/>`).join("")}`;
-  return `<svg class="crown" viewBox="0 0 400 100" aria-hidden="true"><path d="M126 100a74 74 0 0 1 148 0z" fill="#8d6a1d"/>${leaves.join("")}${pylon(56)}${pylon(274)}<path d="M20 78h36v22H20zM344 78h36v22h-36z" fill="var(--wall)"/><path d="M16 74h40v5H16zM344 74h40v5h-40z" fill="var(--trim)"/></svg>`;
+/* The tiled roses of the Majolikahaus: they climb around every window and get thicker towards the cornice. */
+const V = "var(--vine)", R1 = "var(--rose)", R2 = "var(--rose2)", B = "var(--bloom)";
+const majolica = r => `<circle r="${r}" fill="${R1}"/><path d="M${-r * .75} ${r * .2}C${-r * .3} ${r * .9} ${r * .7} ${r * .7} ${r * .7} 0C${r * .7} ${-r * .55} 0 ${-r * .75} ${-r * .3} ${-r * .3}C${-r * .5} ${r * .1} 0 ${r * .4} ${r * .25} ${r * .05}" fill="none" stroke="${R2}" stroke-width="${r * .24}" stroke-linecap="round"/>`;
+const leafAt = (x, y, r, s = 1) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0C-3.500 -3 -3.500 -8 0 -11C3.500 -8 3.500 -3 0 0z" fill="${V}"/>`;
+const bud = (x, y) => `<circle cx="${x}" cy="${y}" r="1.900" fill="${B}"/>`;
+const roseAt = (x, y, r) => `<g transform="translate(${x} ${y})">${majolica(r)}</g>`;
+// Drawn on 120 x 172; the window itself covers x 13-107, y 13-141.
+export function vines(row) {
+  const side = [
+    // top row: full bloom
+    `<path d="M60 4C40 2 14 0 7 14C1 28 12 40 6 58C1 74 12 86 6 104C2 118 9 132 5 150" fill="none" stroke="${V}" stroke-width="1.700"/><path d="M7 14C2 8 4 2 0 0M6 58C2 52 1 48 0 46M6 104C10 98 10 94 9 90" fill="none" stroke="${V}" stroke-width="1.100"/>`
+      + leafAt(26, 3, 60) + leafAt(42, 5, 120) + leafAt(4, 40, 20) + leafAt(9, 74, -20) + leafAt(4, 90, 200, .9) + leafAt(7, 126, 160) + leafAt(6, 140, -25, .9) + roseAt(8, 11, 7.500) + roseAt(6, 57, 5.500) + roseAt(7, 105, 4.500) + roseAt(34, 3, 4.500) + bud(18, 7) + bud(3, 28) + bud(9, 44) + bud(3, 80) + bud(9, 92) + bud(3, 122) + bud(49, 6),
+    `<path d="M22 6C12 2 7 10 7 22C7 40 2 52 6 70C10 88 3 104 6 124C8 136 4 144 6 154" fill="none" stroke="${V}" stroke-width="1.500"/>`
+      + leafAt(4, 34, 15) + leafAt(8, 60, -18) + leafAt(4, 84, 200, .9) + leafAt(8, 118, 165) + roseAt(9, 11, 6) + roseAt(5, 71, 5) + bud(20, 6) + bud(5, 46) + bud(8, 96) + bud(4, 132),
+    `<path d="M7 26C8 44 3 58 6 76C9 94 4 108 6 128C7 138 5 146 6 154" fill="none" stroke="${V}" stroke-width="1.400"/>` + leafAt(7, 27, -8) + leafAt(5, 62, 18) + leafAt(7, 92, -15) + leafAt(5, 124, 195, .9) + roseAt(6, 78, 5) + bud(7, 44) + bud(4, 106),
+    `<path d="M6 62C8 78 4 92 6 112C7 126 5 140 6 154" fill="none" stroke="${V}" stroke-width="1.400"/>` + leafAt(6, 64, 6) + leafAt(5, 94, 20) + leafAt(7, 118, -18) + roseAt(6, 104, 4) + bud(6, 82) + bud(5, 132),
+  ][Math.min(row, 3)];
+  return `<svg class="vines" viewBox="0 0 120 172" aria-hidden="true">${side}<g transform="matrix(-1 0 0 1 120 0)">${side}</g></svg>`;
 }
+
+// Below the cornice the roses run together into one long garland
+export function garland() {
+  const half = `<path d="M200 12C176 34 150 34 128 16C106 0 82 6 66 24C50 40 24 38 4 14" fill="none" stroke="${V}" stroke-width="2"/><path d="M200 26C180 10 160 8 140 26C120 44 96 40 80 22C64 4 34 4 12 34M128 16C124 6 114 4 108 8M66 24C60 34 50 34 46 28" fill="none" stroke="${V}" stroke-width="1.300"/>`
+    + [[182, 26, 70], [168, 10, -60], [152, 32, 110], [118, 40, 60], [112, 6, -100], [92, 6, 80], [54, 6, -70], [36, 36, 100], [20, 12, -40], [74, 38, 200], [140, 8, 20], [8, 36, 200]].map(([x, y, r]) => leafAt(x, y, r, 1.050)).join("")
+    + [[166, 26, 9], [131, 19, 10.500], [98, 32, 7.500], [83, 14, 8.500], [59, 27, 9.500], [28, 18, 8.500], [148, 12, 5.500], [112, 24, 5], [44, 11, 5.500], [12, 31, 5.500]].map(a => roseAt(...a)).join("")
+    + [[180, 14], [156, 40], [118, 8], [106, 42], [70, 6], [46, 40], [36, 6], [6, 20], [188, 34], [76, 32]].map(a => bud(...a)).join("");
+  return `<svg class="garland" viewBox="0 0 400 46" aria-hidden="true">${half}<g transform="matrix(-1 0 0 1 400 0)">${half}</g>${roseAt(200, 20, 12)}</svg>`;
+}
+
+// The wide overhanging cornice with its gilded lion heads
+export function crown() {
+  const lion = `${ring(12, '<path d="M0 -4C-3 -6 -2.400 -9.500 0 -10.500C2.400 -9.500 3 -6 0 -4z" fill="#b18a35"/>')}<path d="M-5 -3C-5 -7 5 -7 5 -3C5 1 3 6 0 6C-3 6 -5 1 -5 -3z" fill="#d6b45c"/><path d="M-3.200 -2.200h2M1.200 -2.200h2M0 -1.500V2M-1.800 2.400L0 1.600L1.800 2.400M-1.400 4.200Q0 5 1.400 4.200" stroke="#6b5116" stroke-width=".8" fill="none" stroke-linecap="round"/>`;
+  const xs = [36, 77, 118, 159, 200, 241, 282, 323, 364];
+  return `<svg class="crown" viewBox="0 0 400 58" aria-hidden="true"><path d="M0 6h400v9H0z" fill="var(--trim)"/><path d="M0 4h400v3H0z" fill="var(--iron)"/><path d="M4 15h392l-14 20H18z" fill="var(--soffit)"/>${xs.slice(0, -1).map(x => { const m = x + 20.500, k = 200 + (m - 200) * .955; return `<path d="M${m - 11} 18h22l${(k - m - 1.500).toFixed(1)} 13h-19z" fill="var(--bloom)" stroke="#c9a24b" stroke-width="1"/>`; }).join("")}
+    <path d="M18 35h364v23H18z" fill="var(--wall)"/><path d="M18 35h364v1.800H18zM18 55.500h364v1.500H18z" fill="#c9a24b"/>${xs.map(x => `<g transform="translate(${200 + (x - 200) * .97} 46) scale(.86)">${lion}</g>`).join("")}</svg>`;
+}
+
+// Stadtbahn railing: green iron, gilded sunflowers
+export const railing = `<svg class="rail" aria-hidden="true"><defs><pattern id="rail" width="84" height="46" patternUnits="userSpaceOnUse"><path d="M0 3h84M0 43h84M0 10h84" stroke="var(--iron)" stroke-width="3"/><path d="M2 3v40M12 10v33M22 10v33M62 10v33M72 10v33M82 3v40" stroke="var(--iron)" stroke-width="2.400"/><circle cx="42" cy="26.500" r="15" fill="none" stroke="var(--iron)" stroke-width="2.600"/><g transform="translate(42 26.500)">${ring(12, '<path d="M0 -3C-2.200 -5 -2 -8.500 0 -10C2 -8.500 2.200 -5 0 -3z" fill="#c9a24b"/>')}<circle r="3.600" fill="#8f6f22"/></g></pattern></defs><rect width="100%" height="46" fill="url(#rail)"/></svg>`;

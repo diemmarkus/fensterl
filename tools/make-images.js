@@ -19,7 +19,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
   await p.setViewportSize({ width: 1200, height: 630 });
   await p.setContent(`<style>@font-face{font-family:Y;src:url(data:font/woff2;base64,${font})}${read("style.css").replace(/@font-face[^}]*}/g, "")}
     body{background:var(--deep);width:1200px;height:630px;display:grid;grid-template-columns:600px 1fr;gap:90px;align-items:center;padding:0 80px}
-    .t{font:400 104px/1 Y;color:#f1eee4}.s{font:400 42px/1.35 Y;color:#d9ba70;margin-top:22px}.frame{width:300px;border-width:10px;perspective:1100px}.shut{transition:none}</style>
+    .t{font:400 104px/1 Y;color:#f1eee4}.s{font:400 42px/1.35 Y;color:#ecd08a;margin-top:22px}.frame{width:300px;border-width:10px;perspective:1100px}.shut{transition:none}</style>
     <div><div class="t">Fensterl</div><div class="s">One window a month<br>Jeden Monat ein Fenster</div></div>
     <div class="is-open"><span class="frame"><span class="pic">${scene("2027-05")}</span><span class="shut l"></span><span class="shut r"></span></span></div>`);
   await p.waitForTimeout(200);

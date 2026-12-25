@@ -18,4 +18,4 @@ Before every commit: `python3 tools/bump-version.py`, `sh tools/test/run.sh`. If
 
 ## Look
 
-Vienna Secession, at Markus's request ("more grown up", Jugendstil): ivory plaster, gilded laurel dome, patina-green shutters, checkerboard bands, one stylised plant per month (`scenes.js`), Federo for headings. Keep it restrained: dark green, ivory and gold, deep red only for tickets.
+After Otto Wagner, at Markus's request (a first Secession version with the gold dome was not what Markus meant): the rose tiles, straight windows and lion cornice of the Majolikahaus, the green ironwork and gilded sunflowers of the Stadtbahn, the bolted slabs of the Postsparkasse. All drawn in `scenes.js`, one stylised plant per month behind the windows. Federo for headings. Green, ivory, gold; rose only in the ornament and on tickets.
