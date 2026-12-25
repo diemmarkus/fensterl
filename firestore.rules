@@ -7,11 +7,11 @@ service cloud.firestore {
     function cal(id) { return get(/databases/$(database)/documents/calendars/$(id)).data; }
 
     // Invite codes: anyone signed in can look up ONE code they know (no listing).
-    // Only the calendar's creator can make or remove its code.
+    // Only the calendar's creator can make or remove its codes.
     match /codes/{code} {
       allow get: if signedIn();
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['calId'])
+        && request.resource.data.keys().hasOnly(['calId', 'admin'])
         && cal(request.resource.data.calId).createdBy == request.auth.uid;
       allow delete: if signedIn() && cal(resource.data.calId).createdBy == request.auth.uid;
       allow update: if false;
@@ -39,6 +39,17 @@ service cloud.firestore {
         && request.auth.uid in request.resource.data.memberUids
         && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid]);
 
+      // Someone with the admin code may make only themselves an admin. The proof is the note under
+      // keys/ written along with this, because the recipient can read everything on the calendar itself.
+      allow update: if signedIn() && request.auth.uid != resource.data.createdBy
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'members', 'adminUids'])
+        && request.resource.data.adminUids == resource.data.get('adminUids', []).concat([request.auth.uid])
+        && (request.resource.data.memberUids == resource.data.memberUids || request.resource.data.memberUids == resource.data.memberUids.concat([request.auth.uid]))
+        && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
+        && getAfter(/databases/$(database)/documents/calendars/$(id)/keys/$(request.auth.uid)).data.code
+          == get(/databases/$(database)/documents/calendars/$(id)/keys/admin).data.code;
+
       // Members may note which windows they have looked into, and keep their own name and photo current.
       allow update: if signedIn() && request.auth.uid in resource.data.memberUids
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen', 'members'])
@@ -48,8 +59,9 @@ service cloud.firestore {
       // Members may leave.
       allow update: if signedIn() && request.auth.uid in resource.data.memberUids
         && request.auth.uid != resource.data.createdBy
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'members'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'members', 'adminUids'])
         && request.resource.data.memberUids == resource.data.memberUids.removeAll([request.auth.uid])
+        && request.resource.data.get('adminUids', []) == resource.data.get('adminUids', []).removeAll([request.auth.uid])
         && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid]);
 
       allow delete: if signedIn() && request.auth.uid == resource.data.createdBy;
@@ -57,18 +69,34 @@ service cloud.firestore {
       // THE LOCK. What is in a month can be read by the others only once Google's own clock says the
       // month has begun. Changing the time on a phone makes no difference, and a month that is still
       // shut answers the same whether it is full or empty.
+      // The creator and the admins they invited see and fill every month.
       function creator() { return signedIn() && cal(id).createdBy == request.auth.uid; }
+      function maker() {
+        return creator() || (signedIn() && request.auth.uid in cal(id).get('adminUids', []) && request.auth.uid in cal(id).memberUids);
+      }
       function begun(ym) {
         return signedIn() && request.auth.uid in cal(id).memberUids && request.time >= cal(id).opens[ym];
       }
+      // keys/admin holds the admin code, keys/{uid} the code that person came in with.
+      match /keys/{key} {
+        allow read, delete: if creator();
+        allow create, update: if request.resource.data.keys().hasOnly(['code']) && (creator()
+          || (signedIn() && key == request.auth.uid && request.resource.data.code == get(/databases/$(database)/documents/calendars/$(id)/keys/admin).data.code));
+      }
+      // Only when something happens, never what: for the "Surprise" entries in the recipient's own calendar app.
+      match /dates/{ym} {
+        allow read: if signedIn() && request.auth.uid in cal(id).memberUids;
+        allow create, update: if maker() && request.resource.data.keys().hasOnly(['events']);
+        allow delete: if maker();
+      }
       match /months/{ym} {
-        allow get: if creator() || begun(ym);
-        allow list: if creator();
-        allow write: if creator();
+        allow get: if maker() || begun(ym);
+        allow list: if maker();
+        allow write: if maker();
         // Photos and tickets, cut into pieces of under 1 MB
         match /parts/{part} {
-          allow read: if creator() || begun(ym);
-          allow write: if creator();
+          allow read: if maker() || begun(ym);
+          allow write: if maker();
         }
       }
     }

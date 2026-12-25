@@ -48,7 +48,7 @@ export function scene(ym) {
 }
 
 // The gilded sunflower of the Karlsplatz station, on closed shutters
-export const medallion = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11.600" fill="#8f6f22"/>${ring(16, '<path d="M0 -4C-2.200 -6.500 -1.900 -9.500 0 -11.300C1.900 -9.500 2.200 -6.500 0 -4z" fill="#d6b45c"/>')}<circle r="4.800" fill="#8f6f22"/><circle r="3.900" fill="#d6b45c"/>${ring(6, '<circle cy="-2.200" r=".6" fill="#8f6f22"/>')}</svg>`;
+const medallion = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11.600" fill="#8f6f22"/>${ring(16, '<path d="M0 -4C-2.200 -6.500 -1.900 -9.500 0 -11.300C1.900 -9.500 2.200 -6.500 0 -4z" fill="#d6b45c"/>')}<circle r="4.800" fill="#8f6f22"/><circle r="3.900" fill="#d6b45c"/>${ring(6, '<circle cy="-2.200" r=".6" fill="#8f6f22"/>')}</svg>`;
 
 /* The tiled roses of the Majolikahaus: they climb around every window and get thicker towards the cornice. */
 const V = "var(--vine)", R1 = "var(--rose)", R2 = "var(--rose2)", B = "var(--bloom)";
@@ -57,7 +57,7 @@ const leafAt = (x, y, r, s = 1) => `<path transform="translate(${x} ${y}) rotate
 const bud = (x, y) => `<circle cx="${x}" cy="${y}" r="1.900" fill="${B}"/>`;
 const roseAt = (x, y, r) => `<g transform="translate(${x} ${y})">${majolica(r)}</g>`;
 // Drawn on 120 x 172; the window itself covers x 13-107, y 13-141.
-export function vines(row) {
+function vines(row) {
   const side = [
     // top row: full bloom
     `<path d="M60 4C40 2 14 0 7 14C1 28 12 40 6 58C1 74 12 86 6 104C2 118 9 132 5 150" fill="none" stroke="${V}" stroke-width="1.700"/><path d="M7 14C2 8 4 2 0 0M6 58C2 52 1 48 0 46M6 104C10 98 10 94 9 90" fill="none" stroke="${V}" stroke-width="1.100"/>`
@@ -71,7 +71,7 @@ export function vines(row) {
 }
 
 // Below the cornice the roses run together into one long garland
-export function garland() {
+function garland() {
   const half = `<path d="M200 12C176 34 150 34 128 16C106 0 82 6 66 24C50 40 24 38 4 14" fill="none" stroke="${V}" stroke-width="2"/><path d="M200 26C180 10 160 8 140 26C120 44 96 40 80 22C64 4 34 4 12 34M128 16C124 6 114 4 108 8M66 24C60 34 50 34 46 28" fill="none" stroke="${V}" stroke-width="1.300"/>`
     + [[182, 26, 70], [168, 10, -60], [152, 32, 110], [118, 40, 60], [112, 6, -100], [92, 6, 80], [54, 6, -70], [36, 36, 100], [20, 12, -40], [74, 38, 200], [140, 8, 20], [8, 36, 200]].map(([x, y, r]) => leafAt(x, y, r, 1.050)).join("")
     + [[166, 26, 9], [131, 19, 10.500], [98, 32, 7.500], [83, 14, 8.500], [59, 27, 9.500], [28, 18, 8.500], [148, 12, 5.500], [112, 24, 5], [44, 11, 5.500], [12, 31, 5.500]].map(a => roseAt(...a)).join("")
@@ -80,7 +80,7 @@ export function garland() {
 }
 
 // The wide overhanging cornice with its gilded lion heads
-export function crown() {
+function crown() {
   const lion = `${ring(12, '<path d="M0 -4C-3 -6 -2.400 -9.500 0 -10.500C2.400 -9.500 3 -6 0 -4z" fill="#b18a35"/>')}<path d="M-5 -3C-5 -7 5 -7 5 -3C5 1 3 6 0 6C-3 6 -5 1 -5 -3z" fill="#d6b45c"/><path d="M-3.200 -2.200h2M1.200 -2.200h2M0 -1.500V2M-1.800 2.400L0 1.600L1.800 2.400M-1.400 4.200Q0 5 1.400 4.200" stroke="#6b5116" stroke-width=".8" fill="none" stroke-linecap="round"/>`;
   const xs = [36, 77, 118, 159, 200, 241, 282, 323, 364];
   return `<svg class="crown" viewBox="0 0 400 58" aria-hidden="true"><path d="M0 6h400v9H0z" fill="var(--trim)"/><path d="M0 4h400v3H0z" fill="var(--iron)"/><path d="M4 15h392l-14 20H18z" fill="var(--soffit)"/>${xs.slice(0, -1).map(x => { const m = x + 20.500, k = 200 + (m - 200) * .955; return `<path d="M${m - 11} 18h22l${(k - m - 1.500).toFixed(1)} 13h-19z" fill="var(--bloom)" stroke="#c9a24b" stroke-width="1"/>`; }).join("")}
@@ -88,4 +88,72 @@ export function crown() {
 }
 
 // Stadtbahn railing: green iron, gilded sunflowers
-export const railing = `<svg class="rail" aria-hidden="true"><defs><pattern id="rail" width="84" height="46" patternUnits="userSpaceOnUse"><path d="M0 3h84M0 43h84M0 10h84" stroke="var(--iron)" stroke-width="3"/><path d="M2 3v40M12 10v33M22 10v33M62 10v33M72 10v33M82 3v40" stroke="var(--iron)" stroke-width="2.400"/><circle cx="42" cy="26.500" r="15" fill="none" stroke="var(--iron)" stroke-width="2.600"/><g transform="translate(42 26.500)">${ring(12, '<path d="M0 -3C-2.200 -5 -2 -8.500 0 -10C2 -8.500 2.200 -5 0 -3z" fill="#c9a24b"/>')}<circle r="3.600" fill="#8f6f22"/></g></pattern></defs><rect width="100%" height="46" fill="url(#rail)"/></svg>`;
+const railing = `<svg class="rail" aria-hidden="true"><defs><pattern id="rail" width="84" height="46" patternUnits="userSpaceOnUse"><path d="M0 3h84M0 43h84M0 10h84" stroke="var(--iron)" stroke-width="3"/><path d="M2 3v40M12 10v33M22 10v33M62 10v33M72 10v33M82 3v40" stroke="var(--iron)" stroke-width="2.400"/><circle cx="42" cy="26.500" r="15" fill="none" stroke="var(--iron)" stroke-width="2.600"/><g transform="translate(42 26.500)">${ring(12, '<path d="M0 -3C-2.200 -5 -2 -8.500 0 -10C2 -8.500 2.200 -5 0 -3z" fill="#c9a24b"/>')}<circle r="3.600" fill="#8f6f22"/></g></pattern></defs><rect width="100%" height="46" fill="url(#rail)"/></svg>`;
+
+/* ---------- the six looks ----------
+   Each look is a house from somewhere: its colours are in style.css under [data-look], its shapes here.
+   crown: roof · band: ornament under the motto · trim(row, col): around one window, `front` puts it before
+   the shutters · rail: foot of the wall · knob: on closed shutters. Pattern ids must differ between looks. */
+const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const svg = (cls, box, art) => `<svg class="${cls}" viewBox="${box}" aria-hidden="true">${art}</svg>`;
+const strip = (id, w, h, art) => `<svg class="rail" style="height:${h}px" aria-hidden="true"><defs><pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${art}</pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
+const each = (from, to, step, f) => { let s = ""; for (let x = from; x <= to; x += step) s += f(x); return s; };
+const T = "var(--trim)", T2 = "var(--trim2)", W = "var(--wall)", TL = "var(--tile)", RF = "var(--roof)", RF2 = "var(--roof2)", I = "var(--iron)", SH = "var(--shut)", SH3 = "var(--shut3)";
+
+const heart = "M0 5.500C-7 1 -6 -5 -3 -5C-1.200 -5 -.3 -3.800 0 -2.800C.3 -3.800 1.200 -5 3 -5C6 -5 7 1 0 5.500z";
+const geranium = r => { let s = ""; for (let i = 0; i < 15; i++) s += leafAt(14 + i * 6.600 + r() * 3, 138, r() * 80 - 40, .85); for (let i = 0; i < 19; i++) { const x = 13 + i * 5.200, y = 122 + r() * 11; s += `<circle cx="${x}" cy="${y}" r="${3.200 + r() * 1.600}" fill="${i % 3 ? R1 : R2}"/><circle cx="${x + 2}" cy="${y - 2}" r="1.500" fill="${R2}"/>`; } return s; };
+const alm = {
+  crown: () => svg("crown", "0 0 400 128", `<path d="M292 22h26v52h-26z" fill="${T}"/><path d="M288 17h34v8h-34z" fill="${RF}"/><path d="M18 128V98L200 18L382 98V128z" fill="${W}"/>${each(30, 126, 12, y => `<path d="M${Math.max(18, 200 - (y - 18) * 2.275)} ${y}H${Math.min(382, 200 + (y - 18) * 2.275)}" stroke="${TL}"/>`)}
+    <path d="M200 0L400 88V106L200 18L0 106V88z" fill="${RF}"/><path d="M200 18L400 106V112L200 24L0 112V106z" fill="${RF2}"/>${[-1, 1].map(d => each(1, 9, 1, i => `<circle cx="${200 + d * i * 19.500}" cy="${27.500 + i * 8.580}" r="4.500" fill="${RF2}"/>`)).join("")}
+    <path d="M176 118V84a24 24 0 0 1 48 0V118z" fill="${T}"/><path d="M181 118V84a19 19 0 0 1 38 0V118z" fill="${SH3}"/><path transform="translate(200 94) scale(1.900)" d="${heart}" fill="${T}"/>`),
+  band: () => svg("garland", "0 0 400 46", `<path d="M0 4H400V14H0z" fill="${RF2}"/>${each(10, 390, 20, x => `<path d="M${x - 10} 14h20c0 9 -5 14 -10 14s-10 -5 -10 -14z" fill="${RF2}"/><path transform="translate(${x} 18) scale(.75)" d="${heart}" fill="${T}"/>`)}`),
+  front: true,
+  trim: (row, col) => svg("vines", "0 0 120 172", `${geranium(rnd(17 + row * 31 + col * 7))}<path d="M9 135h102l-4 13H13z" fill="${RF2}"/><path d="M9 135h102v3H9z" fill="${T2}"/>`),
+  rail: strip("rail-alm", 40, 48, `<path d="M0 0H40V7H0zM0 41H40V48H0z" fill="${RF2}"/><path d="M4 7h32c-4 6 -4 11 0 17c-4 6 -4 11 0 17H4c4 -6 4 -11 0 -17c4 -6 4 -11 0 -17z" fill="${RF}"/><path transform="translate(20 24) scale(1.300)" d="${heart}" fill="${T}"/>`),
+  knob: svg("", "-12 -12 24 24", `<path transform="scale(1.900)" d="${heart}" fill="${T}"/>`),
+};
+
+const bract = (x, y, s, r, c) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" fill="${c}">${[0, 120, 240].map(a => `<path transform="rotate(${a})" d="M0 0C-4 -2 -4 -7 0 -9C4 -7 4 -2 0 0z"/>`).join("")}<circle r="1.300" fill="#fff"/></g>`;
+const bough = (r, n, place) => { let l = "", f = ""; for (let i = 0; i < n; i++) { const [x, y] = place(i / n, r); if (i % 2) l += leafAt(x, y, r() * 360, .9); f += bract(x + r() * 6 - 3, y + r() * 6 - 3, .7 + r() * .35, r() * 120, i % 4 ? R1 : R2); } return l + f; };
+const aegean = {
+  crown: () => svg("crown", "0 0 400 112", `<path d="M197 2h6v16h-6z" fill="${T2}"/><circle cx="200" cy="7" r="5" fill="${GOLD}"/><path d="M142 76C142 34 166 14 200 14S258 34 258 76z" fill="${RF}"/><path d="M160 76C160 40 176 20 200 14M240 76C240 40 224 20 200 14M200 14V76" fill="none" stroke="${RF2}" stroke-width="1.500"/><path d="M134 74h132v14H134z" fill="${T}"/>${each(148, 252, 13, x => `<path d="M${x - 2.500} 86v-5a2.500 2.500 0 0 1 5 0v5z" fill="${RF2}"/>`)}
+    <path d="M44 88V58a16 16 0 0 1 32 0V88h-7V60a9 9 0 0 0 -18 0V88z" fill="${T}"/><path d="M54 72c0 -10 12 -10 12 0l2 4H52z" fill="${GOLD}"/><path d="M8 88H392a8 8 0 0 1 0 16H8a8 8 0 0 1 0 -16z" fill="${T}"/><path d="M18 103h364v9H18z" fill="${W}"/><path d="M12 103H388v2H12z" fill="${T2}"/>`),
+  band: () => svg("garland", "0 0 400 46", `<path d="M0 6C60 30 120 -4 190 14M400 6C350 26 310 0 260 12" fill="none" stroke="${V}" stroke-width="2"/>` + bough(rnd(5), 46, (k, r) => [k * 200, 8 + Math.sin(k * 9) * 7 + r() * 20 * (1 - k)]) + bough(rnd(9), 30, (k, r) => [400 - k * 130, 8 + Math.sin(k * 8) * 6 + r() * 20 * (1 - k)])),
+  trim: (row, col) => (row + col) % 3 ? "" : svg("vines", "0 0 120 172", bough(rnd(3 + row * 5 + col), row > 2 ? 14 : 22, (k, r) => row > 2 ? [3 + r() * 9, 150 - k * 70] : [k < .4 ? k * 90 : 3 + r() * 9, k < .4 ? 3 + r() * 6 : (k - .4) * 190])),
+  rail: strip("rail-aegean", 32, 40, `<path d="M0 2.500H32M0 37.500H32" stroke="${SH}" stroke-width="3"/><path d="M0 31H4V9H28V25H14V17H21M4 31H32" fill="none" stroke="${SH}" stroke-width="3"/>`),
+  knob: svg("", "-12 -12 24 24", `${ring(8, `<path d="M-1.800 -6L0 -11.500L1.800 -6z" fill="${T}"/>`)}<circle r="4.800" fill="${T}"/>`),
+};
+
+const paris = {
+  crown: () => svg("crown", "0 0 400 122", `${[[58, 10], [318, 10]].map(([x, y]) => `<path d="M${x} ${y + 8}h30v40h-30z" fill="${W}"/><path d="M${x - 3} ${y + 6}h36v5h-36z" fill="${T2}"/>${[4, 13, 22].map(d => `<path d="M${x + d} ${y - 6}h6l1 12h-8z" fill="#b5694a"/>`).join("")}`).join("")}
+    <path d="M44 30H356C368 48 374 72 376 98H24C26 72 32 48 44 30z" fill="${RF}"/>${each(56, 344, 16, x => `<path d="M${x} 32L${200 + (x - 200) * 1.115} 98" stroke="${RF2}"/>`)}<path d="M38 26H362V33H38z" fill="${RF2}"/>
+    ${[100, 200, 300].map(x => `<path d="M${x - 24} 96V60C${x - 24} 38 ${x + 24} 38 ${x + 24} 60V96z" fill="${T}"/><path d="M${x - 17} 96V62C${x - 17} 46 ${x + 17} 46 ${x + 17} 62V96z" fill="#f3d999"/><path d="M${x} 50V96M${x - 17} 72H${x + 17}" stroke="${T}" stroke-width="3"/><path d="M${x - 29} 52C${x - 20} 32 ${x + 20} 32 ${x + 29} 52" fill="none" stroke="${T2}" stroke-width="4"/>`).join("")}
+    <path d="M4 97H396L388 107H12z" fill="${T}"/><path d="M12 107H388V110H12z" fill="${T2}"/><path d="M18 110H382V122H18z" fill="${W}"/>${each(22, 376, 12, x => `<path d="M${x} 110h6v6h-6z" fill="${T2}"/>`)}`),
+  band: () => svg("garland", "0 0 400 46", each(0, 300, 100, x => `<path d="M${x + 4} 6C${x + 20} 40 ${x + 80} 40 ${x + 96} 6" fill="none" stroke="${T2}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M${x + 4} 6C${x + 20} 34 ${x + 80} 34 ${x + 96} 6" fill="none" stroke="${T2}" stroke-width="2"/>`) + each(0, 400, 100, x => `<path d="M${x - 3} 8L${x - 7} 34L${x} 30L${x + 7} 34L${x + 3} 8z" fill="${T2}"/><circle cx="${x}" cy="7" r="6" fill="${T2}"/><circle cx="${x}" cy="7" r="2.500" fill="${W}"/>`)),
+  front: true,
+  trim: () => svg("vines", "0 0 120 172", `<path d="M4 146h112v5H4z" fill="${T2}"/><g fill="none" stroke="${I}" stroke-width="1.700"><path d="M6 112H114M6 118H114M6 144H114" stroke-width="2.300"/>${each(8, 112, 26, x => `<path d="M${x} 112V146"/>`)}${each(21, 99, 26, x => `<path d="M${x} 118V144M${x - 2} 131c-9 -10 -10 6 -3 3M${x + 2} 131c9 -10 10 6 3 3M${x - 2} 131c-9 10 -10 -6 -3 -3M${x + 2} 131c9 10 10 -6 3 -3"/>`)}</g>${each(8, 112, 26, x => `<circle cx="${x}" cy="110" r="2.400" fill="${GOLD}"/>`)}`),
+  rail: strip("rail-paris", 36, 46, `<path d="M0 6H18V34a9 9 0 0 1 -18 0z" fill="${R1}"/><path d="M18 6H36V34a9 9 0 0 1 -18 0z" fill="${T}"/><path d="M0 0H36V8H0z" fill="${I}"/>`),
+  knob: svg("", "-12 -12 24 24", `<circle r="6.500" cy="2" fill="none" stroke="${GOLD}" stroke-width="2.400"/><circle r="3.200" cy="-5" fill="${GOLD}"/>`),
+};
+
+const steps = [[150, 8, 100, 20], [118, 28, 164, 22], [84, 50, 232, 22], [50, 72, 300, 22], [18, 94, 364, 36]];
+const smallTulip = (x, h, c) => `<path d="M${x} 50V${50 - h}" stroke="${V}" stroke-width="2.200"/><path d="M${x} 50C${x - 8} 44 ${x - 8} ${56 - h} ${x - 6} ${54 - h}C${x - 2} ${60 - h} ${x} 44 ${x} 50zM${x} 50C${x + 7} 46 ${x + 8} ${60 - h} ${x + 6} ${58 - h}C${x + 2} ${62 - h} ${x} 44 ${x} 50z" fill="${V}"/><path d="M${x} ${52 - h}C${x - 7} ${51 - h} ${x - 6} ${43 - h} ${x - 5} ${38 - h}L${x - 2} ${42 - h}L${x} ${37 - h}L${x + 2} ${42 - h}L${x + 5} ${38 - h}C${x + 6} ${43 - h} ${x + 7} ${51 - h} ${x} ${52 - h}z" fill="${c}"/>`;
+const amsterdam = {
+  crown: () => svg("crown", "0 0 400 130", `${steps.map(([x, y, w, h]) => `<path d="M${x} ${y}h${w}v${h + 1}h-${w}z" fill="${W}"/>${each(y + 7, y + h - 1, 7, yy => `<path d="M${x} ${yy}h${w}" stroke="${TL}" stroke-width=".9"/>`)}`).join("")}${steps.map(([x, y, w], i) => { const n = steps[i - 1]; return n ? `<path d="M${x - 5} ${y - 6}h${n[0] - x + 3}v8h-${n[0] - x + 3}zM${n[0] + n[2] + 2} ${y - 6}h${x + w - n[0] - n[2] + 3}v8h-${x + w - n[0] - n[2] + 3}z" fill="${T}"/>` : `<path d="M${x - 5} ${y - 6}h${w + 10}v8h-${w + 10}z" fill="${T}"/>`; }).join("")}
+    <path d="M178 0h44v5h-44z" fill="${T}"/><path d="M193 22h14v9h-14z" fill="${SH3}"/><path d="M200 31v13m0 0a4 4 0 1 1 -4 4" fill="none" stroke="${T2}" stroke-width="1.800"/><path d="M176 112V76a24 24 0 0 1 48 0V112z" fill="${T}"/><path d="M181 108V77a19 19 0 0 1 38 0V108z" fill="${SH3}"/><path d="M200 58V108M181 82H219" stroke="${T}" stroke-width="2.500"/>${[118, 282].map(x => `<path d="M${x - 13} 116V94a13 13 0 0 1 26 0V116z" fill="${T}"/><path d="M${x - 9} 113V94a9 9 0 0 1 18 0V113z" fill="#f3d999"/><path d="M${x} 85V113" stroke="${T}" stroke-width="2"/>`).join("")}`),
+  band: () => svg("garland", "0 0 400 46", `<path d="M0 10H400V16H0zM0 30H400V36H0z" fill="${T}"/>${each(10, 390, 20, x => `<path d="M${x} 16.500L${x + 6} 23L${x} 29.500L${x - 6} 23z" fill="${T}"/>`)}`),
+  trim: () => svg("vines", "0 0 120 172", `<path d="M11 10L4 -4H116L109 10z" fill="${T}"/><path d="M53 11L50 -8H70L67 11z" fill="${T2}"/>`),
+  rail: strip("rail-amsterdam", 66, 50, smallTulip(9, 25, R1) + smallTulip(25, 32, "#e6b23a") + smallTulip(42, 24, R2) + smallTulip(57, 30, R1)),
+  knob: svg("", "-12 -12 24 24", `<path d="M0 -11L9 0L0 11L-9 0z" fill="${T}"/><path d="M0 -5.500L4.500 0L0 5.500L-4.500 0z" fill="${R1}"/>`),
+};
+
+const [BR, BY, BB] = ["var(--rose)", "var(--rose2)", "var(--bloom)"];
+const bauhaus = {
+  crown: () => svg("crown", "0 0 400 84", `<path d="M252 18h100v50H252z" fill="${BR}"/><circle cx="96" cy="42" r="30" fill="${BY}"/><path d="M96 12a30 30 0 0 1 0 60z" fill="${I}"/><path d="M150 40h78v30h-78z" fill="${BB}"/><path d="M282 34h58v6h-58zM282 46h58v6h-58z" fill="${W}"/><path d="M368 0v66" stroke="${I}" stroke-width="3"/><path d="M356 10h24M360 18h16" stroke="${I}" stroke-width="2"/><path d="M0 62H400V74H0z" fill="${I}"/><path d="M18 74H382V84H18z" fill="${W}"/>`),
+  band: () => svg("garland", "0 0 400 46", each(0, 4, 1, i => { const x = 17 + i * 79; return `<circle cx="${x}" cy="23" r="13" fill="${BB}"/><path d="M${x + 27} 10h26v26h-26z" transform="translate(-13.500 0)" fill="${BR}"/><path d="M${x + 54} 36L${x + 67} 10L${x + 80} 36z" transform="translate(-13.500 0)" fill="${BY}"/>`; })),
+  trim: (row, col) => svg("vines", "0 0 120 172", [`<path d="M0 82H60V158H0z" fill="${BY}"/>`, `<path d="M120 2A58 58 0 0 0 62 60H120z" fill="${BR}"/>`, `<path d="M60 92H120V158H60z" fill="${BB}"/>`, `<circle cx="22" cy="24" r="22" fill="${BR}"/>`, `<path d="M60 0H120V50H60z" fill="${BY}"/>`][(row * 2 + col) % 5]),
+  rail: strip("rail-bauhaus", 90, 40, `<path d="M0 4H90M0 15H90M0 26H90" stroke="${I}" stroke-width="3"/><path d="M8 3V40" stroke="${I}" stroke-width="4"/>`),
+  knob: svg("", "-12 -12 24 24", `<circle r="10" fill="${BY}"/><path d="M0 -10a10 10 0 0 1 0 20z" fill="${BR}"/>`),
+};
+
+export const LOOKS = { wagner: { crown, band: garland, trim: vines, rail: railing, knob: medallion }, alm, aegean, paris, amsterdam, bauhaus };

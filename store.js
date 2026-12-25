@@ -1,10 +1,12 @@
 // Everything that touches Firebase. app.js only knows the functions below; the click-through demo
 // (tools/demo) replaces this file with one that keeps its data in the browser.
 //
-// calendars/{id}                    names, greeting, opens: {"2027-01": Timestamp}, members, seen
+// calendars/{id}                    names, greeting, opens: {"2027-01": Timestamp}, members, adminUids, seen, style
+// calendars/{id}/keys/admin          the admin code. Only the creator can read it: it must never go on the calendar itself
 // calendars/{id}/months/{ym}        headline, blocks[], files: {fileId: {n, at}}  (locked by firestore.rules)
+// calendars/{id}/dates/{ym}          events[] with only id, date and time. Members can read these at any time
 // calendars/{id}/months/{ym}/parts  the bytes of photos and tickets: Firebase's file storage needs the paid plan
-import { firebaseConfig, EMULATOR } from "./firebase-config.js?v=9";
+import { firebaseConfig, EMULATOR } from "./firebase-config.js?v=10";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const PART = 900 * 1024;               // a Firestore document holds up to 1 MB
@@ -100,10 +102,10 @@ export const watchMonths = (id, cb, fail) => F.onSnapshot(col("calendars", id, "
 function rid(n, a = "abcdefghijkmnpqrstuvwxyz23456789") { let s = ""; for (const x of crypto.getRandomValues(new Uint8Array(n))) s += a[x % a.length]; return s; }
 const newCode = () => rid(10, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
 
-export async function createCalendar({ to, months, opens }) {
+export async function createCalendar({ to, style, months, opens }) {
   const id = rid(20), code = newCode(), t = d => F.Timestamp.fromMillis(d);
   await F.setDoc(doc("calendars", id), {
-    to, message: "", code, createdBy: me.uid, createdAt: Date.now(), seen: {},
+    to, style, message: "", code, createdBy: me.uid, createdAt: Date.now(), seen: {},
     opens: Object.fromEntries(months.map(m => [m, t(opens[m])])),
     memberUids: [me.uid], members: { [me.uid]: myEntry() },
   });
@@ -114,7 +116,21 @@ export async function createCalendar({ to, months, opens }) {
   return id;
 }
 export const updateCalendar = (id, patch) => F.updateDoc(doc("calendars", id), patch);
-export const saveMonth = (id, ym, { headline, blocks }) => F.updateDoc(doc("calendars", id, "months", ym), { headline, blocks });
+export const saveMonth = (id, ym, { headline, blocks }) => {
+  saveDates(id, ym, blocks);
+  return F.updateDoc(doc("calendars", id, "months", ym), { headline, blocks });
+};
+export const readMonth = (id, ym) => F.getDoc(doc("calendars", id, "months", ym)).then(d => d.data());
+
+const eventsOf = blocks => blocks.filter(b => b.date).map(b => ({ id: b.id, date: b.date, time: b.time || "" }));
+const saveDates = (id, ym, blocks) => F.setDoc(doc("calendars", id, "dates", ym), { events: eventsOf(blocks) }).catch(e => console.warn(e));
+export const watchDates = (id, cb) => F.onSnapshot(col("calendars", id, "dates"), s => cb(Object.fromEntries(s.docs.map(d => [d.id, d.data().events]))), e => console.warn(e));
+/** Brings the open list of dates in line with the months, for calendars from before it existed. */
+export async function syncDates(id, months) {
+  const have = Object.fromEntries((await F.getDocs(col("calendars", id, "dates"))).docs.map(d => [d.id, d.data().events]));
+  const key = l => (l || []).map(e => [e.id, e.date, e.time].join()).join("|");
+  for (const [ym, m] of Object.entries(months)) if (key(have[ym]) !== key(eventsOf(m.blocks))) saveDates(id, ym, m.blocks);
+}
 export const markSeen = (id, ym) => F.updateDoc(doc("calendars", id), { [`seen.${ym}`]: F.serverTimestamp() });
 
 export function syncMe(c) {
@@ -127,8 +143,16 @@ export async function join(code, known = []) {
   const c = await F.getDoc(doc("codes", code));
   if (!c.exists()) return null;
   const id = c.data().calId;
-  if (known.some(k => k.id === id)) return id;
+  const have = known.find(k => k.id === id), admin = !!c.data().admin;
+  if (have && (!admin || have.createdBy === me.uid || have.adminUids?.includes(me.uid))) return id;
   try {
+    if (admin) {
+      const b = F.writeBatch(db);
+      b.set(doc("calendars", id, "keys", me.uid), { code });
+      b.update(doc("calendars", id), { memberUids: F.arrayUnion(me.uid), adminUids: F.arrayUnion(me.uid), [`members.${me.uid}`]: myEntry() });
+      await b.commit();
+      return id;
+    }
     await F.updateDoc(doc("calendars", id), { memberUids: F.arrayUnion(me.uid), [`members.${me.uid}`]: myEntry(), joinedWith: code });
   } catch (e) {
     if (e.code !== "permission-denied") throw e;
@@ -137,17 +161,45 @@ export async function join(code, known = []) {
   }
   return id;
 }
-export const leave = c => F.updateDoc(doc("calendars", c.id), { memberUids: F.arrayRemove(me.uid), [`members.${me.uid}`]: F.deleteField() });
+export const leave = c => F.updateDoc(doc("calendars", c.id), { memberUids: F.arrayRemove(me.uid), ...(c.adminUids ? { adminUids: F.arrayRemove(me.uid) } : {}), [`members.${me.uid}`]: F.deleteField() });
 
-/** Takes someone off the calendar and replaces the invite link, so the old one can't bring them back. */
+/** The code of the admin link, made the first time it is asked for. */
+const adminCodes = new Map();
+export function adminCode(c) {
+  if (!adminCodes.has(c.id)) {
+    const p = F.getDoc(doc("calendars", c.id, "keys", "admin")).then(d => d.exists() ? d.data().code : newAdminCode(c.id));
+    adminCodes.set(c.id, p);
+    p.catch(() => adminCodes.delete(c.id));
+  }
+  return adminCodes.get(c.id);
+}
+async function newAdminCode(id, old) {
+  const code = newCode();
+  await F.setDoc(doc("codes", code), { calId: id, admin: true });
+  await F.setDoc(doc("calendars", id, "keys", "admin"), { code });
+  if (old) F.deleteDoc(doc("codes", old)).catch(() => {});
+  return code;
+}
+
+/** Takes someone off the calendar and replaces the links they knew, so the old ones can't bring them back. */
 export async function removeMember(c, uid) {
+  if (c.adminUids?.includes(uid)) {
+    const fresh = await newAdminCode(c.id, await adminCode(c));
+    adminCodes.set(c.id, Promise.resolve(fresh));
+  }
   const code = newCode();
   await F.setDoc(doc("codes", code), { calId: c.id });
-  await F.updateDoc(doc("calendars", c.id), { memberUids: F.arrayRemove(uid), [`members.${uid}`]: F.deleteField(), code });
+  await F.updateDoc(doc("calendars", c.id), { memberUids: F.arrayRemove(uid), ...(c.adminUids ? { adminUids: F.arrayRemove(uid) } : {}), [`members.${uid}`]: F.deleteField(), code });
   await F.deleteDoc(doc("codes", c.code)).catch(() => {});
 }
 
 export async function deleteCalendar(c, months) {
+  try {
+    const [keys, dates] = await Promise.all(["keys", "dates"].map(k => F.getDocs(col("calendars", c.id, k)))), b = F.writeBatch(db);
+    [...keys.docs, ...dates.docs].forEach(d => b.delete(d.ref));
+    const admin = keys.docs.find(d => d.id === "admin"); if (admin) b.delete(doc("codes", admin.data().code));
+    await b.commit();
+  } catch (e) { console.warn(e); }
   const refs = [];
   for (const [ym, m] of Object.entries(months))
     for (const [f, { n }] of Object.entries(m.files || {})) for (let i = 0; i < n; i++) refs.push(doc("calendars", c.id, "months", ym, "parts", `${f}_${i}`));

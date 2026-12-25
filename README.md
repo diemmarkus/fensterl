@@ -4,12 +4,13 @@ A year of surprises for someone you love. You fill twelve windows with poems, ph
 
 - Live (after setup): https://diemmarkus.github.io/calendar-/
 - Sign in with Google to make calendars. The person you make one for only needs the invite link and a first name.
+- Invite admins with a second link: they see and fill every month with you.
 - English and German, light and dark, installable as an app
 - No build step, no framework, no npm dependencies: plain ES modules on GitHub Pages, with Firebase for sign-in and data (same setup as [Cartly](https://github.com/diemmarkus/cartly))
 
 ## The lock
 
-What is in a month can't be read before the 1st, not even by opening the page's code or changing the phone's date. `firestore.rules` compares Google's clock with the opening time, and a shut month answers the same whether it is full or empty. Months open at midnight in the time zone of whoever made the calendar.
+What is in a month can't be read before the 1st, not even by opening the page's code or changing the phone's date. `firestore.rules` compares Google's clock with the opening time, and a shut month answers the same whether it is full or empty. The one exception is on purpose: the date and time of tickets and plans (nothing else) sit in `dates/`, so the recipient can put them into their own calendar app as "Surprise". Months open at midnight in the time zone of whoever made the calendar.
 
 ## Setup
 

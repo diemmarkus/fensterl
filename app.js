@@ -1,7 +1,7 @@
-import * as store from "./store.js?v=9";
-import { t, lang, setLang, locale } from "./i18n.js?v=9";
-import { scene, crown, medallion, vines, garland, railing } from "./scenes.js?v=9";
-import { legalDoc } from "./legal.js?v=9";
+import * as store from "./store.js?v=10";
+import { t, lang, setLang, locale } from "./i18n.js?v=10";
+import { scene, LOOKS } from "./scenes.js?v=10";
+import { legalDoc } from "./legal.js?v=10";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,6 +17,9 @@ let stopCals = null;
 let view = {};                 // what the open page listens to: { key, stop, months | month, denied }
 const calById = id => cals?.find(c => c.id === id);
 const mine = c => c.createdBy === store.me?.uid;
+const isAdmin = (c, u = store.me?.uid) => !!c.adminUids?.includes(u);
+const edits = c => mine(c) || isAdmin(c); // sees and fills every month
+const guests = c => c.memberUids.filter(u => u !== c.createdBy && !isAdmin(c, u));
 const maker = c => c.members?.[c.createdBy]?.name || "";
 
 /* ---------- dates ---------- */
@@ -41,6 +44,7 @@ const IC = {
   share: '<circle cx="18" cy="5.500" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.200 10.800l7.600-4.100M8.200 13.200l7.600 4.100"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   note: '<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>', poem: '<path d="M20 4C10 4 6 10 5 20M5 20c6 0 12-3 15-16M8 14h6"/>',
+  pen: '<path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/>',
   photo: '<path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/><circle cx="16" cy="9" r="1.500"/>', ticket: '<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 6v12"/>',
   plan: '<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>', link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
 };
@@ -63,16 +67,27 @@ function avatar(p, cls = "") {
 }
 
 /* ---------- the house ---------- */
-const frame = ym => `<span class="frame"><span class="pic">${scene(ym)}</span><span class="shut l"></span><span class="shut r"></span><span class="knob">${medallion}</span></span>`;
-const house = items => `<div class="street"><div class="house">${crown()}<div class="frieze"><span>${esc(t("house.motto"))}</span></div><div class="wall">${garland()}<ul class="windows">${items.map((w, i) => `
-  <li><span class="v3">${vines(Math.floor(i / 3))}</span><span class="v4">${vines(Math.floor(i / 4))}</span><button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym)}<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span></button></li>`).join("")}</ul>${railing}</div><div class="base"></div></div></div>`;
+const lookOf = c => LOOKS[c?.style] ? c.style : "wagner";
+const dress = look => look === "wagner" ? "" : `data-look="${look}"`; // the first look is the page's own colours
+const frame = (ym, look = "wagner", photo = "") => `<span class="frame"><span class="pic">${photo || scene(ym)}</span><span class="shut l"></span><span class="shut r"></span><span class="knob">${LOOKS[look].knob}</span></span>`;
+const house = (items, look = "wagner") => { const L = LOOKS[look], trim = (i, n) => `<span class="v${n} ${L.front ? "front" : ""}">${L.trim(Math.floor(i / n), i % n)}</span>`; return `<div class="street"><div class="house">${L.crown()}<div class="frieze"><span>${esc(t("house.motto"))}</span></div><div class="wall">${L.band()}<ul class="windows">${items.map((w, i) => `
+  <li>${trim(i, 3)}${trim(i, 4)}<button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym, look, w.photo)}<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span></button></li>`).join("")}</ul>${L.rail}</div><div class="base"></div></div></div>`; };
+
+/** The first photo of a month, for its window. Photos carry a small copy; older ones are loaded whole. */
+function photoOf(m) {
+  const f = m?.blocks.find(b => b.type === "photo" && /^image\//.test(b.file?.type))?.file;
+  return !f ? "" : /^data:image\/jpeg;base64,/.test(f.thumb) ? `<img src="${esc(f.thumb)}" alt="">` : `<img data-whole="${esc(f.id)}" alt="">`;
+}
+function fillWindows(c, months) {
+  $$("[data-whole]").forEach(i => { const ym = i.closest(".win").dataset.ym, f = months[ym].blocks.find(b => b.file?.id === i.dataset.whole).file; store.fileUrl(c.id, ym, f).then(u => { i.src = u; }, () => {}); });
+}
 
 /* ---------- pages ----------
-   #c-ID · #c-ID-2027-03 · #join-CODE · #imprint · #privacy */
+   #c-ID · #c-ID-2027-03 · #join-CODE · #admin-CODE · #imprint · #privacy */
 let lent = null; // the page being shown while the address is lent out, see learnIcon
 const hash = () => lent ? lent.hash : location.hash.slice(1);
 const go = (h, replace) => { giveBack(); if (hash() === h) return render(); if (replace || !h) { history[replace ? "replaceState" : "pushState"](null, "", h ? `#${h}` : location.pathname + location.search); render(true); } else location.hash = h; };
-const inviteLink = c => store.demo?.link(c) ?? `${location.origin}${location.pathname}#join-${c.code}`;
+const inviteLink = (kind, code) => store.demo?.link() ?? `${location.origin}${location.pathname}#${kind}-${code}`;
 
 function listen(key, begin) {
   if (view.key === key) return view;
@@ -83,27 +98,34 @@ function listen(key, begin) {
   return v;
 }
 
+// A calendar's look colours its own pages; everything else keeps the app's.
+let look = "wagner";
+function wear(l) {
+  look = l;
+  for (const el of [app, $("#fab")]) l === "wagner" ? el.removeAttribute("data-look") : el.dataset.look = l;
+}
+
 let lastPage = null;
 function render(moved) {
   // Live updates must not pull the text field from under someone's fingers.
   if (!moved && app.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { document.activeElement.addEventListener("blur", () => setTimeout(render, 50), { once: true }); return; }
   const h = hash(), legal = /^(imprint|privacy)$/.test(h);
   if (h !== lastPage) { closeSheet(); if (lastPage !== null) scrollTo(0, 0); lastPage = h; }
-  $("#fab").hidden = true;
+  $("#fab").hidden = true; wear("wagner");
   if (legal) return pageLegal(h);
   if (!store.ready) return pageNote(t("setup.title"), t("setup.text"));
   if (!known) return;
   if (!store.me || (store.me.guest && !store.me.name)) return pageSignIn();
-  const code = h.match(/^join-([A-Z0-9]{6,16})$/i)?.[1];
+  const code = h.match(/^(?:join|admin)-([A-Z0-9]{6,16})$/i)?.[1];
   if (loadFailed) return pageNote(t("err.generic"), t("err.load"));
   if (code) { pageNote("", t("loading")); return joinWith(code.toUpperCase()); }
   if (!cals) return pageNote("", t("loading"));
   const [, id, ym] = h.match(/^c-([a-z0-9]+)(?:-(\d{4}-\d\d))?$/i) || [];
   const c = calById(id);
   if (!c) return id ? go("", true) : pageHome();
-  ls.set("fl-last", c.id);
-  if (ym && c.opens[ym] && (mine(c) || isOpen(c, ym))) return pageMonth(c, ym);
-  return mine(c) ? pageMaker(c) : pageLoved(c);
+  ls.set("fl-last", c.id); wear(lookOf(c));
+  if (ym && c.opens[ym] && (edits(c) || isOpen(c, ym))) return pageMonth(c, ym);
+  return edits(c) ? pageMaker(c) : pageLoved(c);
 }
 addEventListener("hashchange", () => { lent = null; render(true); });
 addEventListener("popstate", () => { lent = null; render(true); });
@@ -125,9 +147,9 @@ function pageLegal(kind) {
 
 /* ---------- sign in ---------- */
 function pageSignIn() {
-  const invited = /^join-/.test(hash());
+  const kind = hash().match(/^(join|admin)-/)?.[1], invited = !!kind, admin = kind === "admin";
   const start = `${ymOf(new Date(store.now())).slice(0, 4)}-01`;
-  draw(`<div class="sign"><div class="copy">${brand}<h1>${esc(t(invited ? "sign.invHead" : "sign.head"))}</h1><p>${esc(t(invited ? "sign.invText" : "sign.text"))}</p>
+  draw(`<div class="sign"><div class="copy">${brand}<h1>${esc(t(admin ? "sign.admHead" : invited ? "sign.invHead" : "sign.head"))}</h1><p>${esc(t(admin ? "sign.admText" : invited ? "sign.invText" : "sign.text"))}</p>
     ${invited ? `<form class="one" id="guest"><input id="gname" autocomplete="given-name" maxlength="40" placeholder="${esc(t("sign.name"))}" aria-label="${esc(t("sign.name"))}"><button class="btn" disabled>${esc(t("sign.open"))}</button></form><p class="muted">${esc(t("sign.or"))}</p>` : ""}
     <button class="btn ${invited ? "alt" : ""}" id="google">${esc(t("sign.google"))}</button>
     <p class="foot"><button class="text" id="lang">${esc(t("lang.switch"))}</button><button class="text" data-go="imprint">${esc(t("legal.imprint"))}</button><button class="text" data-go="privacy">${esc(t("legal.privacy"))}</button></p></div>
@@ -153,11 +175,12 @@ let joining = null;
 async function joinWith(code) {
   if (joining === code) return;
   joining = code;
+  const admin = /^admin-/i.test(hash());
   try {
     const id = await store.join(code, cals || []);
     if (!id) { toast(t("err.code")); return go("", true); }
     const until = Date.now() + 8000; // the list of calendars follows a moment later
-    while (!calById(id) && Date.now() < until) await new Promise(r => setTimeout(r, 80));
+    while (!(calById(id) && (!admin || edits(calById(id)))) && Date.now() < until) await new Promise(r => setTimeout(r, 80));
     go(`c-${id}`, true);
   } catch (e) { sorry(e); go("", true); } finally { joining = null; }
 }
@@ -167,30 +190,35 @@ function pageHome() {
   draw(`${head(null, brand)}<div class="col"><h1>${esc(t("home.title"))}</h1>
     ${cals.length ? `<ul class="cals">${cals.map(c => {
       const next = monthsOf(c).find(m => !isOpen(c, m));
-      const people = c.memberUids.filter(u => u !== c.createdBy);
-      return `<li><button data-go="c-${c.id}"><span class="mini">${frame(next || monthsOf(c).at(-1))}</span><span class="grow"><b>${esc(mine(c) ? t("home.for", { name: c.to }) : t("home.from", { name: maker(c) }))}</b><i>${esc(next ? t("month.next", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all"))}</i></span>
-      <span class="stack">${(mine(c) ? people : [c.createdBy]).slice(0, 3).map(u => avatar(c.members?.[u])).join("")}</span></button></li>`;
+      const people = c.memberUids.filter(u => u !== store.me.uid);
+      return `<li><button data-go="c-${c.id}"><span class="mini" ${dress(lookOf(c))}>${frame(next || monthsOf(c).at(-1), lookOf(c))}</span><span class="grow"><b>${esc(edits(c) ? t("home.for", { name: c.to }) : t("home.from", { name: maker(c) }))}</b><i>${esc(next ? t("month.next", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all"))}</i></span>
+      <span class="stack">${(edits(c) ? people : [c.createdBy]).slice(0, 3).map(u => avatar(c.members?.[u])).join("")}</span></button></li>`;
     }).join("")}</ul>` : `<div class="first"><button class="win" id="first" ${store.me.guest ? "disabled" : ""} aria-label="${esc(t("home.new"))}">${frame(ymOf(new Date(store.now())))}</button><p>${esc(t(store.me.guest ? "home.emptyGuest" : "home.empty"))}</p></div>`}</div>`);
   $("#first")?.addEventListener("click", newCalendar);
   if (!store.me.guest) fab(t("home.new"), newCalendar);
 }
 function fab(label, run) { const f = $("#fab"); f.hidden = false; f.setAttribute("aria-label", label); f.innerHTML = ico("plus"); f.onclick = run; }
 
+// Six small houses to choose from
+const looksPicker = now => `<div class="looks" role="radiogroup" aria-label="${esc(t("look"))}">${Object.entries(LOOKS).map(([l, L]) => `<button type="button" role="radio" data-l="${l}" aria-checked="${l === now}"><span class="street" ${dress(l)}><span class="house">${L.crown()}<span class="wall">${[7, 5].map((m, i) => `<span class="${i ? "is-open" : ""}">${frame(`2027-0${m}`, l)}</span>`).join("")}</span></span></span>${esc(t(`look.${l}`))}</button>`).join("")}</div>`;
+const pickLook = (s, run) => $$("[data-l]", s).forEach(b => b.onclick = () => { $$("[data-l]", s).forEach(x => x.setAttribute("aria-checked", x === b)); run(b.dataset.l); });
+
 function newCalendar() {
   const now = new Date(store.now()), first = ymOf(now);
-  let start = addMonths(first, 1);
+  let start = addMonths(first, 1), style = "wagner";
   sheet(`<form class="one" id="new"><input id="newname" maxlength="60" autocomplete="off" placeholder="${esc(t("new.ph"))}" aria-label="${esc(t("new.ph"))}"><button class="btn" disabled>${esc(t("new.create"))}</button></form>
-    <p class="muted" id="startlbl">${esc(t("new.start"))}</p><div class="chips" role="radiogroup" aria-labelledby="startlbl">${Array.from({ length: 13 }, (_, i) => addMonths(first, i)).map(m => `<button type="button" role="radio" class="chip" data-m="${m}" aria-checked="${m === start}">${esc(m.slice(0, 4) === first.slice(0, 4) ? monthName(m) : monthYear(m))}</button>`).join("")}</div>`, s => {
+    <p class="muted" id="startlbl">${esc(t("new.start"))}</p><div class="chips" role="radiogroup" aria-labelledby="startlbl">${Array.from({ length: 13 }, (_, i) => addMonths(first, i)).map(m => `<button type="button" role="radio" class="chip" data-m="${m}" aria-checked="${m === start}">${esc(m.slice(0, 4) === first.slice(0, 4) ? monthName(m) : monthYear(m))}</button>`).join("")}</div>${looksPicker(style)}`, s => {
+    pickLook(s, l => { style = l; });
     const f = $("#new", s); grayUntil(f); $("#newname", s).focus();
     $$(".chip", s).forEach(b => b.onclick = () => { start = b.dataset.m; $$(".chip", s).forEach(x => x.setAttribute("aria-checked", x === b)); });
     f.onsubmit = async e => {
       e.preventDefault();
       const to = $("#newname", s).value.trim(); if (!to) return;
-      const pasted = to.match(/#join-([A-Z0-9]{6,16})/i); if (pasted) return go(`join-${pasted[1]}`);
+      const pasted = to.match(/#((?:join|admin)-[A-Z0-9]{6,16})/i); if (pasted) return go(pasted[1]);
       $("button", f).disabled = true;
       const months = Array.from({ length: 12 }, (_, i) => addMonths(start, i));
       try {
-        const id = await store.createCalendar({ to, months, opens: Object.fromEntries(months.map(m => [m, day(m).getTime()])) });
+        const id = await store.createCalendar({ to, style, months, opens: Object.fromEntries(months.map(m => [m, day(m).getTime()])) });
         for (let i = 0; !calById(id) && i < 100; i++) await new Promise(r => setTimeout(r, 50));
         go(`c-${id}`);
       } catch (x) { $("button", f).disabled = false; sorry(x); }
@@ -200,17 +228,24 @@ function newCalendar() {
 
 /* ---------- the maker's house ---------- */
 function pageMaker(c) {
-  const v = listen(`all:${c.id}`, (v, again) => store.watchMonths(c.id, m => { v.months = m; again(); }, sorry));
+  const v = listen(`all:${c.id}`, (v, again) => store.watchMonths(c.id, m => { if (!v.months) store.syncDates(c.id, m).catch(e => console.warn(e)); v.months = m; again(); }, sorry));
   const data = v.months || {}, ms = monthsOf(c), next = ms.find(m => !isOpen(c, m));
   const count = m => data[m]?.blocks.length || 0;
-  const people = c.memberUids.filter(u => u !== c.createdBy);
+  const own = mine(c);
+  if (own && !v.warm) { v.warm = true; store.adminCode(c).catch(() => {}); } // so the share sheet opens at once
+  if (!own) store.syncMe(c);
   const line = next ? t(count(next) || !v.months ? "cal.nextIn" : "cal.nextEmpty", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all");
-  draw(`${head("", `<button class="name" id="set" aria-label="${esc(t("settings"))}"><h1>${esc(t("cal.for", { name: c.to }))}</h1></button>`, iconBtn("share", t("share"), 'id="share"'))}
-    <div class="col line"><p><b>${esc(line)}</b></p>${people.length ? "" : `<p class="muted">${esc(t("cal.alone", { name: c.to }))}</p>`}</div>
-    ${house(ms.map(m => ({ ym: m, open: count(m) > 0, line: !v.months ? "" : c.seen[m] && count(m) ? t("cal.seen", { date: fmt(new Date(c.seen[m]), { day: "numeric", month: "short" }) }) : count(m) ? t("cal.n", { n: count(m) }) : t("cal.empty") })))}`);
+  const title = `<h1>${esc(t("cal.for", { name: c.to }))}</h1>`;
+  draw(`${head("", own ? `<button class="name" id="set" aria-label="${esc(t("settings"))}">${title}</button>` : `<div class="name">${title}</div>`)}
+    <div class="col line"><p><b>${esc(line)}</b></p>${guests(c).length ? "" : `<p class="muted">${esc(t("cal.alone", { name: c.to }))}</p>`}
+      <div class="shares"><button class="btn" id="share">${ico("share")}<span>${esc(t("share.to", { name: c.to }))}</span></button>${own ? `<button class="btn alt" id="shareadmin">${ico("pen")}<span>${esc(t("share.admin"))}</span></button>` : ""}</div></div>
+    ${house(ms.map(m => ({ ym: m, open: count(m) > 0, photo: photoOf(data[m]), line: !v.months ? "" : c.seen[m] && count(m) ? t("cal.seen", { date: fmt(new Date(c.seen[m]), { day: "numeric", month: "short" }) }) : count(m) ? t("cal.n", { n: count(m) }) : t("cal.empty") })), look)}${own ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
+  fillWindows(c, data);
+  $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => store.leave(c).then(() => go("", true)).catch(sorry)));
   $$(".win").forEach(w => w.onclick = () => go(`c-${c.id}-${w.dataset.ym}`));
-  $("#share").onclick = () => share(c);
-  $("#set").onclick = () => settings(c, data);
+  $("#share").onclick = () => share(inviteLink("join", c.code), t("share.text", { name: c.to }), "share.copied");
+  $("#shareadmin")?.addEventListener("click", () => store.adminCode(c).then(code => share(inviteLink("admin", code), t("share.adminText", { name: c.to }), "share.adminCopied"), sorry));
+  $("#set")?.addEventListener("click", () => settings(c, data));
 }
 // Chrome's share sheet shows the icon it has stored for the shared address. For one it has
 // never opened it takes any page of the same host, so an invite could carry the icon of
@@ -228,18 +263,18 @@ function giveBack() {
   if (lent && location.href === lent.url) history.replaceState(history.state, "", lent.href);
   lent = null;
 }
-async function share(c) {
-  const url = inviteLink(c), text = t("share.text", { name: c.to });
+async function share(url, text, copied) {
   if (navigator.share && !store.demo) await learnIcon(url);
   if (navigator.share && !store.demo) { try { return await navigator.share({ text, url }); } catch (e) { if (e.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(url); toast(t("share.copied")); } catch { toast(t("share.failed", { url })); }
+  try { await navigator.clipboard.writeText(url); toast(t(copied)); } catch { toast(t("share.failed", { url })); }
 }
 function settings(c, data) {
   const people = c.memberUids.filter(u => u !== c.createdBy);
   sheet(`<form id="sform" class="fields"><input id="s-to" maxlength="60" value="${esc(c.to)}" placeholder="${esc(t("set.name"))}" aria-label="${esc(t("set.name"))}">
-      <textarea id="s-msg" maxlength="500" rows="2" placeholder="${esc(t("set.message"))}" aria-label="${esc(t("set.message"))}">${esc(c.message)}</textarea><button class="btn">${esc(t("save"))}</button></form>
-    <h2>${esc(t("set.people"))}</h2>${people.length ? `<ul class="people">${people.map(u => `<li>${avatar(c.members[u])}<span class="grow">${esc(c.members[u]?.name)}</span>${iconBtn("close", t("remove"), `data-out="${esc(u)}"`)}</li>`).join("")}</ul>` : `<p class="muted">${esc(t("set.nobody"))}</p>`}
+      <textarea id="s-msg" maxlength="500" rows="2" placeholder="${esc(t("set.message"))}" aria-label="${esc(t("set.message"))}">${esc(c.message)}</textarea><button class="btn">${esc(t("save"))}</button></form>${looksPicker(lookOf(c))}
+    <h2>${esc(t("set.people"))}</h2>${people.length ? `<ul class="people">${people.map(u => `<li>${avatar(c.members[u])}<span class="grow">${esc(c.members[u]?.name)}${isAdmin(c, u) ? `<i>${esc(t("set.admin"))}</i>` : ""}</span>${iconBtn("close", t("remove"), `data-out="${esc(u)}"`)}</li>`).join("")}</ul>` : `<p class="muted">${esc(t("set.nobody"))}</p>`}
     <button class="text danger" id="s-del">${esc(t("set.delete"))}</button>`, s => {
+    pickLook(s, style => store.updateCalendar(c.id, { style }).catch(sorry));
     $("#sform", s).onsubmit = e => {
       e.preventDefault();
       const to = $("#s-to", s).value.trim() || c.to;
@@ -254,16 +289,23 @@ function settings(c, data) {
 
 /* ---------- the loved one's house ---------- */
 function pageLoved(c) {
-  listen(`house:${c.id}`, () => () => {});
+  const v = listen(`house:${c.id}`, (v, again) => { v.months = {}; return store.watchDates(c.id, d => { v.dates = d; again(); }); });
+  const load = monthsOf(c).filter(m => isOpen(c, m) && !(m in v.months));
+  if (load.length) {
+    load.forEach(m => { v.months[m] = null; });
+    Promise.all(load.map(m => store.readMonth(c.id, m).then(d => { v.months[m] = d; }, () => {}))).then(() => { if (v === view) render(); });
+  }
   store.syncMe(c);
   const ms = monthsOf(c), next = ms.find(m => !isOpen(c, m)), fresh = ms.filter(m => isOpen(c, m) && !c.seen[m]);
   const line = fresh.length ? t("cal.waiting", { n: fresh.length, month: monthName(fresh[0]) }) : next ? t("cal.nextIn", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all");
   draw(`${head("", `<h1 class="name">${esc(t("home.from", { name: maker(c) }))}</h1>`)}
-    <div class="col line">${c.message ? `<p>${esc(c.message)}</p>` : ""}<p><b>${esc(line)}</b></p></div>
+    <div class="col line">${c.message ? `<p>${esc(c.message)}</p>` : ""}<p><b>${esc(line)}</b></p>${coming(v).length ? `<div class="shares"><button class="btn alt" id="ics">${ico("plan")}<span>${esc(t("ics.add"))}</span></button></div>` : ""}</div>
     ${house(ms.map(m => {
       const o = isOpen(c, m), n = daysTo(c.opens[m]);
-      return { ym: m, open: o && !!c.seen[m], fresh: o && !c.seen[m], line: o ? (c.seen[m] ? "" : t("cal.openMe")) : n > 0 && n <= 31 ? t("when.short", { n }) : "" };
-    }))}<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`);
+      return { ym: m, photo: o ? photoOf(v.months[m]) : "", open: o && !!c.seen[m], fresh: o && !c.seen[m], line: o ? (c.seen[m] ? "" : t("cal.openMe")) : n > 0 && n <= 31 ? t("when.short", { n }) : "" };
+    }), look)}<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`);
+  fillWindows(c, v.months);
+  $("#ics")?.addEventListener("click", () => importCalendar(c, v).catch(sorry));
   $("#leave").onclick = () => ask(t("set.leaveAsk"), t("set.leave"), () => store.leave(c).then(() => go("", true)).catch(sorry));
   $$(".win").forEach(w => w.onclick = async () => {
     const m = w.dataset.ym;
@@ -276,6 +318,36 @@ function pageLoved(c) {
   });
 }
 
+/* ---------- into the loved one's own calendar app ----------
+   A file, not a subscription: that would need a server. Dates of shut months come without their content. */
+const coming = v => Object.entries(v.dates || {}).flatMap(([ym, l]) => l.map(e => ({ ...e, ym }))).filter(e => /^\d{4}-\d\d-\d\d$/.test(e.date) && daysTo(day(e.date).getTime()) >= 0);
+async function importCalendar(c, v) {
+  const months = {}, list = coming(v);
+  await Promise.all([...new Set(list.map(e => e.ym))].filter(m => isOpen(c, m)).map(m => store.readMonth(c.id, m).then(d => { months[m] = d; }, () => {})));
+  const text = icsOf(list.map(e => {
+    const b = months[e.ym]?.blocks.find(x => x.id === e.id), link = `${location.origin}${location.pathname}#c-${c.id}-${e.ym}`;
+    return { uid: `${c.id}-${e.id}@fensterl`, date: e.date, time: e.time, link, known: !!b, title: b ? b.what || b.do || t(`k.${b.type}`) : t("ics.surprise"), place: b?.place || "",
+      text: [b ? b.more : t("ics.hidden", { month: monthName(e.ym), when: fmt(new Date(c.opens[e.ym]), { day: "numeric", month: "long" }) }), link].filter(Boolean).join("\n\n") };
+  }));
+  const url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
+  Object.assign(document.createElement("a"), { href: url, download: "fensterl.ics" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast(t("ics.done"), "OK", () => {});
+}
+function icsOf(events) {
+  const txt = s => String(s).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+  const utc = d => d.toISOString().replace(/[-:]|\.\d+/g, ""), date = d => ymOf(d).replace("-", "") + String(d.getDate()).padStart(2, "0");
+  const fold = l => { let out = "", n = 0; for (const ch of l) { const k = new TextEncoder().encode(ch).length; if (n + k > 73) { out += "\r\n "; n = 1; } out += ch; n += k; } return out; };
+  const stamp = utc(new Date());
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fensterl//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...events.flatMap(e => {
+    const [h, m] = (e.time || "").split(":").map(Number), a = day(e.date), timed = /^\d\d:\d\d$/.test(e.time);
+    if (timed) a.setHours(h, m);
+    const z = new Date(a); timed ? z.setHours(z.getHours() + 2) : z.setDate(z.getDate() + 1);
+    return ["BEGIN:VEVENT", `UID:${e.uid}`, `DTSTAMP:${stamp}`, `SEQUENCE:${e.known ? 1 : 0}`, ...(timed ? [`DTSTART:${utc(a)}`, `DTEND:${utc(z)}`] : [`DTSTART;VALUE=DATE:${date(a)}`, `DTEND;VALUE=DATE:${date(z)}`]),
+      `SUMMARY:${txt(e.title)}`, ...(e.place ? [`LOCATION:${txt(e.place)}`] : []), `DESCRIPTION:${txt(e.text)}`, `URL:${e.link}`, "END:VEVENT"];
+  }), "END:VCALENDAR", ""].map(fold).join("\r\n");
+}
+
 /* ---------- one month: the maker edits exactly what the loved one will see ---------- */
 const KINDS = {
   note: ["title", "text*"], poem: ["title", "poem*", "by"], photo: ["file", "caption"],
@@ -284,7 +356,7 @@ const KINDS = {
 const MAXB = 30;
 
 function pageMonth(c, ym) {
-  const edit = mine(c);
+  const edit = edits(c);
   const v = listen(`month:${c.id}:${ym}`, (v, again) => store.watchMonth(c.id, ym, m => {
     v.month = m; again();
     if (edit && !v.tidied) { v.tidied = true; store.tidyFiles(c.id, ym, m).catch(() => {}); }
@@ -297,7 +369,7 @@ function pageMonth(c, ym) {
   if (!edit && !c.seen[ym] && !v.marked) { v.marked = true; store.markSeen(c.id, ym).catch(() => {}); }
   const ms = monthsOf(c), next = ms[ms.indexOf(ym) + 1], fallback = t("month.default", { month: monthName(ym) });
   draw(`${head(`c-${c.id}`, `<p class="name">${esc(monthYear(ym))}</p>`)}
-    <div class="lintel ${v.drawn ? "still" : ""}"><div class="col">${frame(ym)}${edit
+    <div class="lintel ${v.drawn ? "still" : ""}"><div class="col">${frame(ym, look)}${edit
       ? `<textarea id="headline" rows="1" maxlength="120" placeholder="${esc(fallback)}" aria-label="${esc(t("month.head", { month: monthName(ym) }))}">${esc(m.headline)}</textarea>`
       : `<h1>${esc(m.headline || fallback)}</h1>`}</div></div>
     <div class="col gifts">${edit ? `<p class="muted">${esc(isOpen(c, ym) ? t("month.isOpen", { name: c.to }) : t("month.opens", { name: c.to, when: when(c.opens[ym]) }))}</p>` : ""}
@@ -386,7 +458,7 @@ function editGift(c, ym, block, isNew) {
       busy = true; check();
       const progress = n => { status.textContent = t("f.uploading", { n: Math.round(n * 100) }); };
       progress(0);
-      try { file = await store.upload(c.id, ym, await prepare(raw), progress); }
+      try { const ready = await prepare(raw), thumb = b.type === "photo" && await small(ready); file = await store.upload(c.id, ym, ready, progress); if (thumb) file.thumb = thumb; }
       catch (e) { e.known ? toast(e.message) : sorry(e); }
       busy = false; pick.value = ""; showFile(); check();
     };
@@ -410,6 +482,14 @@ function editGift(c, ym, block, isNew) {
   });
 }
 
+/** A little copy for the window, kept with the month itself so that it stays as locked as the month. */
+async function small(file) {
+  const bmp = file.type.startsWith("image/") && await createImageBitmap(file).catch(() => null);
+  if (!bmp) return "";
+  const c = document.createElement("canvas"), s = Math.max(300 / bmp.width, 410 / bmp.height); c.width = 300; c.height = 410;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 300, 410); x.drawImage(bmp, (300 - bmp.width * s) / 2, (410 - bmp.height * s) / 2, bmp.width * s, bmp.height * s);
+  return c.toDataURL("image/jpeg", .72);
+}
 const oops = k => Object.assign(new Error(t(k)), { known: true });
 /** Phone photos are scaled down before upload; tickets, sound and video stay as they are. */
 async function prepare(file) {
@@ -436,7 +516,7 @@ let sheetEl = null, sheetBack = null;
 function sheet(html, wire) {
   const from = sheetEl ? sheetBack : document.activeElement;
   closeSheet(); sheetBack = from;
-  sheetEl = document.createElement("div"); sheetEl.className = "sheet-wrap";
+  sheetEl = document.createElement("div"); sheetEl.className = "sheet-wrap"; if (look !== "wagner" && !html.includes('class="looks"')) sheetEl.dataset.look = look; // the small houses bring their own colours
   sheetEl.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="sr" data-close>${esc(t("close"))}</button><span class="grip"></span>${html}</div>`;
   document.body.append(sheetEl); document.documentElement.classList.add("sheet-open");
   const s = $(".sheet", sheetEl);
@@ -466,19 +546,34 @@ const dark = () => (document.documentElement.dataset.theme || (media.matches ? "
 let installEvt = null;
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
+const isAndroid = /Android/.test(navigator.userAgent);
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; offerInstall(); });
+addEventListener("appinstalled", () => { installEvt = null; ls.set("fl-install", "1"); if (sheetEl && $("#inst", sheetEl)) closeSheet(); });
+const installHow = () => t(isIOS ? "install.ios" : "install.android");
+/** Offered once, a moment after someone is in. Not to guests on an iPhone: there the installed app starts
+    with empty storage, so they would lose their calendar. */
+function offerInstall() {
+  if (store.demo || standalone() || ls.get("fl-install") || !cals?.length || sheetEl || document.hidden) return;
+  if (!installEvt && !(isIOS && !store.me?.guest) && !(isAndroid && waited)) return;
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+  ls.set("fl-install", "1");
+  sheet(`<div class="inst"><img src="icon-192.png?v=3" alt="" width="72" height="72"><p><b>${esc(t("install.offer"))}</b><br>${esc(installEvt ? t("install.why") : installHow())}</p></div>
+    <div class="acts"><button class="btn alt" data-close>${esc(t(installEvt ? "install.later" : "install.ok"))}</button>${installEvt ? `<button class="btn" id="inst">${esc(t("install.do"))}</button>` : ""}</div>`, s => $("#inst", s)?.addEventListener("click", () => { const e = installEvt; closeSheet(); e.prompt(); }));
+}
+let waited = false; // some Android browsers never offer it themselves, so after a while explain it instead
+setInterval(offerInstall, 2500); setTimeout(() => { waited = true; }, 9000);
 function openMenu() {
   const me = store.me;
   sheet(`<div class="who">${avatar(me, "big")}<span class="grow"><b>${esc(me.name)}</b><i>${esc(me.guest ? t("menu.guest") : me.email)}</i></span></div>
     <div class="menu">${me.guest ? `<button data-m="keep">${esc(t("menu.keep"))}</button>` : ""}
-    ${!standalone() && (installEvt || isIOS) ? `<button data-m="install">${esc(t("install.menu"))}</button>` : ""}
+    ${!standalone() && (installEvt || isIOS || isAndroid) ? `<button data-m="install">${esc(t("install.menu"))}</button>` : ""}
     <button data-m="theme">${esc(t(dark() ? "theme.light" : "theme.dark"))}</button><button data-m="lang">${esc(t("lang.switch"))}</button>
     <button data-m="imprint">${esc(t("legal.imprint"))}</button><button data-m="privacy">${esc(t("legal.privacy"))}</button><button data-m="out">${esc(t("menu.out"))}</button></div>`, s => {
     const act = {
       theme() { const v = dark() ? "light" : "dark"; document.documentElement.dataset.theme = v; ls.set("fl-theme", v); },
       lang() { setLang(lang === "de" ? "en" : "de"); render(); },
       imprint: () => go("imprint"), privacy: () => go("privacy"),
-      install: () => installEvt ? installEvt.prompt() : toast(t("install.ios"), "OK", () => {}),
+      install: () => installEvt ? installEvt.prompt() : toast(installHow(), "OK", () => {}),
       out: () => me.guest ? ask(t("menu.outGuest"), t("menu.out"), leaveApp) : leaveApp(),
       keep: () => store.keepWithGoogle().then(() => { toast(t("menu.kept")); cals?.forEach(store.syncMe); render(); }, e => /credential-already|email-already/.test(e.code) ? toast(t("menu.inUse")) : /popup-closed|cancelled/.test(e.code) || sorry(e)),
     };

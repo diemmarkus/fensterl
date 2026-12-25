@@ -30,6 +30,7 @@ const STORAGE = [
   ["Service worker cache", "the app's own files, so it also opens offline", "die Dateien der App selbst, damit sie auch offline startet"],
   ["fl-lang", "your language choice", "deine Sprachwahl"],
   ["fl-theme", "your light/dark choice", "deine Wahl zwischen hell und dunkel"],
+  ["fl-install", "that the app has already offered to be installed, so it doesn't ask again", "dass die App das Installieren schon angeboten hat, damit sie nicht nochmal fragt"],
   ["fl-last", "which calendar you opened last, so the app starts there", "welchen Kalender du zuletzt geöffnet hast, damit die App dort startet"],
 ];
 
@@ -72,7 +73,7 @@ function privacy(l) {
       { h: "Welche Daten wir verarbeiten", p: [
         "Konto: Wenn du dich mit Google anmeldest, erhalten wir deinen Namen, deine E-Mail-Adresse, dein Profilbild und eine technische Nutzer-ID von Google. Als Gast speichern wir nur den Vornamen, den du eingibst, und eine anonyme Nutzer-ID.",
         "Kalender: der Name, für den er gedacht ist, der Begrüßungssatz, die Namen und Profilbilder der Personen, die ihn öffnen können, wann ein Monat angesehen wurde, sowie alles, was in die Monate gelegt wird: Texte, Links, Fotos, Videos, Tonaufnahmen und Tickets.",
-        "Wer den Einladungslink hat, kann dem Kalender beitreten und die Monate sehen, die schon begonnen haben. Spätere Monate sieht nur, wer den Kalender erstellt hat. Die Inhalte sind nicht Ende-zu-Ende-verschlüsselt: Als Betreiber der Datenbank könnte ich technisch darauf zugreifen, tue das aber nur, wenn es zur Behebung eines Fehlers nötig ist oder du mich darum bittest.",
+        "Wer den Einladungslink hat, kann dem Kalender beitreten und die Monate sehen, die schon begonnen haben. Spätere Monate sehen nur die Person, die den Kalender erstellt hat, und alle, die sie über einen eigenen Link als Admin einlädt; Admins können die Monate auch bearbeiten. Datum und Uhrzeit von Tickets und Plänen können alle im Kalender schon vorher sehen, aber nicht, worum es geht. Die Inhalte sind nicht Ende-zu-Ende-verschlüsselt: Als Betreiber der Datenbank könnte ich technisch darauf zugreifen, tue das aber nur, wenn es zur Behebung eines Fehlers nötig ist oder du mich darum bittest.",
       ] },
       { h: "Zweck und Rechtsgrundlage", p: [
         "Wir verarbeiten diese Daten, um dir die App bereitzustellen, die du nutzen willst (Art. 6 Abs. 1 lit. b DSGVO). Server-Protokolle beim Hosting dienen dem sicheren Betrieb (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).",
@@ -103,7 +104,7 @@ function privacy(l) {
       { h: "What data we process", p: [
         "Account: if you sign in with Google, we receive your name, email address, profile picture and a technical user ID from Google. As a guest, we only store the first name you enter and an anonymous user ID.",
         "Calendars: the name it is meant for, the greeting, the names and profile pictures of the people who can open it, when a month was looked at, and everything put into the months: texts, links, photos, videos, sound recordings and tickets.",
-        "Anyone with the invite link can join the calendar and see the months that have begun. Only its creator can see later months. The contents are not end-to-end encrypted: as the operator of the database I could technically access them, but I only do so if it is needed to fix a fault or you ask me to.",
+        "Anyone with the invite link can join the calendar and see the months that have begun. Only its creator, and anyone they invite as an admin with a separate link, can see later months; admins can also edit them. The date and time of tickets and plans are visible to everyone in the calendar beforehand, but not what they are. The contents are not end-to-end encrypted: as the operator of the database I could technically access them, but I only do so if it is needed to fix a fault or you ask me to.",
       ] },
       { h: "Purpose and legal basis", p: [
         "We process this data to provide the app you choose to use (Art. 6 (1)(b) GDPR). Hosting server logs keep the service secure (legitimate interest, Art. 6 (1)(f) GDPR).",

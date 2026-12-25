@@ -7,7 +7,8 @@ description: How Fensterl (this repo, the surprise calendar) is built, tested an
 
 Sibling of Cartly (diemmarkus/cartly) with the same stack and taste: read its skill too. README.md has the files, setup and commands.
 
-- The lock lives in `firestore.rules`, not in the app. Never put anything about a month's content (not even a count) on the `calendars/{id}` document: recipients can read that at any time.
+- The lock lives in `firestore.rules`, not in the app. Never put anything about a month's content (not even a count) on the `calendars/{id}` document: recipients can read that at any time. Only `dates/{ym}` is open early: id, date and time of tickets and plans, for the calendar import.
+- Two links: `#join-` for the recipient, `#admin-` for people who help fill it. The admin code must stay out of the calendar document (the recipient reads that), so it sits in `keys/admin` and a newcomer proves it by writing `keys/{uid}` in the same batch.
 - `store.js` is the only file that knows Firebase. `tools/demo/store.js` has the same exports; change both together.
 - After a refused read `watchMonth` reconnects once: Firestore can judge `request.time` by when the connection opened, so an app left open over midnight would stay locked out.
 - Makers edit a month as the recipient sees it: tap a surprise to change it, + to add one. Every sheet closes by swiping down, tapping outside or Esc; no titles, no ✕; buttons stay gray until something is typed.
@@ -19,6 +20,8 @@ Before every commit: `python3 tools/bump-version.py`, `sh tools/test/run.sh`. If
 ## Look
 
 After Otto Wagner, at Markus's request (a first Secession version with the gold dome was not what Markus meant): the rose tiles, straight windows and lion cornice of the Majolikahaus, the green ironwork and gilded sunflowers of the Stadtbahn, the bolted slabs of the Postsparkasse. All drawn in `scenes.js`, one stylised plant per month behind the windows. Federo for headings. Green, ivory, gold; rose only in the ornament and on tickets.
+
+Since 2026-12-26 that is the first of six looks to choose per calendar (`style` field, `LOOKS` in `scenes.js`, daytime colours under `[data-look]` in `style.css`; night is mixed from them): Vienna, Alps, Aegean, Paris, Amsterdam, Bauhaus. Each is a house with its own roof, band, window trim, foot and shutter knob. A look colours only its calendar's pages.
 
 ## Shared domain
 

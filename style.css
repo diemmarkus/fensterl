@@ -6,21 +6,35 @@
 :root{
   color-scheme:light;--bg:#fff;--ink:#23291d;--muted:#5d6553;--line:#d9ddd1;--soft:#eff2e8;--surface:#fff;
   --deep:#4d6142;--accent-text:#44593a;--act:#44593a;--act2:#33452b;--on-act:#fff;--gold:#c9a24b;--gold-text:#765812;--ticket:#a03e4c;
-  --sky1:#4d6142;--sky2:#7b9069;--wall:#f7f3e8;--tile:#e7e0cd;--wall2:#e9e3d3;--trim:#fff;--trim2:#cdc5b0;--plate:#23291d;--base:#dcd7ca;--soffit:#e3dcc8;--iron:#5f7a4f;
+  --sky1:#4d6142;--sky2:#7b9069;--wall:#f7f3e8;--tile:#e7e0cd;--wall2:#e9e3d3;--trim:#fff;--trim2:#cdc5b0;--plate:#23291d;--base:#dcd7ca;--soffit:#e3dcc8;--iron:#5f7a4f;--night:0%;--lift:0%;
   --vine:#6f9159;--rose:#c9566a;--rose2:#f3c1c4;--bloom:#4f79a8;
   --shut:#6d8a5c;--shut2:#5f7a4f;--shut3:#465c3a;--display:Federo,"Gill Sans","Optima",sans-serif}
 :root[data-theme=dark]{
   color-scheme:dark;--bg:#151a12;--ink:#f1efe4;--muted:#abb5a0;--line:#343d2d;--soft:#232b1e;--surface:#1d2419;
   --deep:#33422b;--accent-text:#d9ba70;--act:#c9a24b;--act2:#dcbc6c;--on-act:#23291d;--gold-text:#e0c37c;--ticket:#83323e;
-  --sky1:#0d110b;--sky2:#2f3d27;--wall:#545647;--tile:#474a3c;--wall2:#4a4c3f;--trim:#8d8f7d;--trim2:#34372b;--plate:#f8f4e4;--base:#34372e;--soffit:#3a3d31;--iron:#7d9a68;
+  --sky1:#0d110b;--sky2:#2f3d27;--wall:#545647;--tile:#474a3c;--wall2:#4a4c3f;--trim:#8d8f7d;--trim2:#34372b;--plate:#f8f4e4;--base:#34372e;--soffit:#3a3d31;--iron:#7d9a68;--night:58%;--lift:42%;
   --vine:#7d9a68;--rose:#b04c5e;--rose2:#e0a5a9;--bloom:#4d6f96;
   --shut:#435738;--shut2:#394b2f;--shut3:#26331f}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
   color-scheme:dark;--bg:#151a12;--ink:#f1efe4;--muted:#abb5a0;--line:#343d2d;--soft:#232b1e;--surface:#1d2419;
   --deep:#33422b;--accent-text:#d9ba70;--act:#c9a24b;--act2:#dcbc6c;--on-act:#23291d;--gold-text:#e0c37c;--ticket:#83323e;
-  --sky1:#0d110b;--sky2:#2f3d27;--wall:#545647;--tile:#474a3c;--wall2:#4a4c3f;--trim:#8d8f7d;--trim2:#34372b;--plate:#f8f4e4;--base:#34372e;--soffit:#3a3d31;--iron:#7d9a68;
+  --sky1:#0d110b;--sky2:#2f3d27;--wall:#545647;--tile:#474a3c;--wall2:#4a4c3f;--trim:#8d8f7d;--trim2:#34372b;--plate:#f8f4e4;--base:#34372e;--soffit:#3a3d31;--iron:#7d9a68;--night:58%;--lift:42%;
   --vine:#7d9a68;--rose:#b04c5e;--rose2:#e0a5a9;--bloom:#4d6f96;
   --shut:#435738;--shut2:#394b2f;--shut3:#26331f}}
+/* The other five looks give daytime colours; the block after them darkens them for the night. */
+[data-look=alm]{--l-deep:#5a3a22;--l-act:#7a4a24;--l-sky1:#5b87a6;--l-sky2:#b9d3d6;--l-wall:#a87343;--l-tile:#8f5e34;--l-trim:#f4ead6;--l-trim2:#5d3c20;--l-plate:#fff8ea;--l-motto:#fff3d8;--l-base:#a9a398;--l-roof:#5b3a21;--l-roof2:#74492a;--l-iron:#7d766b;--l-vine:#4f7a3d;--l-rose:#cf3a35;--l-rose2:#f08a78;--l-bloom:#e8d9a8;--l-shut:#4c7a52;--l-shut2:#426c48;--l-shut3:#2c4a33}
+[data-look=aegean]{--l-deep:#1f5f9c;--l-act:#1c5a96;--l-sky1:#58a6d6;--l-sky2:#cfe8ef;--l-wall:#fbfaf6;--l-tile:#f1efe8;--l-trim:#fff;--l-trim2:#cfd8dc;--l-plate:#1d3850;--l-motto:#1c5a96;--l-base:#e4ddcf;--l-roof:#2a73b8;--l-roof2:#1c5a96;--l-iron:#b9ae9a;--l-vine:#5f8f55;--l-rose:#c62f82;--l-rose2:#e57bb4;--l-bloom:#e57bb4;--l-shut:#3f86c6;--l-shut2:#3478b6;--l-shut3:#1f5f9c}
+[data-look=paris]{--l-deep:#44525e;--l-act:#3c4a56;--l-sky1:#8a9db0;--l-sky2:#e9d9cf;--l-wall:#efe6d4;--l-tile:#e0d5bf;--l-trim:#fbf7ee;--l-trim2:#c9bca2;--l-plate:#2d3136;--l-motto:#6e5a34;--l-base:#d3c8b2;--l-roof:#6b7b8a;--l-roof2:#55646f;--l-iron:#23272b;--l-vine:#6f8a62;--l-rose:#8f2f3f;--l-rose2:#d9a0a0;--l-bloom:#8f2f3f;--l-shut:#9fb0b8;--l-shut2:#92a4ad;--l-shut3:#6d808a}
+[data-look=amsterdam]{--l-deep:#23463c;--l-act:#7f3527;--l-sky1:#7f97a5;--l-sky2:#dcd9cc;--l-wall:#96503c;--l-tile:#b0715c;--l-trim:#f8f3e7;--l-trim2:#d9cfb8;--l-plate:#fff6ea;--l-motto:#fff1dc;--l-base:#4d7c8c;--l-roof:#7a3f2f;--l-roof2:#5e2f23;--l-iron:#8fb6c1;--l-vine:#6d9c5a;--l-rose:#d8412f;--l-rose2:#f0a3b4;--l-bloom:#e6b23a;--l-shut:#2f5b4e;--l-shut2:#294f44;--l-shut3:#1b382f}
+[data-look=bauhaus]{--l-deep:#23262b;--l-act:#23262b;--l-sky1:#c9ccc6;--l-sky2:#e6e4da;--l-wall:#f6f4ec;--l-tile:#f6f4ec;--l-trim:#fff;--l-trim2:#23262b;--l-plate:#1c1e22;--l-motto:#1c1e22;--l-base:#23262b;--l-roof:#23262b;--l-roof2:#23262b;--l-iron:#23262b;--l-vine:#23262b;--l-rose:#cc3a2b;--l-rose2:#e8b62c;--l-bloom:#24589c;--l-shut:#4b5058;--l-shut2:#4b5058;--l-shut3:#2b2f35}
+[data-look][data-look][data-look]{--n:#141f38 calc(var(--night)*1.150);--n2:#141f38 calc(var(--night)*.45);
+  --deep:color-mix(in srgb,var(--l-deep),#0c1016 calc(var(--night)*.5));--act:color-mix(in srgb,var(--l-act),#fff calc(var(--lift)*1.500));--act2:color-mix(in srgb,var(--act),#808080 22%);--accent-text:var(--act);
+  --sky1:color-mix(in srgb,var(--l-sky1),#0a0f1a calc(var(--night)*1.500));--sky2:color-mix(in srgb,var(--l-sky2),#1a2433 calc(var(--night)*1.300));
+  --wall:color-mix(in srgb,var(--l-wall),var(--n));--tile:color-mix(in srgb,var(--l-tile),var(--n));--trim:color-mix(in srgb,var(--l-trim),var(--n2));--trim2:color-mix(in srgb,var(--l-trim2),var(--n2));
+  --base:color-mix(in srgb,var(--l-base),var(--n));--roof:color-mix(in srgb,var(--l-roof),var(--n2));--roof2:color-mix(in srgb,var(--l-roof2),var(--n2));--iron:color-mix(in srgb,var(--l-iron),#aab4c0 var(--lift));
+  --plate:color-mix(in srgb,var(--l-plate),#fff calc(var(--lift)*2.300));--gold-text:color-mix(in srgb,var(--l-motto),#fff calc(var(--lift)*2.100));
+  --vine:var(--l-vine);--rose:color-mix(in srgb,var(--l-rose),var(--n2));--rose2:color-mix(in srgb,var(--l-rose2),var(--n2));--bloom:color-mix(in srgb,var(--l-bloom),var(--n2));
+  --shut:color-mix(in srgb,var(--l-shut),var(--n2));--shut2:color-mix(in srgb,var(--l-shut2),var(--n2));--shut3:color-mix(in srgb,var(--l-shut3),var(--n2))}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg)}
@@ -83,6 +97,34 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .shake .frame{animation:shake .4s}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .col.line{max-width:860px}
 .line{padding-block:4px 18px;display:grid;gap:4px}.street+.line{justify-items:start;padding-block:14px 30px}
+
+/* what CSS alone changes between the looks */
+.front .vines{z-index:3}
+[data-look=alm] .wall{background:repeating-linear-gradient(#0000 0 21px,var(--tile) 21px 22px),var(--wall)}
+[data-look=aegean] .wall,[data-look=bauhaus] .wall{background:var(--wall)}
+[data-look=paris] .wall{background:repeating-linear-gradient(#0000 0 33px,var(--tile) 33px 35px),var(--wall)}
+[data-look=amsterdam] .wall{background:repeating-linear-gradient(#0000 0 8px,var(--tile) 8px 9px),var(--wall)}
+[data-look=amsterdam] .plate{text-shadow:0 0 5px var(--wall),0 0 3px var(--wall)}
+[data-look=bauhaus] .frieze{text-transform:lowercase;letter-spacing:.04em}
+[data-look=bauhaus] .shut{background:var(--shut);border-width:1px}
+[data-look=aegean] .frame,[data-look=bauhaus] .frame{box-shadow:0 0 0 2px var(--trim2)}
+[data-look=alm] .base,[data-look=paris] .base,[data-look=aegean] .base{background:linear-gradient(90deg,var(--iron) 1px,#0000 1px) 50% 0/60px 100%,var(--base)}
+[data-look=amsterdam] .base{background:radial-gradient(ellipse 22px 3px,var(--iron) 60%,#0000 62%) 10px 6px/70px 18px,var(--base);margin-inline:0;height:46px}
+[data-look=bauhaus] .base{background:var(--base);height:22px}
+
+/* six small houses to choose from */
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin-block:18px 6px}
+.looks button{border:0;background:none;padding:0;font-weight:600;font-size:14px}
+.looks .street{display:grid;align-content:end;aspect-ratio:1/1.050;padding:8px 0 0;border-radius:10px;margin-bottom:6px}
+.looks [aria-checked=true] .street{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--gold)}
+.looks .house{display:block;width:calc(100% - 12px)}
+.looks .wall{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:9px 15px 14px}
+.looks .frame{border-width:2px}.looks .shut{border-width:1px}.looks .knob{width:15px}
+.inst{display:flex;gap:16px;align-items:center;padding:6px 0 18px}.inst img{border-radius:16px;flex:none}
+.shares{display:flex;gap:8px;margin-top:10px}.shares .btn{gap:8px;padding:10px 14px;font-size:15px}.shares .btn:first-child{flex:0 1 auto}.shares .btn:last-child:not(:first-child){flex:none}.shares span{overflow:hidden;text-overflow:ellipsis}.shares .ico{flex:none;width:20px;height:20px}
+.people i{display:block;font-style:normal;color:var(--muted);font-size:14px}
+
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
 
 .sign{min-height:100dvh;background:linear-gradient(var(--sky1),color-mix(in srgb,var(--sky1),var(--sky2) 45%));display:grid;align-content:space-between}
 .sign .copy{padding:26px 22px 24px;display:grid;gap:14px;justify-items:start;align-content:center;max-width:560px}

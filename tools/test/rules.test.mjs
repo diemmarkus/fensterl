@@ -54,6 +54,48 @@ test("a member cannot move the dates, write into months or add others", async ()
   await assertSucceeds(F.updateDoc(c, { "members.loved": { name: "Lena" } }));
   await assertFails(F.updateDoc(c, { "members.maker": { name: "Fake" } }));
 });
+test("dates of shut months are readable, nothing else about them", async () => {
+  const D = ["calendars", "c1", "dates", "2027-03"], events = [{ id: "a", date: "2027-03-20", time: "19:00" }];
+  await assertSucceeds(F.setDoc(F.doc(maker, ...D), { events }));
+  await assertSucceeds(F.getDocs(F.collection(loved, "calendars", "c1", "dates")));
+  await assertFails(F.setDoc(F.doc(loved, ...D), { events: [] }));
+  await assertFails(F.setDoc(F.doc(maker, ...D), { events, title: "x" }));
+  await assertFails(F.getDoc(F.doc(stranger, ...D)));
+});
+const ADM = "ADMINCODE2", K = ["calendars", "c1", "keys"], helper = as("helper", "anonymous");
+const joinAdmin = (db, uid, code) => { const b = F.writeBatch(db); b.set(F.doc(db, ...K, uid), { code }); b.update(F.doc(db, "calendars", "c1"), { memberUids: F.arrayUnion(uid), adminUids: F.arrayUnion(uid), [`members.${uid}`]: { name: uid } }); return b.commit(); };
+test("only the admin code makes an admin, and the recipient cannot find it", async () => {
+  await assertFails(joinAdmin(loved, "loved", CODE)); // before any admin link exists
+  await assertSucceeds(F.setDoc(F.doc(maker, "codes", ADM), { calId: "c1", admin: true }));
+  await assertSucceeds(F.setDoc(F.doc(maker, ...K, "admin"), { code: ADM }));
+  await assertFails(F.getDoc(F.doc(loved, ...K, "admin")));
+  await assertFails(F.getDocs(F.collection(loved, ...K)));
+  await assertFails(F.setDoc(F.doc(loved, ...K, "admin"), { code: CODE }));
+  await assertFails(F.setDoc(F.doc(loved, "codes", "OTHERCODE2"), { calId: "c1", admin: true }));
+  await assertFails(joinAdmin(loved, "loved", CODE));
+  await assertFails(F.updateDoc(F.doc(loved, "calendars", "c1"), { adminUids: F.arrayUnion("loved") }));
+  await assertFails(F.updateDoc(F.doc(loved, "calendars", "c1"), { "members.loved": { name: "L" }, adminUids: ["loved"] }));
+  await assertSucceeds(joinAdmin(helper, "helper", ADM));
+  await assertFails(F.updateDoc(F.doc(loved, "calendars", "c1"), { adminUids: F.arrayRemove("helper") }));
+  const c = (await F.getDoc(F.doc(loved, "calendars", "c1"))).data();
+  if (JSON.stringify(c).includes(ADM)) throw new Error("the admin code is on the calendar");
+});
+test("an admin sees and fills every month but does not own the calendar", async () => {
+  await assertSucceeds(F.getDocs(F.collection(helper, ...M)));
+  await assertSucceeds(F.updateDoc(F.doc(helper, ...M, "2027-03"), { headline: "ours" }));
+  await assertSucceeds(F.setDoc(F.doc(helper, ...M, "2027-03", "parts", "g_0"), { d: F.Bytes.fromUint8Array(new Uint8Array([1])) }));
+  await assertFails(F.updateDoc(F.doc(helper, "calendars", "c1"), { "opens.2027-03": at(-1) }));
+  await assertFails(F.updateDoc(F.doc(helper, "calendars", "c1"), { adminUids: F.arrayUnion("friend") }));
+  await assertFails(F.deleteDoc(F.doc(helper, "calendars", "c1")));
+  await assertFails(F.getDoc(F.doc(helper, ...K, "admin")));
+  const off = { memberUids: F.arrayRemove("helper"), "members.helper": F.deleteField() };
+  await assertFails(F.updateDoc(F.doc(helper, "calendars", "c1"), off)); // must give up the role as well
+  await assertSucceeds(F.updateDoc(F.doc(helper, "calendars", "c1"), { ...off, adminUids: F.arrayRemove("helper") }));
+  await assertFails(F.getDoc(F.doc(helper, ...M, "2027-01")));
+  await assertSucceeds(F.setDoc(F.doc(maker, ...K, "admin"), { code: "NEWADMIN23" }));
+  await assertFails(joinAdmin(helper, "helper", ADM));
+  await assertFails(F.getDoc(F.doc(loved, ...M, "2027-03")));
+});
 test("a month unlocks by itself when its time comes", async () => {
   const wait = cal.opens["2027-02"].toMillis() - Date.now() + 300;
   if (wait > 0) await new Promise(r => setTimeout(r, wait));

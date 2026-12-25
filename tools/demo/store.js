@@ -47,17 +47,21 @@ const mineOnly = () => [...cals.values()].filter(c => c.memberUids.includes(me?.
 export const watchCalendars = cb => sub(() => me && cb(mineOnly()));
 export const watchMonth = (id, ym, cb, fail) => sub(() => { const c = cals.get(id); c && (c.createdBy === me?.uid || c.opens[ym] <= date) ? cb(copy(months.get(`${id}/${ym}`))) : fail(new Error("locked")); });
 export const watchMonths = (id, cb) => sub(() => cals.has(id) && cb(Object.fromEntries(Object.keys(cals.get(id).opens).map(m => [m, copy(months.get(`${id}/${m}`))]))));
-export async function createCalendar({ to, months: ms, opens }) {
+export async function createCalendar({ to, style, months: ms, opens }) {
   const id = rid();
-  cals.set(id, { id, to, message: "", code: rid().toUpperCase(), createdBy: me.uid, createdAt: Date.now(), opens, seen: {}, memberUids: [me.uid], members: { [me.uid]: { name: me.name } } });
+  cals.set(id, { id, to, style, message: "", code: rid().toUpperCase(), createdBy: me.uid, createdAt: Date.now(), opens, seen: {}, memberUids: [me.uid], members: { [me.uid]: { name: me.name } } });
   ms.forEach(m => months.set(`${id}/${m}`, { headline: "", blocks: [], files: {} }));
   fire(); return id;
 }
 export const updateCalendar = async (id, p) => { Object.assign(cals.get(id), p); fire(); };
 export const saveMonth = async (id, ym, d) => { Object.assign(months.get(`${id}/${ym}`), copy({ headline: d.headline, blocks: d.blocks })); fire(); };
+export const readMonth = async (id, ym) => copy(months.get(`${id}/${ym}`));
+export const watchDates = (id, cb) => sub(() => cals.has(id) && cb(Object.fromEntries(Object.keys(cals.get(id).opens).map(m => [m, months.get(`${id}/${m}`).blocks.filter(b => b.date).map(({ id, date, time = "" }) => ({ id, date, time }))]))));
+export const syncDates = async () => {};
 export const markSeen = async (id, ym) => { cals.get(id).seen[ym] = date; fire(); };
 export const syncMe = () => {};
 export const join = async code => [...cals.values()].find(c => c.code === code)?.id ?? null;
+export const adminCode = async () => "DEMO";
 export const leave = async c => removeMember(c, me.uid);
 export const removeMember = async (c, uid) => { const x = cals.get(c.id); x.memberUids = x.memberUids.filter(u => u !== uid); delete x.members[uid]; fire(); };
 export const deleteCalendar = async c => { cals.delete(c.id); fire(); };

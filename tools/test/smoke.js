@@ -35,10 +35,14 @@ fs.mkdirSync(OUT, { recursive: true });
   await m.click("#fab"); ok("Create is gray until a name is typed", await m.isDisabled("#new button"));
   await m.fill("#newname", "Lena"); await shot(m, "3-new");
   const first = m.locator(".chip").first(); await first.click(); // starts this month, so window 1 is open already
+  ok("six styles to choose from", await m.locator("[data-l]").count() === 6);
+  await m.click("[data-l=paris]");
   await m.click("#new button"); await m.waitForSelector(".windows .win");
+  ok("the calendar wears its style", await m.locator("#app[data-look=paris]").count() === 1);
   ok("a new calendar has twelve windows", await m.locator(".windows .win").count() === 12);
   const id = await m.evaluate(() => location.hash.slice(3));
 
+  const soon = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10);
   const add = async (kind, fill) => { await m.click("#fab"); if (kind === "note") await shot(m, "5-kinds"); await m.click(`[data-k=${kind}]`); await fill(); await m.click("#g-save"); await m.waitForSelector(".sheet-wrap", { state: "detached" }); };
   const png = await m.screenshot(); const big = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(2.2e6, 65)]);
   await m.locator(".windows .win").first().click(); await m.waitForSelector("#headline");
@@ -59,8 +63,9 @@ fs.mkdirSync(OUT, { recursive: true });
   await m.click("#toast button"); await m.waitForTimeout(200); ok("undo brings it back", await m.locator("[data-b]").count() === 6);
 
   await m.evaluate(() => history.back()); await m.waitForSelector(".windows");
-  await m.locator(".windows .win").nth(1).click(); await m.waitForSelector("#headline"); await add("note", async () => { await m.fill("#g-text", "TOP SECRET"); });
+  await m.locator(".windows .win").nth(1).click(); await m.waitForSelector("#headline"); await add("note", async () => { await m.fill("#g-text", "TOP SECRET"); }); await add("ticket", async () => { await m.fill("#g-what", "SECRET opera"); await m.fill("#g-place", "SECRET hall"); await m.fill("#g-date", soon); await m.fill("#g-time", "19:30"); });
   await m.click("[data-go]"); await m.waitForSelector(".windows"); await m.waitForTimeout(900); await shot(m, "4-maker");
+  ok("the photo shows in its window", await m.locator(".windows li").first().locator('.pic img[src^="data:image/jpeg"]').count() === 1);
   await m.click("#share"); await m.waitForTimeout(200); const link = await m.evaluate(() => navigator.clipboard.readText());
   ok("share copies an invite link", /#join-[A-Z2-9]{10}$/.test(link));
   const before = m.url();
@@ -70,11 +75,26 @@ fs.mkdirSync(OUT, { recursive: true });
   ok("the share sheet gets the invite, after its address was held for the icon", s.url === link && s.seen[0] === link);
   ok("the page keeps its own address", s.at === before && m.url() === before && await m.locator(".windows").count() === 1);
 
+  const offer = () => m.evaluate(() => { const e = new Event("beforeinstallprompt"); e.prompt = () => { window.asked = true; }; dispatchEvent(e); });
+  await offer(); await m.waitForSelector("#inst"); await shot(m, "15-install"); await m.click("#inst"); ok("the install pop-up asks the browser", await m.evaluate(() => window.asked === true));
+  await offer(); await m.waitForTimeout(200); ok("and comes only once", !(await m.locator("#inst").count()));
+  // someone who helps to fill it
+  await m.evaluate(() => { window.shared = null; }); await m.click("#shareadmin"); await m.waitForFunction(() => window.shared);
+  const adm = await m.evaluate(() => shared.url); ok("the admin link is a different one", /#admin-[A-Z2-9]{10}$/.test(adm) && adm.slice(-10) !== link.slice(-10));
+  const h = await phone("en-GB");
+  await h.goto(adm); await h.waitForSelector("#gname"); ok("an admin is greeted as one", (await text(h)).includes("admin")); await h.fill("#gname", "Clara"); await h.click("#guest button"); await h.waitForSelector("#share"); await h.waitForTimeout(500);
+  ok("an admin sees shut months", /2 surprises/.test(await text(h)) && !(await h.locator("#shareadmin,#set").count())); await shot(h, "14-admin");
+  await h.locator(".windows .win").nth(2).click(); await h.waitForSelector("#headline"); await h.click("#fab"); await h.click("[data-k=note]"); await h.fill("#g-text", "From Clara"); await h.click("#g-save"); await h.waitForTimeout(500);
+  await m.waitForFunction(() => /1 surprise/.test(document.querySelector("#app").innerText), null, { timeout: 5000 }).catch(() => {}); ok("what an admin adds reaches the maker", /1 surprise/.test(await text(m)));
+
   const l = await phone("de-AT", true);
   const wire = []; l.on("response", async r => { if (/firestore/.test(r.url())) wire.push(await r.text().catch(() => "")); });
   await l.goto(link); await l.waitForSelector("#gname"); await shot(l, "8-invited-de");
   await l.fill("#gname", "Lena"); await l.click("#guest button"); await l.waitForSelector(".windows"); await l.waitForTimeout(500); await shot(l, "9-loved");
   ok("a guest lands in the calendar", (await text(l)).includes("Von Jonas"));
+  ok("the loved one gets the style and the photo", await l.locator("#app[data-look=paris]").count() === 1 && await l.locator(".windows .pic img").count() === 1);
+  await l.waitForSelector("#ics"); const [dl] = await Promise.all([l.waitForEvent("download"), l.click("#ics")]); const ics = fs.readFileSync(await dl.path(), "utf8").replace(/\r\n /g, "");
+  ok("shut events are imported as surprises with date, time and link", ics.includes("SUMMARY:Überraschung") && ics.includes(`DTSTART:${new Date(`${soon}T19:30`).toISOString().replace(/[-:]|\.\d+/g, "")}`) && ics.includes(`URL:http://localhost:5999/#c-${id}-`) && !ics.includes("SECRET"));
   await l.locator(".windows .win").nth(1).click(); await l.waitForTimeout(150);
   ok("a shut window stays shut", (await l.locator("#toast").innerText()).startsWith("Noch nicht")); 
   await l.evaluate(([id, ym]) => { location.hash = `c-${id}-${ym}`; }, [id, await l.locator(".windows .win").nth(1).getAttribute("data-ym")]); await l.waitForTimeout(500);
@@ -94,16 +114,19 @@ fs.mkdirSync(OUT, { recursive: true });
   await m.waitForFunction(() => /Seen/.test(document.querySelector("#app").innerText), null, { timeout: 8000 }).catch(() => {});
   ok("the maker sees that it was opened", /Seen/.test(await text(m)));
   await m.click("#set"); await shot(m, "12-settings"); ok("people are listed", (await m.locator(".people").innerText()).includes("Lena"));
-  await m.click("[data-out]"); await m.click("#yes"); await l.waitForSelector(".windows, .cals, .first"); await l.waitForTimeout(1200);
+  await m.locator(".people li", { hasText: "Lena" }).locator("[data-out]").click(); await m.click("#yes"); await l.waitForSelector(".windows, .cals, .first"); await l.waitForTimeout(1200);
   await l.goto(URL0); await l.waitForTimeout(1500); ok("a removed person is out", !(await l.locator(".windows .win,.cals").count()));
   await l.goto(link); await l.reload(); await l.waitForTimeout(2500); ok("and the old link is dead", !(await l.locator(".windows .win").count()));
 
+  await m.click("#set"); await m.locator(".people li", { hasText: "Clara" }).locator("[data-out]").click(); await m.click("#yes"); await h.waitForTimeout(2500);
+  ok("a removed admin is out", !(await h.locator("#share,#headline").count()));
+  await h.goto(adm); await h.reload(); await h.waitForTimeout(2000); ok("and the old admin link is dead", !(await h.locator("#share").count()));
   await m.reload(); await m.waitForSelector(".windows"); ok("reload stays on the calendar", (await text(m)).includes("For Lena"));
   await m.click("#me"); await shot(m, "13-menu"); await m.click("[data-m=lang]"); await m.waitForTimeout(100); ok("German switch", (await text(m)).includes("Für Lena"));
   await m.click("#me"); await m.click("[data-m=privacy]"); await m.waitForTimeout(100); ok("privacy page", (await text(m)).includes("Datenschutzerklärung"));
   await m.goBack(); await m.waitForSelector("#set"); await m.click("#set"); await m.click("#s-del"); await m.click("#yes"); await m.waitForTimeout(1500);
   ok("delete removes the calendar", !(await m.locator(".cals,.windows .win").count()));
-  for (const p of [m, l]) ok("no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  for (const p of [m, l, h]) ok("no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   ok("no script errors " + errs.join(" | "), !errs.length);
   await b.close(); console.log(bad ? `${bad} failed` : "all passed");
 })().catch(e => { console.error(e); process.exit(1); });
