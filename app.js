@@ -1,7 +1,7 @@
-import * as store from "./store.js?v=5";
-import { t, lang, setLang, locale } from "./i18n.js?v=5";
-import { scene, crown, medallion } from "./scenes.js?v=5";
-import { legalDoc } from "./legal.js?v=5";
+import * as store from "./store.js?v=6";
+import { t, lang, setLang, locale } from "./i18n.js?v=6";
+import { scene, crown, medallion } from "./scenes.js?v=6";
+import { legalDoc } from "./legal.js?v=6";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
