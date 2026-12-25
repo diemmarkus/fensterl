@@ -1,0 +1,122 @@
+// UI strings for Fensterl. English is the default; German is picked when the browser prefers it,
+// and the switch in the avatar menu overrides both (remembered on this device).
+// Values can be plain strings with {placeholders}, or {one, other} for plurals (pass {n}).
+
+const DICT = {
+  en: {
+    "lang.switch": "Auf Deutsch",
+    loading: "Loading…", undo: "Undo", save: "Save", cancel: "Cancel", close: "Close", back: "Back", remove: "Remove", up: "Move up", down: "Move down", retry: "Try again", menu: "Menu", settings: "Settings", share: "Share",
+    "err.generic": "That didn't work. Please try again.", "err.load": "Couldn't load your calendars. Reload the page.",
+    "err.code": "This invite link no longer works. Ask for a new one.", "err.offline": "No connection. Check your internet and try again.",
+    "err.save": "Couldn't save that. Check your internet and try again.",
+    "setup.title": "Almost there", "setup.text": "Firebase isn't connected yet. Follow the setup steps in the README.",
+
+    "sign.head": "A year of surprises for someone you love",
+    "sign.text": "Fill twelve windows with poems, photos, tickets and plans. On the first of each month, the next one opens.",
+    "sign.google": "Sign in with Google", "sign.invHead": "Someone made you a calendar",
+    "sign.invText": "Twelve windows, one for every month. Each opens on the 1st.",
+    "sign.name": "Your first name", "sign.open": "Open", "sign.or": "No account needed. Or sign in with Google to have it on every device.",
+    "sign.guestOff": "Guest access isn't switched on yet. Please sign in with Google.",
+    "menu.guest": "Guest on this device", "menu.keep": "Save with Google", "menu.out": "Sign out",
+    "menu.outGuest": "As a guest you lose access to your calendars when you sign out. Sign out anyway?",
+    "menu.kept": "Saved. You can now sign in with Google anywhere.", "menu.inUse": "That Google account already uses Fensterl. Sign out and sign in with Google instead.",
+    "theme.dark": "Dark mode", "theme.light": "Light mode",
+    "install.menu": "Install app", "install.ios": "In Safari, tap Share, then “Add to Home Screen”.",
+    "app.updated": "There's a new version", "app.reload": "Reload",
+    "legal.imprint": "Imprint", "legal.privacy": "Privacy",
+
+    "home.title": "Your calendars", "home.empty": "No calendar yet. Tap + to make the first one.", "home.emptyGuest": "No calendar yet. Open the invite link someone sent you.",
+    "home.for": "For {name}", "home.from": "From {name}", "home.filled": "{n} of 12 filled", "home.new": "New calendar",
+    "new.ph": "Who is it for?", "new.create": "Create", "new.start": "Starts in",
+
+    "cal.for": "For {name}", "cal.empty": "Empty", "cal.n": { one: "{n} surprise", other: "{n} surprises" }, "cal.seen": "Seen {date}",
+    "cal.nextIn": "{month} opens {when}.", "cal.nextEmpty": "{month} opens {when} and is still empty.", "cal.all": "Every window is open. What a year.",
+    "cal.alone": "Send {name} the link whenever you like. They only see the months that have begun.", "cal.openMe": "Open me",
+    "cal.waiting": { one: "{month} is waiting for you.", other: "{n} windows are waiting for you." }, "cal.notYet": "Not yet. {month} opens {when}.",
+    "when.today": "later today", "when.days": { one: "tomorrow", other: "in {n} days" }, "when.short": { one: "Tomorrow", other: "In {n} days" },
+    "share.text": "{name}, I made you something. A new window opens on the first of every month.", "share.copied": "Invite link copied", "share.failed": "Couldn't copy. The link is {url}",
+
+    "set.name": "Their name", "set.message": "A line to greet them (no spoilers)", "set.people": "Who can open it", "set.nobody": "Nobody has opened the link yet.",
+    "set.removeAsk": "Remove {name}? The invite link changes too, so the old one stops working.", "set.delete": "Delete calendar",
+    "set.deleteAsk": "Delete the calendar for {name} with everything in it, for both of you?", "set.deleted": "Calendar deleted",
+    "set.leave": "Leave calendar", "set.leaveAsk": "Leave this calendar? You can come back with the invite link.",
+
+    "month.head": "Headline for {month}", "month.default": "Your {month}", "month.hint": "Tap + to put something behind this window.",
+    "month.opens": "Opens for {name} {when}", "month.isOpen": "{name} can already open this. Changes show right away.",
+    "month.none": "This window is still empty. {name} may be a little late, so look again soon.", "month.next": "{month} opens {when}.", "month.goNext": "On to {month}", "month.full": "A month holds 30 surprises at most.",
+
+    "k.note": "Letter", "k.poem": "Poem", "k.photo": "Photo", "k.ticket": "Ticket", "k.plan": "Plan", "k.link": "Link",
+    "f.title": "Title", "f.text": "Write something…", "f.poem": "The poem", "f.by": "Written by", "f.caption": "Caption", "f.what": "What is it for?", "f.do": "What are you doing?",
+    "f.place": "Where", "f.date": "Date", "f.time": "Time", "f.more": "Anything else", "f.url": "https://", "f.why": "Why you picked it",
+    "f.pickPhoto": "Choose a photo, video or voice message", "f.pickTicket": "Add the ticket (PDF or picture)", "f.size": "Up to 10 MB",
+    "f.uploading": "Uploading… {n}%", "f.tooBig": "That file is over 10 MB. For a long video, add a link instead.", "f.badType": "Please pick a photo, video, sound file or PDF.", "f.heic": "This browser can't read that photo. Save it as JPEG first.",
+    "b.removed": "Removed", "t.ticket": "A ticket for you", "t.plan": "We have a plan", "t.open": "Open ticket", "t.link": "Open link", "t.missing": "Couldn't load this file. Tap to try again.",
+  },
+  de: {
+    "lang.switch": "In English",
+    loading: "Lädt…", undo: "Rückgängig", save: "Speichern", cancel: "Abbrechen", close: "Schließen", back: "Zurück", remove: "Entfernen", up: "Nach oben", down: "Nach unten", retry: "Nochmal", menu: "Menü", settings: "Einstellungen", share: "Teilen",
+    "err.generic": "Das hat nicht geklappt. Bitte versuch es nochmal.", "err.load": "Deine Kalender konnten nicht geladen werden. Lade die Seite neu.",
+    "err.code": "Dieser Einladungslink funktioniert nicht mehr. Bitte um einen neuen.", "err.offline": "Keine Verbindung. Prüf dein Internet und versuch es nochmal.",
+    "err.save": "Speichern hat nicht geklappt. Prüf dein Internet und versuch es nochmal.",
+    "setup.title": "Fast fertig", "setup.text": "Firebase ist noch nicht verbunden. Die Schritte stehen im README.",
+
+    "sign.head": "Ein Jahr voller Überraschungen für einen lieben Menschen",
+    "sign.text": "Fülle zwölf Fenster mit Gedichten, Fotos, Tickets und Plänen. Am Ersten jedes Monats geht das nächste auf.",
+    "sign.google": "Mit Google anmelden", "sign.invHead": "Jemand hat dir einen Kalender gemacht",
+    "sign.invText": "Zwölf Fenster, eines für jeden Monat. Jedes geht am Ersten auf.",
+    "sign.name": "Dein Vorname", "sign.open": "Öffnen", "sign.or": "Ganz ohne Konto. Oder melde dich mit Google an, dann hast du ihn auf jedem Gerät.",
+    "sign.guestOff": "Der Gastzugang ist noch nicht eingeschaltet. Bitte melde dich mit Google an.",
+    "menu.guest": "Gast auf diesem Gerät", "menu.keep": "Mit Google sichern", "menu.out": "Abmelden",
+    "menu.outGuest": "Als Gast verlierst du beim Abmelden den Zugang zu deinen Kalendern. Trotzdem abmelden?",
+    "menu.kept": "Gesichert. Du kannst dich jetzt überall mit Google anmelden.", "menu.inUse": "Dieses Google-Konto nutzt Fensterl schon. Melde dich ab und dann mit Google an.",
+    "theme.dark": "Dunkel", "theme.light": "Hell",
+    "install.menu": "App installieren", "install.ios": "In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.",
+    "app.updated": "Eine neue Version ist da", "app.reload": "Neu laden",
+    "legal.imprint": "Impressum", "legal.privacy": "Datenschutz",
+
+    "home.title": "Deine Kalender", "home.empty": "Noch kein Kalender. Tippe auf +, um den ersten zu machen.", "home.emptyGuest": "Noch kein Kalender. Öffne den Einladungslink, den du bekommen hast.",
+    "home.for": "Für {name}", "home.from": "Von {name}", "home.filled": "{n} von 12 gefüllt", "home.new": "Neuer Kalender",
+    "new.ph": "Für wen ist er?", "new.create": "Anlegen", "new.start": "Beginnt im",
+
+    "cal.for": "Für {name}", "cal.empty": "Leer", "cal.n": { one: "{n} Überraschung", other: "{n} Über\u00adraschungen" }, "cal.seen": "Gesehen {date}",
+    "cal.nextIn": "{month} geht {when} auf.", "cal.nextEmpty": "{month} geht {when} auf und ist noch leer.", "cal.all": "Alle Fenster sind offen. Was für ein Jahr.",
+    "cal.alone": "Schick {name} den Link, wann du willst. Zu sehen sind nur die Monate, die schon begonnen haben.", "cal.openMe": "Mach mich auf",
+    "cal.waiting": { one: "{month} wartet auf dich.", other: "{n} Fenster warten auf dich." }, "cal.notYet": "Noch nicht. {month} geht {when} auf.",
+    "when.today": "heute noch", "when.days": { one: "morgen", other: "in {n} Tagen" }, "when.short": { one: "Morgen", other: "In {n} Tagen" },
+    "share.text": "{name}, ich hab dir etwas gemacht. Am Ersten jedes Monats geht ein neues Fenster auf.", "share.copied": "Einladungslink kopiert", "share.failed": "Kopieren ging nicht. Der Link ist {url}",
+
+    "set.name": "Name", "set.message": "Ein Satz zur Begrüßung (nichts verraten)", "set.people": "Wer ihn öffnen kann", "set.nobody": "Noch niemand hat den Link geöffnet.",
+    "set.removeAsk": "{name} entfernen? Der Einladungslink ändert sich dabei, der alte funktioniert dann nicht mehr.", "set.delete": "Kalender löschen",
+    "set.deleteAsk": "Den Kalender für {name} mit allem darin löschen, für euch beide?", "set.deleted": "Kalender gelöscht",
+    "set.leave": "Kalender verlassen", "set.leaveAsk": "Diesen Kalender verlassen? Mit dem Einladungslink kommst du wieder hinein.",
+
+    "month.head": "Überschrift für {month}", "month.default": "Dein {month}", "month.hint": "Tippe auf +, um etwas hinter dieses Fenster zu legen.",
+    "month.opens": "Geht für {name} {when} auf", "month.isOpen": "{name} kann das schon öffnen. Änderungen sind sofort zu sehen.",
+    "month.none": "Dieses Fenster ist noch leer. {name} ist vielleicht ein bisschen spät dran, schau bald wieder vorbei.", "month.next": "{month} geht {when} auf.", "month.goNext": "Weiter zum {month}", "month.full": "In einen Monat passen höchstens 30 Überraschungen.",
+
+    "k.note": "Brief", "k.poem": "Gedicht", "k.photo": "Foto", "k.ticket": "Ticket", "k.plan": "Plan", "k.link": "Link",
+    "f.title": "Titel", "f.text": "Schreib etwas…", "f.poem": "Das Gedicht", "f.by": "Geschrieben von", "f.caption": "Bildtext", "f.what": "Wofür ist es?", "f.do": "Was macht ihr?",
+    "f.place": "Wo", "f.date": "Datum", "f.time": "Uhrzeit", "f.more": "Sonst noch etwas", "f.url": "https://", "f.why": "Warum gerade das",
+    "f.pickPhoto": "Foto, Video oder Sprachnachricht auswählen", "f.pickTicket": "Ticket hinzufügen (PDF oder Bild)", "f.size": "Bis 10 MB",
+    "f.uploading": "Lädt hoch… {n} %", "f.tooBig": "Die Datei hat mehr als 10 MB. Nimm für ein langes Video lieber einen Link.", "f.badType": "Bitte wähle ein Foto, Video, eine Tondatei oder ein PDF.", "f.heic": "Dieser Browser kann das Foto nicht lesen. Speichere es zuerst als JPEG.",
+    "b.removed": "Entfernt", "t.ticket": "Ein Ticket für dich", "t.plan": "Wir haben etwas vor", "t.open": "Ticket öffnen", "t.link": "Link öffnen", "t.missing": "Die Datei konnte nicht geladen werden. Tippe, um es nochmal zu versuchen.",
+  },
+};
+
+const LOCALES = { en: "en-GB", de: "de-AT" };
+const KEY = "fl-lang";
+function detect() {
+  try { const s = localStorage.getItem(KEY); if (DICT[s]) return s; } catch {}
+  for (const l of navigator.languages || []) { const b = String(l).toLowerCase().split("-")[0]; if (DICT[b]) return b; }
+  return "en";
+}
+export let lang = detect();
+document.documentElement.lang = lang;
+export function setLang(l) { lang = l; document.documentElement.lang = l; try { localStorage.setItem(KEY, l); } catch {} }
+export const locale = () => LOCALES[lang];
+export function t(key, vars = {}) {
+  let v = DICT[lang][key] ?? DICT.en[key] ?? key;
+  if (typeof v === "object") v = v[vars.n === 1 ? "one" : "other"];
+  return v.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+}
+export const keysOf = l => Object.keys(DICT[l]);

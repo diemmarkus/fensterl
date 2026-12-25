@@ -1,0 +1,103 @@
+// The whole app in Chromium against the Firebase emulators, maker and loved one side by side.
+// Run with tools/test/run.sh. Screenshots go to tools/test/out/.
+const { chromium } = require("playwright");
+const path = require("path"), fs = require("fs");
+const ROOT = path.resolve(__dirname, "../.."), OUT = path.join(__dirname, "out");
+const SDK = path.dirname(require.resolve("firebase/package.json"));
+fs.mkdirSync(OUT, { recursive: true });
+
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ["--disable-features=LocalNetworkAccessChecks"] });
+  const errs = [];
+  async function phone(locale, dark) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale, colorScheme: dark ? "dark" : "light", permissions: ["clipboard-read", "clipboard-write"], hasTouch: true });
+    const p = await ctx.newPage();
+    p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error" && !/404|400|403/.test(m.text())) errs.push(m.text()); });
+    await ctx.route("https://www.gstatic.com/firebasejs/**", r => r.fulfill({ path: path.join(SDK, path.basename(new URL(r.request().url()).pathname)), contentType: "text/javascript" }));
+    await ctx.route("http://localhost:5999/**", r => {
+      const rel = new URL(r.request().url()).pathname.slice(1) || "index.html";
+      if (rel === "sw.js") return r.fulfill({ status: 404, body: "" });
+      if (rel === "firebase-config.js") return r.fulfill({ contentType: "text/javascript", body: 'export const firebaseConfig={apiKey:"x",authDomain:"x",projectId:"demo-fensterl"};export const EMULATOR=true;' });
+      r.fulfill({ path: path.join(ROOT, rel) });
+    });
+    return p;
+  }
+  let bad = 0;
+  const ok = (name, c) => { console.log((c ? "ok   " : "FAIL ") + name); if (!c) { bad++; process.exitCode = 1; } };
+  const shot = async (p, n) => { await p.waitForTimeout(350); return p.screenshot({ path: path.join(OUT, n + ".png") }); };
+  const URL0 = "http://localhost:5999/";
+  const text = p => p.locator("#app").innerText();
+
+  const m = await phone("en-GB");
+  await m.goto(URL0); await m.waitForSelector("#google"); await m.waitForTimeout(400); await shot(m, "1-signin");
+  await m.evaluate(() => window.__google("Jonas Berg " + Date.now()));
+  await m.waitForSelector("#fab:not([hidden])"); await m.waitForTimeout(300); await shot(m, "2-home-empty");
+  await m.click("#fab"); ok("Create is gray until a name is typed", await m.isDisabled("#new button"));
+  await m.fill("#newname", "Lena"); await shot(m, "3-new");
+  const first = m.locator(".chip").first(); await first.click(); // starts this month, so window 1 is open already
+  await m.click("#new button"); await m.waitForSelector(".windows .win");
+  ok("a new calendar has twelve windows", await m.locator(".windows .win").count() === 12);
+  const id = await m.evaluate(() => location.hash.slice(3));
+
+  const add = async (kind, fill) => { await m.click("#fab"); if (kind === "note") await shot(m, "5-kinds"); await m.click(`[data-k=${kind}]`); await fill(); await m.click("#g-save"); await m.waitForSelector(".sheet-wrap", { state: "detached" }); };
+  const png = await m.screenshot(); const big = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(2.2e6, 65)]);
+  await m.locator(".windows .win").first().click(); await m.waitForSelector("#headline");
+  await m.fill("#headline", "The month of opera"); await m.locator("#headline").blur();
+  await add("poem", async () => { await m.fill("#g-title", "Window"); await m.fill("#g-poem", "The house was quiet, yellow, tall,\nand blue the shutters on the wall.\nI hid a year behind each one\nand waited for the month to come."); await shot(m, "6-edit"); });
+  await add("ticket", async () => { await m.fill("#g-what", "The Magic Flute"); await m.fill("#g-date", "2027-01-23"); await m.fill("#g-time", "19:00"); await m.fill("#g-place", "Volksoper"); await m.setInputFiles("#g-file", { name: "ticket.pdf", mimeType: "application/pdf", buffer: big }); await m.waitForSelector("#g-status b"); });
+  await add("photo", async () => { ok("a photo needs its file", await m.isDisabled("#g-save")); await m.setInputFiles("#g-file", { name: "us.png", mimeType: "image/png", buffer: png }); await m.waitForSelector("#g-status b"); await m.fill("#g-caption", "<img src=x onerror=alert(1)>"); });
+  await add("plan", async () => { await m.fill("#g-do", "Ice skating"); await m.fill("#g-place", "Rathausplatz"); });
+  await add("link", async () => { await m.fill("#g-url", "javascript:alert(1)"); ok("unsafe links are refused", await m.isDisabled("#g-save")); await m.fill("#g-url", "example.com/song"); await m.fill("#g-title", "Our song"); });
+  await add("note", async () => { await m.fill("#g-text", "See you tonight."); });
+  await m.waitForTimeout(600); await m.evaluate(() => scrollTo(0, 0)); await shot(m, "7-month-maker");
+  ok("all six kinds are there", await m.locator("[data-b]").count() === 6);
+  ok("typed markup stays text", !(await m.locator("figcaption img").count()));
+  await m.locator("[data-b]").nth(5).click(); await m.click("#g-up"); await m.waitForTimeout(200);
+  ok("move up works", (await m.locator("[data-b]").nth(4).innerText()).includes("tonight"));
+  await m.locator("[data-b]").nth(4).click(); await m.click("#g-del"); await m.waitForTimeout(200);
+  ok("remove works", await m.locator("[data-b]").count() === 5);
+  await m.click("#toast button"); await m.waitForTimeout(200); ok("undo brings it back", await m.locator("[data-b]").count() === 6);
+
+  await m.evaluate(() => history.back()); await m.waitForSelector(".windows");
+  await m.locator(".windows .win").nth(1).click(); await m.waitForSelector("#headline"); await add("note", async () => { await m.fill("#g-text", "TOP SECRET"); });
+  await m.click("[data-go]"); await m.waitForSelector(".windows"); await m.waitForTimeout(900); await shot(m, "4-maker");
+  await m.click("#share"); await m.waitForTimeout(200); const link = await m.evaluate(() => navigator.clipboard.readText());
+  ok("share copies an invite link", /#join-[A-Z2-9]{10}$/.test(link));
+
+  const l = await phone("de-AT", true);
+  const wire = []; l.on("response", async r => { if (/firestore/.test(r.url())) wire.push(await r.text().catch(() => "")); });
+  await l.goto(link); await l.waitForSelector("#gname"); await shot(l, "8-invited-de");
+  await l.fill("#gname", "Lena"); await l.click("#guest button"); await l.waitForSelector(".windows"); await l.waitForTimeout(500); await shot(l, "9-loved");
+  ok("a guest lands in the calendar", (await text(l)).includes("Von Jonas"));
+  await l.locator(".windows .win").nth(1).click(); await l.waitForTimeout(150);
+  ok("a shut window stays shut", (await l.locator("#toast").innerText()).startsWith("Noch nicht")); 
+  await l.evaluate(([id, ym]) => { location.hash = `c-${id}-${ym}`; }, [id, await l.locator(".windows .win").nth(1).getAttribute("data-ym")]); await l.waitForTimeout(500);
+  ok("typing its address does not help", !(await text(l)).includes("SECRET") && await l.locator(".windows").count() === 1);
+  ok("nothing of the locked month was sent", wire.length > 0 && !wire.join("").includes("SECRET"));
+  // The window comes due while the app stays open.
+  { const ym = await l.locator(".windows .win").nth(1).getAttribute("data-ym"), due = new Date(Date.now() + 1500).toISOString();
+    await fetch(`http://127.0.0.1:8080/v1/projects/demo-fensterl/databases/(default)/documents/calendars/${id}?updateMask.fieldPaths=opens.%60${ym}%60`, { method: "PATCH", headers: { authorization: "Bearer owner", "content-type": "application/json" }, body: JSON.stringify({ fields: { opens: { mapValue: { fields: { [ym]: { timestampValue: due } } } } } }) }).then(r => ok("(date moved)", r.ok));
+    await l.waitForTimeout(2000); await l.locator(".windows .win").nth(1).click(); await l.waitForSelector(".letter", { timeout: 6000 }).catch(() => {});
+    ok("it opens once its time has come, without a reload", (await text(l)).includes("TOP SECRET"));
+    await l.goBack(); await l.waitForSelector(".windows"); }
+  await l.locator(".windows .win").first().click(); await l.waitForSelector(".tix a", { timeout: 15000 }); await l.waitForSelector("figure img"); await l.waitForTimeout(1200); await shot(l, "10-month-loved");
+  await l.locator(".tix").screenshot({ path: path.join(OUT, "11-ticket.png") });
+  ok("the ticket arrives whole", await l.evaluate(async () => (await (await fetch(document.querySelector(".tix a").href)).arrayBuffer()).byteLength) === big.length);
+  ok("no edit controls for the loved one", !(await l.locator("#headline,[data-b]").count()) && !(await l.locator("#fab").isVisible()));
+
+  await m.waitForFunction(() => /Seen/.test(document.querySelector("#app").innerText), null, { timeout: 8000 }).catch(() => {});
+  ok("the maker sees that it was opened", /Seen/.test(await text(m)));
+  await m.click("#set"); await shot(m, "12-settings"); ok("people are listed", (await m.locator(".people").innerText()).includes("Lena"));
+  await m.click("[data-out]"); await m.click("#yes"); await l.waitForSelector(".windows, .cals, .first"); await l.waitForTimeout(1200);
+  await l.goto(URL0); await l.waitForTimeout(1500); ok("a removed person is out", !(await l.locator(".windows .win,.cals").count()));
+  await l.goto(link); await l.reload(); await l.waitForTimeout(2500); ok("and the old link is dead", !(await l.locator(".windows .win").count()));
+
+  await m.reload(); await m.waitForSelector(".windows"); ok("reload stays on the calendar", (await text(m)).includes("For Lena"));
+  await m.click("#me"); await shot(m, "13-menu"); await m.click("[data-m=lang]"); await m.waitForTimeout(100); ok("German switch", (await text(m)).includes("Für Lena"));
+  await m.click("#me"); await m.click("[data-m=privacy]"); await m.waitForTimeout(100); ok("privacy page", (await text(m)).includes("Datenschutzerklärung"));
+  await m.goBack(); await m.waitForSelector("#set"); await m.click("#set"); await m.click("#s-del"); await m.click("#yes"); await m.waitForTimeout(1500);
+  ok("delete removes the calendar", !(await m.locator(".cals,.windows .win").count()));
+  for (const p of [m, l]) ok("no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  ok("no script errors " + errs.join(" | "), !errs.length);
+  await b.close(); console.log(bad ? `${bad} failed` : "all passed");
+})().catch(e => { console.error(e); process.exit(1); });

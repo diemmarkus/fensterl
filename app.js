@@ -1,0 +1,505 @@
+import * as store from "./store.js?v=4";
+import { t, lang, setLang, locale } from "./i18n.js?v=4";
+import { scene } from "./scenes.js?v=4";
+import { legalDoc } from "./legal.js?v=4";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+
+/* ---------- state ---------- */
+let known = false;             // is the sign-in checked?
+let cals = null;               // my calendars, null until loaded
+let loadFailed = false;
+let stopCals = null;
+let view = {};                 // what the open page listens to: { key, stop, months | month, denied }
+const calById = id => cals?.find(c => c.id === id);
+const mine = c => c.createdBy === store.me?.uid;
+const maker = c => c.members?.[c.createdBy]?.name || "";
+
+/* ---------- dates ---------- */
+const parts = s => s.split("-").map(Number);
+const day = s => { const [y, m, d = 1] = parts(s); return new Date(y, m - 1, d); };
+const fmt = (d, o) => d.toLocaleDateString(locale(), o);
+const monthName = ym => fmt(day(ym), { month: "long" });
+const monthYear = ym => fmt(day(ym), { month: "long", year: "numeric" });
+const ymOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+const addMonths = (ym, n) => { const [y, m] = parts(ym); return ymOf(new Date(y, m - 1 + n, 1)); };
+const isOpen = (c, ym) => c.opens[ym] <= store.now();
+const monthsOf = c => Object.keys(c.opens).sort();
+function daysTo(ts) {
+  const a = new Date(store.now()), b = new Date(ts);
+  return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+}
+const when = ts => { const n = daysTo(ts); return n < 1 ? t("when.today") : t("when.days", { n }); };
+
+/* ---------- small parts ---------- */
+const IC = {
+  back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', next: '<path d="M9 5l7 7-7 7"/>',
+  share: '<circle cx="18" cy="5.500" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.200 10.800l7.600-4.100M8.200 13.200l7.600 4.100"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  note: '<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>', poem: '<path d="M20 4C10 4 6 10 5 20M5 20c6 0 12-3 15-16M8 14h6"/>',
+  photo: '<path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/><circle cx="16" cy="9" r="1.500"/>', ticket: '<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 6v12"/>',
+  plan: '<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>', link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+};
+const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const iconBtn = (n, label, attr) => `<button class="icon" aria-label="${esc(label)}" title="${esc(label)}" ${attr}>${ico(n)}</button>`;
+
+let toastT;
+function toast(text, label, run) {
+  const el = $("#toast");
+  el.innerHTML = `<span>${esc(text)}</span>${label ? `<button>${esc(label)}</button>` : ""}`;
+  el.hidden = false; clearTimeout(toastT);
+  if (label) $("button", el).onclick = () => { el.hidden = true; run(); };
+  toastT = setTimeout(() => { el.hidden = true; }, label ? 6000 : 3000);
+}
+const sorry = e => { console.warn(e); toast(t(navigator.onLine ? "err.generic" : "err.offline")); };
+
+function avatar(p, cls = "") {
+  const name = p?.name || "?";
+  return p?.photo ? `<img class="av ${cls}" src="${esc(p.photo)}" alt="" title="${esc(name)}" referrerpolicy="no-referrer">` : `<span class="av ${cls}" title="${esc(name)}">${esc(name[0].toUpperCase())}</span>`;
+}
+
+/* ---------- the house ---------- */
+const HEART = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17C1 11 2 4 6 4c2 0 4 2 4 3 0-1 2-3 4-3 4 0 5 7-4 13z" fill="#fff"/></svg>';
+const frame = ym => `<span class="frame"><span class="pic">${scene(ym)}</span><span class="shut l"></span><span class="shut r"></span><span class="knob">${HEART}</span></span>`;
+const house = items => `<div class="street"><div class="house"><div class="roof"></div><div class="cornice"></div><div class="wall"><ul class="windows">${items.map(w => `
+  <li><button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym)}<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span></button></li>`).join("")}</ul></div><div class="base"></div></div><div class="pave"></div></div>`;
+
+/* ---------- pages ----------
+   #c-ID · #c-ID-2027-03 · #join-CODE · #imprint · #privacy */
+const hash = () => location.hash.slice(1);
+const go = (h, replace) => { if (hash() === h) return render(); if (replace || !h) { history[replace ? "replaceState" : "pushState"](null, "", h ? `#${h}` : location.pathname + location.search); render(true); } else location.hash = h; };
+const inviteLink = c => store.demo?.link(c) ?? `${location.origin}${location.pathname}#join-${c.code}`;
+
+function listen(key, begin) {
+  if (view.key === key) return view;
+  view.stop?.();
+  view = { key };
+  const v = view;
+  v.stop = begin(v, () => { if (v === view) render(); });
+  return v;
+}
+
+let lastPage = null;
+function render(moved) {
+  // Live updates must not pull the text field from under someone's fingers.
+  if (!moved && app.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { document.activeElement.addEventListener("blur", () => setTimeout(render, 50), { once: true }); return; }
+  const h = hash(), legal = /^(imprint|privacy)$/.test(h);
+  if (h !== lastPage) { closeSheet(); if (lastPage !== null) scrollTo(0, 0); lastPage = h; }
+  $("#fab").hidden = true;
+  if (legal) return pageLegal(h);
+  if (!store.ready) return pageNote(t("setup.title"), t("setup.text"));
+  if (!known) return;
+  if (!store.me || (store.me.guest && !store.me.name)) return pageSignIn();
+  const code = h.match(/^join-([A-Z0-9]{6,16})$/i)?.[1];
+  if (loadFailed) return pageNote(t("err.generic"), t("err.load"));
+  if (code) { pageNote("", t("loading")); return joinWith(code.toUpperCase()); }
+  if (!cals) return pageNote("", t("loading"));
+  const [, id, ym] = h.match(/^c-([a-z0-9]+)(?:-(\d{4}-\d\d))?$/i) || [];
+  const c = calById(id);
+  if (!c) return id ? go("", true) : pageHome();
+  ls.set("fl-last", c.id);
+  if (ym && c.opens[ym] && (mine(c) || isOpen(c, ym))) return pageMonth(c, ym);
+  return mine(c) ? pageMaker(c) : pageLoved(c);
+}
+addEventListener("hashchange", () => render(true));
+addEventListener("popstate", () => render(true));
+
+const head = (back, title, right = "") => `<header class="top">${back != null ? iconBtn("back", t("back"), `data-go="${back}"`) : ""}${title}${right}
+  <button class="me" id="me" aria-label="${esc(t("menu"))}" aria-haspopup="true">${avatar(store.me)}</button></header>`;
+const brand = '<span class="brand">Fensterl</span>';
+function draw(html) { app.innerHTML = html; $("#me")?.addEventListener("click", openMenu); }
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-go]"); if (b) { e.preventDefault(); closeSheet(); go(b.dataset.go); } });
+
+function pageNote(title, text) {
+  draw(`<div class="note">${title ? `<h1>${esc(title)}</h1>` : ""}<p>${esc(text)}</p></div>`);
+}
+function pageLegal(kind) {
+  const d = legalDoc(kind, lang);
+  draw(`<header class="top">${iconBtn("back", t("back"), 'data-go=""')}<h1 class="name">${esc(d.title)}</h1></header>
+    <article class="col legal">${d.sections.map(s => `<h2>${esc(s.h)}</h2>${s.p.map(p => `<p>${esc(p)}</p>`).join("")}`).join("")}</article>`);
+}
+
+/* ---------- sign in ---------- */
+function pageSignIn() {
+  const invited = /^join-/.test(hash());
+  const start = `${ymOf(new Date(store.now())).slice(0, 4)}-01`;
+  draw(`<div class="sign"><div class="copy">${brand}<h1>${esc(t(invited ? "sign.invHead" : "sign.head"))}</h1><p>${esc(t(invited ? "sign.invText" : "sign.text"))}</p>
+    ${invited ? `<form class="one" id="guest"><input id="gname" autocomplete="given-name" maxlength="40" placeholder="${esc(t("sign.name"))}" aria-label="${esc(t("sign.name"))}"><button class="btn" disabled>${esc(t("sign.open"))}</button></form><p class="muted">${esc(t("sign.or"))}</p>` : ""}
+    <button class="btn ${invited ? "alt" : ""}" id="google">${esc(t("sign.google"))}</button>
+    <p class="foot"><button class="text" id="lang">${esc(t("lang.switch"))}</button><button class="text" data-go="imprint">${esc(t("legal.imprint"))}</button><button class="text" data-go="privacy">${esc(t("legal.privacy"))}</button></p></div>
+    ${house(Array.from({ length: 12 }, (_, i) => ({ ym: addMonths(start, i), open: !invited && [0, 4, 6].includes(i) })))}</div>`);
+  $("#lang").onclick = () => { setLang(lang === "de" ? "en" : "de"); render(); };
+  $("#google").onclick = () => store.signInGoogle().catch(sorry);
+  if (!invited) $$(".win").forEach(w => w.onclick = () => w.classList.toggle("is-open"));
+  const f = $("#guest");
+  if (f) {
+    grayUntil(f);
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const name = $("#gname").value.trim(); if (!name) return;
+      $("button", f).disabled = true;
+      try { await store.signInGuest(name); document.activeElement?.blur(); onUser(); }
+      catch (x) { $("button", f).disabled = false; /operation-not-allowed|admin-restricted/.test(x.code) ? toast(t("sign.guestOff")) : sorry(x); }
+    };
+  }
+}
+const grayUntil = f => { const i = $("input", f), b = $("button", f); const s = () => { b.disabled = !i.value.trim(); }; i.addEventListener("input", s); s(); };
+
+let joining = null;
+async function joinWith(code) {
+  if (joining === code) return;
+  joining = code;
+  try {
+    const id = await store.join(code, cals || []);
+    if (!id) { toast(t("err.code")); return go("", true); }
+    const until = Date.now() + 8000; // the list of calendars follows a moment later
+    while (!calById(id) && Date.now() < until) await new Promise(r => setTimeout(r, 80));
+    go(`c-${id}`, true);
+  } catch (e) { sorry(e); go("", true); } finally { joining = null; }
+}
+
+/* ---------- home ---------- */
+function pageHome() {
+  draw(`${head(null, brand)}<div class="col"><h1>${esc(t("home.title"))}</h1>
+    ${cals.length ? `<ul class="cals">${cals.map(c => {
+      const next = monthsOf(c).find(m => !isOpen(c, m));
+      const people = c.memberUids.filter(u => u !== c.createdBy);
+      return `<li><button data-go="c-${c.id}"><span class="mini">${frame(next || monthsOf(c).at(-1))}</span><span class="grow"><b>${esc(mine(c) ? t("home.for", { name: c.to }) : t("home.from", { name: maker(c) }))}</b><i>${esc(next ? t("month.next", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all"))}</i></span>
+      <span class="stack">${(mine(c) ? people : [c.createdBy]).slice(0, 3).map(u => avatar(c.members?.[u])).join("")}</span></button></li>`;
+    }).join("")}</ul>` : `<div class="first"><button class="win" id="first" ${store.me.guest ? "disabled" : ""} aria-label="${esc(t("home.new"))}">${frame(ymOf(new Date(store.now())))}</button><p>${esc(t(store.me.guest ? "home.emptyGuest" : "home.empty"))}</p></div>`}</div>`);
+  $("#first")?.addEventListener("click", newCalendar);
+  if (!store.me.guest) fab(t("home.new"), newCalendar);
+}
+function fab(label, run) { const f = $("#fab"); f.hidden = false; f.setAttribute("aria-label", label); f.innerHTML = ico("plus"); f.onclick = run; }
+
+function newCalendar() {
+  const now = new Date(store.now()), first = ymOf(now);
+  let start = addMonths(first, 1);
+  sheet(`<form class="one" id="new"><input id="newname" maxlength="60" autocomplete="off" placeholder="${esc(t("new.ph"))}" aria-label="${esc(t("new.ph"))}"><button class="btn" disabled>${esc(t("new.create"))}</button></form>
+    <p class="muted" id="startlbl">${esc(t("new.start"))}</p><div class="chips" role="radiogroup" aria-labelledby="startlbl">${Array.from({ length: 13 }, (_, i) => addMonths(first, i)).map(m => `<button type="button" role="radio" class="chip" data-m="${m}" aria-checked="${m === start}">${esc(m.slice(0, 4) === first.slice(0, 4) ? monthName(m) : monthYear(m))}</button>`).join("")}</div>`, s => {
+    const f = $("#new", s); grayUntil(f); $("#newname", s).focus();
+    $$(".chip", s).forEach(b => b.onclick = () => { start = b.dataset.m; $$(".chip", s).forEach(x => x.setAttribute("aria-checked", x === b)); });
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const to = $("#newname", s).value.trim(); if (!to) return;
+      const pasted = to.match(/#join-([A-Z0-9]{6,16})/i); if (pasted) return go(`join-${pasted[1]}`);
+      $("button", f).disabled = true;
+      const months = Array.from({ length: 12 }, (_, i) => addMonths(start, i));
+      try {
+        const id = await store.createCalendar({ to, months, opens: Object.fromEntries(months.map(m => [m, day(m).getTime()])) });
+        for (let i = 0; !calById(id) && i < 100; i++) await new Promise(r => setTimeout(r, 50));
+        go(`c-${id}`);
+      } catch (x) { $("button", f).disabled = false; sorry(x); }
+    };
+  });
+}
+
+/* ---------- the maker's house ---------- */
+function pageMaker(c) {
+  const v = listen(`all:${c.id}`, (v, again) => store.watchMonths(c.id, m => { v.months = m; again(); }, sorry));
+  const data = v.months || {}, ms = monthsOf(c), next = ms.find(m => !isOpen(c, m));
+  const count = m => data[m]?.blocks.length || 0;
+  const people = c.memberUids.filter(u => u !== c.createdBy);
+  const line = next ? t(count(next) || !v.months ? "cal.nextIn" : "cal.nextEmpty", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all");
+  draw(`${head("", `<button class="name" id="set" aria-label="${esc(t("settings"))}"><h1>${esc(t("cal.for", { name: c.to }))}</h1></button>`, iconBtn("share", t("share"), 'id="share"'))}
+    <div class="col line"><p><b>${esc(line)}</b></p>${people.length ? "" : `<p class="muted">${esc(t("cal.alone", { name: c.to }))}</p>`}</div>
+    ${house(ms.map(m => ({ ym: m, open: count(m) > 0, line: !v.months ? "" : c.seen[m] && count(m) ? t("cal.seen", { date: fmt(new Date(c.seen[m]), { day: "numeric", month: "short" }) }) : count(m) ? t("cal.n", { n: count(m) }) : t("cal.empty") })))}`);
+  $$(".win").forEach(w => w.onclick = () => go(`c-${c.id}-${w.dataset.ym}`));
+  $("#share").onclick = () => share(c);
+  $("#set").onclick = () => settings(c, data);
+}
+async function share(c) {
+  const url = inviteLink(c), text = t("share.text", { name: c.to });
+  if (navigator.share && !store.demo) { try { return await navigator.share({ text, url }); } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); toast(t("share.copied")); } catch { toast(t("share.failed", { url })); }
+}
+function settings(c, data) {
+  const people = c.memberUids.filter(u => u !== c.createdBy);
+  sheet(`<form id="sform" class="fields"><input id="s-to" maxlength="60" value="${esc(c.to)}" placeholder="${esc(t("set.name"))}" aria-label="${esc(t("set.name"))}">
+      <textarea id="s-msg" maxlength="500" rows="2" placeholder="${esc(t("set.message"))}" aria-label="${esc(t("set.message"))}">${esc(c.message)}</textarea><button class="btn">${esc(t("save"))}</button></form>
+    <h2>${esc(t("set.people"))}</h2>${people.length ? `<ul class="people">${people.map(u => `<li>${avatar(c.members[u])}<span class="grow">${esc(c.members[u]?.name)}</span>${iconBtn("close", t("remove"), `data-out="${esc(u)}"`)}</li>`).join("")}</ul>` : `<p class="muted">${esc(t("set.nobody"))}</p>`}
+    <button class="text danger" id="s-del">${esc(t("set.delete"))}</button>`, s => {
+    $("#sform", s).onsubmit = e => {
+      e.preventDefault();
+      const to = $("#s-to", s).value.trim() || c.to;
+      closeSheet(); store.updateCalendar(c.id, { to, message: $("#s-msg", s).value.trim() }).catch(sorry);
+    };
+    $$("[data-out]", s).forEach(b => b.onclick = () => ask(t("set.removeAsk", { name: c.members[b.dataset.out]?.name }), t("remove"), () => store.removeMember(c, b.dataset.out).catch(sorry)));
+    $("#s-del", s).onclick = () => ask(t("set.deleteAsk", { name: c.to }), t("set.delete"), async () => {
+      try { await store.deleteCalendar(c, data); go("", true); toast(t("set.deleted")); } catch (e) { sorry(e); }
+    });
+  });
+}
+
+/* ---------- the loved one's house ---------- */
+function pageLoved(c) {
+  listen(`house:${c.id}`, () => () => {});
+  store.syncMe(c);
+  const ms = monthsOf(c), next = ms.find(m => !isOpen(c, m)), fresh = ms.filter(m => isOpen(c, m) && !c.seen[m]);
+  const line = fresh.length ? t("cal.waiting", { n: fresh.length, month: monthName(fresh[0]) }) : next ? t("cal.nextIn", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all");
+  draw(`${head("", `<h1 class="name">${esc(t("home.from", { name: maker(c) }))}</h1>`)}
+    <div class="col line">${c.message ? `<p>${esc(c.message)}</p>` : ""}<p><b>${esc(line)}</b></p></div>
+    ${house(ms.map(m => {
+      const o = isOpen(c, m), n = daysTo(c.opens[m]);
+      return { ym: m, open: o && !!c.seen[m], fresh: o && !c.seen[m], line: o ? (c.seen[m] ? "" : t("cal.openMe")) : n > 0 && n <= 31 ? t("when.short", { n }) : "" };
+    }))}<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`);
+  $("#leave").onclick = () => ask(t("set.leaveAsk"), t("set.leave"), () => store.leave(c).then(() => go("", true)).catch(sorry));
+  $$(".win").forEach(w => w.onclick = async () => {
+    const m = w.dataset.ym;
+    if (!isOpen(c, m)) {
+      w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+      return toast(t("cal.notYet", { month: monthName(m), when: when(c.opens[m]) }));
+    }
+    if (!c.seen[m] && !w.classList.contains("is-open")) { w.classList.add("is-open"); await new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 800)); }
+    go(`c-${c.id}-${m}`);
+  });
+}
+
+/* ---------- one month: the maker edits exactly what the loved one will see ---------- */
+const KINDS = {
+  note: ["title", "text*"], poem: ["title", "poem*", "by"], photo: ["file", "caption"],
+  ticket: ["file", "what", "date,time", "place", "more*"], plan: ["do", "date,time", "place", "more*"], link: ["url", "title", "why*"],
+};
+const MAXB = 30;
+
+function pageMonth(c, ym) {
+  const edit = mine(c);
+  const v = listen(`month:${c.id}:${ym}`, (v, again) => store.watchMonth(c.id, ym, m => {
+    v.month = m; again();
+    if (edit && !v.tidied) { v.tidied = true; store.tidyFiles(c.id, ym, m).catch(() => {}); }
+  }, () => { // the server says it is still shut (this phone's clock is ahead), or we are no longer invited
+    if (v !== view) return;
+    toast(t("cal.notYet", { month: monthName(ym), when: when(c.opens[ym]) })); go(`c-${c.id}`, true);
+  }));
+  const m = v.month;
+  if (!m) return draw(`${head(`c-${c.id}`, "")}<div class="note"><p>${esc(t("loading"))}</p></div>`);
+  if (!edit && !c.seen[ym] && !v.marked) { v.marked = true; store.markSeen(c.id, ym).catch(() => {}); }
+  const ms = monthsOf(c), next = ms[ms.indexOf(ym) + 1], fallback = t("month.default", { month: monthName(ym) });
+  draw(`${head(`c-${c.id}`, `<p class="name">${esc(monthYear(ym))}</p>`)}
+    <div class="lintel ${v.drawn ? "still" : ""}"><div class="col">${frame(ym)}${edit
+      ? `<textarea id="headline" rows="1" maxlength="120" placeholder="${esc(fallback)}" aria-label="${esc(t("month.head", { month: monthName(ym) }))}">${esc(m.headline)}</textarea>`
+      : `<h1>${esc(m.headline || fallback)}</h1>`}</div></div>
+    <div class="col gifts">${edit ? `<p class="muted">${esc(isOpen(c, ym) ? t("month.isOpen", { name: c.to }) : t("month.opens", { name: c.to, when: when(c.opens[ym]) }))}</p>` : ""}
+    ${m.blocks.map(b => edit ? `<div class="pick" role="button" tabindex="0" data-b="${esc(b.id)}" aria-label="${esc(t(`k.${b.type}`))}">${gift(b)}</div>` : gift(b)).join("")
+      || `<p class="empty">${esc(edit ? t("month.hint") : t("month.none", { name: maker(c) }))}</p>`}
+    ${!edit && next ? (isOpen(c, next) ? `<button class="btn" data-go="c-${c.id}-${next}">${esc(t("month.goNext", { month: monthName(next) }))}</button>` : `<p><b>${esc(t("month.next", { month: monthName(next), when: when(c.opens[next]) }))}</b></p>`) : ""}</div>`);
+  v.drawn = true;
+  fillFiles(c, ym, m, app);
+  if (!edit) return;
+
+  const save = () => store.saveMonth(c.id, ym, v.month).catch(() => toast(t("err.save"), t("retry"), save));
+  const hl = $("#headline"); let ht;
+  const commit = () => { clearTimeout(ht); ht = 0; v.month.headline = hl.value.replace(/\s+/g, " ").trim(); save(); };
+  hl.oninput = () => { clearTimeout(ht); ht = setTimeout(commit, 800); };
+  hl.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); hl.blur(); } };
+  hl.onblur = () => { if (ht) commit(); };
+  $$("[data-b]").forEach(el => {
+    const open = e => { if (e.target.closest("audio,video")) return; e.preventDefault(); editGift(c, ym, m.blocks.find(b => b.id === el.dataset.b)); };
+    el.addEventListener("click", open);
+    el.onkeydown = e => { if (e.key === "Enter" && e.target === el) open(e); };
+  });
+  fab(t("month.hint"), () => {
+    if (m.blocks.length >= MAXB) return toast(t("month.full"));
+    sheet(`<div class="kinds">${Object.keys(KINDS).map(k => `<button data-k="${k}">${ico(k)}${esc(t(`k.${k}`))}</button>`).join("")}</div>`, s =>
+      $$("[data-k]", s).forEach(b => b.onclick = () => editGift(c, ym, { id: Math.random().toString(36).slice(2, 12), type: b.dataset.k }, true)));
+  });
+}
+
+/* what a surprise looks like */
+const safeUrl = u => { u = (u || "").trim(); if (!u) return ""; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = `https://${u}`; try { const p = new URL(u); return /^https?:$/.test(p.protocol) ? p.href : ""; } catch { return ""; } };
+const p = (s, cls = "") => s ? `<p class="${cls}">${esc(s)}</p>` : "";
+const h = s => s ? `<h2>${esc(s)}</h2>` : "";
+const facts = b => { const d = [b.date && fmt(day(b.date), { weekday: "long", day: "numeric", month: "long" }), b.time, b.place].filter(Boolean); return d.length ? `<p class="facts">${d.map(x => `<span>${esc(x)}</span>`).join("")}</p>` : ""; };
+const slot = f => f ? `<div class="slot" data-f="${esc(f.id)}"></div>` : "";
+const gift = b => ({
+  note: () => `<article class="letter">${h(b.title)}${p(b.text, "body")}</article>`,
+  poem: () => `<article class="poem">${h(b.title)}${p(b.poem, "body")}${p(b.by, "muted")}</article>`,
+  photo: () => `<figure>${slot(b.file)}${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`,
+  ticket: () => `<article class="tix">${h(b.what || t("t.ticket"))}${facts(b)}${p(b.more, "body")}${slot(b.file)}</article>`,
+  plan: () => `<article class="plan">${h(b.do || t("t.plan"))}${facts(b)}${p(b.more, "body")}</article>`,
+  link: () => `<article class="letter">${h(b.title)}${p(b.why, "body")}${safeUrl(b.url) ? `<a class="btn alt" href="${esc(safeUrl(b.url))}" target="_blank" rel="noopener noreferrer">${esc(t("t.link"))}</a>` : ""}</article>`,
+}[b.type]?.() ?? "");
+
+function fillFiles(c, ym, m, root) {
+  $$("[data-f]", root).forEach(el => {
+    const f = m.blocks.find(b => b.file?.id === el.dataset.f)?.file; if (!f) return;
+    const load = () => store.fileUrl(c.id, ym, f).then(u => { el.replaceChildren(fileEl(f, u)); }, () => {
+      const b = Object.assign(document.createElement("button"), { className: "text", textContent: t("t.missing") });
+      b.onclick = e => { e.stopPropagation(); load(); }; el.replaceChildren(b);
+    });
+    load();
+  });
+}
+function fileEl(f, url) {
+  const kind = f.type.split("/")[0];
+  if (kind === "image") return Object.assign(new Image(), { src: url, alt: "" });
+  if (kind === "video" || kind === "audio") return Object.assign(document.createElement(kind), { src: url, controls: true, playsInline: true, preload: "metadata" });
+  return Object.assign(document.createElement("a"), { className: "btn", href: url, download: f.name, textContent: t("t.open") });
+}
+
+/* ---------- adding and changing a surprise ---------- */
+function editGift(c, ym, block, isNew) {
+  const b = structuredClone(block), key = `month:${c.id}:${ym}`;
+  let file = b.file || null, busy = false;
+  const label = k => t(`f.${k}`);
+  const field = k => {
+    const area = k.endsWith("*"); if (area) k = k.slice(0, -1);
+    const a = `id="g-${k}" data-k="${k}" placeholder="${esc(label(k))}" aria-label="${esc(label(k))}"`;
+    if (k === "file") return `<div class="drop"><span id="g-status"></span><input id="g-file" type="file" aria-label="${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}" accept="${b.type === "photo" ? "image/*,video/*,audio/*" : "application/pdf,image/*"}"></div>`;
+    if (area) return `<textarea ${a} rows="${/poem|text/.test(k) ? 6 : 2}" maxlength="8000">${esc(b[k])}</textarea>`;
+    const type = { date: "date", time: "time", url: "url" }[k] || "text";
+    return `<input ${a} type="${type}" maxlength="${k === "url" ? 2000 : 160}" value="${esc(b[k])}">`;
+  };
+  sheet(`<form class="fields" id="gift" novalidate>${KINDS[b.type].map(k => k.includes(",") ? `<div class="two">${k.split(",").map(field).join("")}</div>` : field(k)).join("")}
+    <div class="acts">${isNew ? "" : iconBtn("bin", t("remove"), 'type="button" id="g-del"') + iconBtn("up", t("up"), 'type="button" id="g-up"') + iconBtn("down", t("down"), 'type="button" id="g-down"')}<button class="btn" id="g-save">${esc(t("save"))}</button></div></form>`, s => {
+    const btn = $("#g-save", s), status = $("#g-status", s);
+    const read = () => { $$("[data-k]", s).forEach(i => { const x = i.value.trim(); if (x) b[i.dataset.k] = x; else delete b[i.dataset.k]; }); if (file) b.file = file; return b; };
+    const check = () => { read(); btn.disabled = busy || !Object.keys(b).some(k => !["id", "type"].includes(k)) || (b.type === "link" && !safeUrl(b.url)) || (b.type === "photo" && !file); };
+    const showFile = () => { if (status) status.innerHTML = file ? `<b>${esc(file.name)}</b>` : `${ico(b.type)}${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}<small>${esc(t("f.size"))}</small>`; };
+    showFile(); check();
+    s.addEventListener("input", check);
+    if (isNew && !status) $("input,textarea", s).focus();
+    const pick = $("#g-file", s);
+    if (pick) pick.onchange = async () => {
+      const raw = pick.files[0]; if (!raw) return;
+      busy = true; check();
+      const progress = n => { status.textContent = t("f.uploading", { n: Math.round(n * 100) }); };
+      progress(0);
+      try { file = await store.upload(c.id, ym, await prepare(raw), progress); }
+      catch (e) { e.known ? toast(e.message) : sorry(e); }
+      busy = false; pick.value = ""; showFile(); check();
+    };
+    // Changes go into the latest version of the month, which may have moved on while the sheet was open.
+    const change = fn => {
+      const m = view.key === key && view.month; if (!m) return closeSheet();
+      const at = m.blocks.findIndex(x => x.id === b.id);
+      fn(m.blocks, at); closeSheet(); render();
+      const save = () => store.saveMonth(c.id, ym, m).catch(() => toast(t("err.save"), t("retry"), save));
+      save();
+    };
+    const move = d => change((l, i) => { const j = i + d; if (i >= 0 && l[j]) { [l[i], l[j]] = [l[j], l[i]]; } });
+    $("#gift", s).onsubmit = e => { e.preventDefault(); check(); if (!btn.disabled) change((l, i) => i < 0 ? l.push(b) : l.splice(i, 1, b)); };
+    $("#g-up", s)?.addEventListener("click", () => move(-1));
+    $("#g-down", s)?.addEventListener("click", () => move(1));
+    $("#g-del", s)?.addEventListener("click", () => {
+      let was = 0;
+      change((l, i) => { was = i; if (i >= 0) l.splice(i, 1); });
+      toast(t("b.removed"), t("undo"), () => change(l => l.splice(was, 0, block)));
+    });
+  });
+}
+
+const oops = k => Object.assign(new Error(t(k)), { known: true });
+/** Phone photos are scaled down before upload; tickets, sound and video stay as they are. */
+async function prepare(file) {
+  const type = file.type || { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", heic: "image/heic" }[file.name.split(".").pop().toLowerCase()] || "";
+  let out = new File([file], file.name, { type });
+  if (type.startsWith("image/") && type !== "image/gif") {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) throw oops(/hei[cf]/.test(type) ? "f.heic" : "f.badType");
+    const s = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    if (s < 1 || file.size > 600e3 || !store.SAFE.test(type)) {
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .84));
+      if (blob && (blob.size < file.size || !store.SAFE.test(type))) out = new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+    }
+  }
+  if (!store.SAFE.test(out.type)) throw oops("f.badType");
+  if (out.size > store.MAX_FILE) throw oops("f.tooBig");
+  return out;
+}
+
+/* ---------- sheets: swipe down, tap outside or Esc closes ---------- */
+let sheetEl = null, sheetBack = null;
+function sheet(html, wire) {
+  const from = sheetEl ? sheetBack : document.activeElement;
+  closeSheet(); sheetBack = from;
+  sheetEl = document.createElement("div"); sheetEl.className = "sheet-wrap";
+  sheetEl.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="sr" data-close>${esc(t("close"))}</button><span class="grip"></span>${html}</div>`;
+  document.body.append(sheetEl); document.documentElement.classList.add("sheet-open");
+  const s = $(".sheet", sheetEl);
+  sheetEl.addEventListener("click", e => { if (e.target === sheetEl || e.target.closest("[data-close]")) closeSheet(); });
+  let y0 = null, dy = 0;
+  s.addEventListener("touchstart", e => { y0 = s.scrollTop <= 0 && !e.target.closest("textarea,.chips") ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  s.addEventListener("touchmove", e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); s.style.transform = dy > 6 ? `translateY(${dy}px)` : ""; }, { passive: true });
+  s.addEventListener("touchend", () => { if (y0 !== null && dy > 90) closeSheet(); else s.style.transform = ""; });
+  wire?.(s);
+  if (!s.contains(document.activeElement)) $("[data-close]", s).focus({ preventScroll: true });
+}
+function closeSheet() { if (!sheetEl) return; sheetEl.remove(); sheetEl = null; document.documentElement.classList.remove("sheet-open"); if (sheetBack?.isConnected && sheetBack.tagName === "BUTTON") sheetBack.focus({ preventScroll: true }); }
+addEventListener("keydown", e => {
+  if (!sheetEl) return;
+  if (e.key === "Escape") return closeSheet();
+  if (e.key !== "Tab") return;
+  const f = $$("button,input,textarea,a[href]", sheetEl).filter(x => !x.disabled), a = document.activeElement;
+  if (e.shiftKey && a === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+});
+function ask(text, yes, run) {
+  sheet(`<p class="ask">${esc(text)}</p><div class="acts"><button class="btn alt" data-close>${esc(t("cancel"))}</button><button class="btn" id="yes">${esc(yes)}</button></div>`, s => { $("#yes", s).onclick = () => { closeSheet(); run(); }; });
+}
+
+/* ---------- menu, theme, install ---------- */
+const media = matchMedia("(prefers-color-scheme: dark)");
+const dark = () => (document.documentElement.dataset.theme || (media.matches ? "dark" : "light")) === "dark";
+let installEvt = null;
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
+function openMenu() {
+  const me = store.me;
+  sheet(`<div class="who">${avatar(me, "big")}<span class="grow"><b>${esc(me.name)}</b><i>${esc(me.guest ? t("menu.guest") : me.email)}</i></span></div>
+    <div class="menu">${me.guest ? `<button data-m="keep">${esc(t("menu.keep"))}</button>` : ""}
+    ${!standalone() && (installEvt || isIOS) ? `<button data-m="install">${esc(t("install.menu"))}</button>` : ""}
+    <button data-m="theme">${esc(t(dark() ? "theme.light" : "theme.dark"))}</button><button data-m="lang">${esc(t("lang.switch"))}</button>
+    <button data-m="imprint">${esc(t("legal.imprint"))}</button><button data-m="privacy">${esc(t("legal.privacy"))}</button><button data-m="out">${esc(t("menu.out"))}</button></div>`, s => {
+    const act = {
+      theme() { const v = dark() ? "light" : "dark"; document.documentElement.dataset.theme = v; ls.set("fl-theme", v); },
+      lang() { setLang(lang === "de" ? "en" : "de"); render(); },
+      imprint: () => go("imprint"), privacy: () => go("privacy"),
+      install: () => installEvt ? installEvt.prompt() : toast(t("install.ios"), "OK", () => {}),
+      out: () => me.guest ? ask(t("menu.outGuest"), t("menu.out"), leaveApp) : leaveApp(),
+      keep: () => store.keepWithGoogle().then(() => { toast(t("menu.kept")); cals?.forEach(store.syncMe); render(); }, e => /credential-already|email-already/.test(e.code) ? toast(t("menu.inUse")) : /popup-closed|cancelled/.test(e.code) || sorry(e)),
+    };
+    $$("[data-m]", s).forEach(b => b.onclick = () => { closeSheet(); act[b.dataset.m](); });
+  });
+}
+const leaveApp = () => { ls.set("fl-last", null); store.signOut().then(() => go("", true)).catch(sorry); };
+
+/* ---------- start ---------- */
+let uid;
+function onUser() {
+  known = true;
+  const me = store.me;
+  if (me?.uid !== uid) {
+    uid = me?.uid; stopCals?.(); stopCals = null; cals = null; view.stop?.(); view = {}; loadFailed = false;
+    if (me) {
+      const boot = !hash() && ls.get("fl-last"); let first = true;
+      stopCals = store.watchCalendars(l => {
+        cals = l;
+        if (first) { first = false; if (boot && !hash() && calById(boot)) history.pushState(null, "", `#c-${boot}`); l.filter(mine).forEach(store.syncMe); }
+        render();
+      }, e => { console.warn(e); loadFailed = true; render(); });
+    }
+  }
+  render();
+}
+// A window that comes due while the page is open unlocks by itself; coming back to the app refreshes the day count.
+let minute = "";
+function tick() { const n = new Date(store.now()), k = n.toDateString() + n.getHours(); if (minute && k !== minute && !sheetEl) render(); minute = k; }
+setInterval(tick, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+
+store.demo?.init({ render, go, onUser, toast });
+render();
+if (store.ready) store.start(onUser).catch(e => { console.warn(e); pageNote(t("err.generic"), t("err.offline")); });
+
+if ("serviceWorker" in navigator && !store.demo) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data?.type === "fensterl-updated") toast(t("app.updated"), t("app.reload"), () => location.reload()); });
+  navigator.serviceWorker.startMessages?.();
+}

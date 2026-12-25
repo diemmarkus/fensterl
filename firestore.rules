@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function withGoogle() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function cal(id) { return get(/databases/$(database)/documents/calendars/$(id)).data; }
+
+    // Invite codes: anyone signed in can look up ONE code they know (no listing).
+    // Only the calendar's creator can make or remove its code.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['calId'])
+        && cal(request.resource.data.calId).createdBy == request.auth.uid;
+      allow delete: if signedIn() && cal(resource.data.calId).createdBy == request.auth.uid;
+      allow update: if false;
+    }
+
+    // The calendar itself holds nothing secret: names, greeting, when each month opens, what has been seen.
+    match /calendars/{id} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+
+      allow create: if withGoogle()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.opens is map;
+
+      allow update: if signedIn() && request.auth.uid == resource.data.createdBy
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.auth.uid in request.resource.data.memberUids;
+
+      // Someone with the current invite code may add only themselves.
+      allow update: if signedIn() && !(request.auth.uid in resource.data.memberUids)
+        && request.resource.data.joinedWith == resource.data.code
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'members', 'joinedWith'])
+        && request.resource.data.memberUids.hasAll(resource.data.memberUids)
+        && request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1
+        && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid]);
+
+      // Members may note which windows they have looked into, and keep their own name and photo current.
+      allow update: if signedIn() && request.auth.uid in resource.data.memberUids
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen', 'members'])
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.seen is map;
+
+      // Members may leave.
+      allow update: if signedIn() && request.auth.uid in resource.data.memberUids
+        && request.auth.uid != resource.data.createdBy
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'members'])
+        && request.resource.data.memberUids == resource.data.memberUids.removeAll([request.auth.uid])
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid]);
+
+      allow delete: if signedIn() && request.auth.uid == resource.data.createdBy;
+
+      // THE LOCK. What is in a month can be read by the others only once Google's own clock says the
+      // month has begun. Changing the time on a phone makes no difference, and a month that is still
+      // shut answers the same whether it is full or empty.
+      function creator() { return signedIn() && cal(id).createdBy == request.auth.uid; }
+      function begun(ym) {
+        return signedIn() && request.auth.uid in cal(id).memberUids && request.time >= cal(id).opens[ym];
+      }
+      match /months/{ym} {
+        allow get: if creator() || begun(ym);
+        allow list: if creator();
+        allow write: if creator();
+        // Photos and tickets, cut into pieces of under 1 MB
+        match /parts/{part} {
+          allow read: if creator() || begun(ym);
+          allow write: if creator();
+        }
+      }
+    }
+  }
+}
