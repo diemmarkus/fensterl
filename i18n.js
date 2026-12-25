@@ -8,6 +8,7 @@ const DICT = {
     loading: "Loading…", undo: "Undo", save: "Save", cancel: "Cancel", close: "Close", back: "Back", remove: "Remove", up: "Move up", down: "Move down", retry: "Try again", menu: "Menu", settings: "Settings", share: "Share",
     "err.generic": "That didn't work. Please try again.", "err.load": "Couldn't load your calendars. Reload the page.",
     "err.code": "This invite link no longer works. Ask for a new one.", "err.offline": "No connection. Check your internet and try again.",
+    "err.rules": "Admin invites aren't switched on yet. The latest database rules still need publishing in Firebase.",
     "err.save": "Couldn't save that. Check your internet and try again.",
     "setup.title": "Almost there", "setup.text": "Firebase isn't connected yet. Follow the setup steps in the README.",
 
@@ -64,6 +65,7 @@ const DICT = {
     loading: "Lädt…", undo: "Rückgängig", save: "Speichern", cancel: "Abbrechen", close: "Schließen", back: "Zurück", remove: "Entfernen", up: "Nach oben", down: "Nach unten", retry: "Nochmal", menu: "Menü", settings: "Einstellungen", share: "Teilen",
     "err.generic": "Das hat nicht geklappt. Bitte versuch es nochmal.", "err.load": "Deine Kalender konnten nicht geladen werden. Lade die Seite neu.",
     "err.code": "Dieser Einladungslink funktioniert nicht mehr. Bitte um einen neuen.", "err.offline": "Keine Verbindung. Prüf dein Internet und versuch es nochmal.",
+    "err.rules": "Admins einladen ist noch nicht freigeschaltet. Dafür müssen die neuen Datenbankregeln in Firebase veröffentlicht werden.",
     "err.save": "Speichern hat nicht geklappt. Prüf dein Internet und versuch es nochmal.",
     "setup.title": "Fast fertig", "setup.text": "Firebase ist noch nicht verbunden. Die Schritte stehen im README.",
 

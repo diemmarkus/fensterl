@@ -1,7 +1,7 @@
-import * as store from "./store.js?v=10";
-import { t, lang, setLang, locale } from "./i18n.js?v=10";
-import { scene, LOOKS } from "./scenes.js?v=10";
-import { legalDoc } from "./legal.js?v=10";
+import * as store from "./store.js?v=11";
+import { t, lang, setLang, locale } from "./i18n.js?v=11";
+import { scene, LOOKS } from "./scenes.js?v=11";
+import { legalDoc } from "./legal.js?v=11";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -244,7 +244,8 @@ function pageMaker(c) {
   $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => store.leave(c).then(() => go("", true)).catch(sorry)));
   $$(".win").forEach(w => w.onclick = () => go(`c-${c.id}-${w.dataset.ym}`));
   $("#share").onclick = () => share(inviteLink("join", c.code), t("share.text", { name: c.to }), "share.copied");
-  $("#shareadmin")?.addEventListener("click", () => store.adminCode(c).then(code => share(inviteLink("admin", code), t("share.adminText", { name: c.to }), "share.adminCopied"), sorry));
+  $("#shareadmin")?.addEventListener("click", () => store.adminCode(c).then(code => share(inviteLink("admin", code), t("share.adminText", { name: c.to }), "share.adminCopied"),
+    e => e.code === "permission-denied" ? toast(t("err.rules"), "OK", () => {}) : sorry(e))); // the creator may always do this, unless Firebase still has older rules
   $("#set")?.addEventListener("click", () => settings(c, data));
 }
 // Chrome's share sheet shows the icon it has stored for the shared address. For one it has
