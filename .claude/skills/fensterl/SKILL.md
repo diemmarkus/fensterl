@@ -33,6 +33,8 @@ Every look but Vienna has its own twelve pictures behind the windows (`MOTIFS_*`
 
 The photo in a month's window is the block marked `win`, else the first photo (`inWindow`). The maker taps the window icon on a photo, or the window on the month's page to add one for it.
 
+Opening a month: `.is-open` starts the look's own CSS transitions, `pageLoved` waits until they end, then `enter` carries the picture over to the month's page with a view transition (plain page change where the browser has none, or with reduced motion).
+
 ## Shared domain
 
 Every app on `diemmarkus.github.io` shares one host. Chrome's Android share sheet shows its stored icon for the exact shared address, else that of any page on the host, so `learnIcon` in `app.js` holds the invite address for a moment before sharing. Don't remove it as dead code.

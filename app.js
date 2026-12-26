@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=24";
-import * as store from "./store.js?v=24";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=24";
-import { scene, LOOKS } from "./scenes.js?v=24";
-import * as push from "./push.js?v=24";
-import { legalDoc } from "./legal.js?v=24";
+import { SERVICE } from "./firebase-config.js?v=25";
+import * as store from "./store.js?v=25";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=25";
+import { scene, LOOKS } from "./scenes.js?v=25";
+import * as push from "./push.js?v=25";
+import { legalDoc } from "./legal.js?v=25";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -314,7 +314,7 @@ function pageMaker(c) {
     ${house(ms.map(m => ({ ym: m, open: count(m) > 0, photo: photoOf(data[m]), line: !v.months ? "" : c.seen[m] && count(m) ? t("cal.seen", { date: fmt(new Date(c.seen[m]), { day: "numeric", month: "short" }) }) : count(m) ? t("cal.n", { n: count(m) }) : t("cal.empty") })), look, fromLine(c))}${own ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
   fillWindows(c, data);
   $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => push.gone(c).then(() => store.leave(c)).then(() => go("", true)).catch(sorry)));
-  $$(".win").forEach(w => w.onclick = () => go(`c-${c.id}-${w.dataset.ym}`));
+  $$(".win").forEach(w => w.onclick = () => enter(w, c, data));
   $("#share").onclick = () => share(inviteLink("join", c.code, c), tl("share.text", look, { name: c.to }), "share.copied");
   $("#shareadmin")?.addEventListener("click", () => store.adminCode(c).then(code => share(inviteLink("admin", code, c), tl("share.adminText", look, { name: c.to }), isAdvent(c) ? "share.adminCopied.advent" : "share.adminCopied"),
     e => e.code === "permission-denied" ? toast(t("err.rules"), "OK", () => {}) : sorry(e))); // the creator may always do this, unless Firebase still has older rules
@@ -383,13 +383,17 @@ function pageLoved(c) {
   $("#ics")?.addEventListener("click", () => importCalendar(c, v).catch(sorry));
   $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => push.gone(c).then(() => store.leave(c)).then(() => go("", true)).catch(sorry)));
   $$(".win").forEach(w => w.onclick = async () => {
-    const m = w.dataset.ym;
+    const m = w.dataset.ym, at = hash();
     if (!isOpen(c, m)) {
       w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
       return toast(t("cal.notYet", { month: monthName(m), when: when(c.opens[m]) }));
     }
-    if (!c.seen[m] && !w.classList.contains("is-open")) { w.classList.add("is-open"); await new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 800)); }
-    go(`${path(c)}-${m}`);
+    if (!w.classList.contains("is-open")) { // each look opens its own way, style.css says how; we wait until it is done
+      w.classList.replace("is-new", "opening"); w.classList.add("is-open");
+      const parts = w.getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition).map(a => a.finished);
+      await Promise.race([Promise.allSettled(parts), new Promise(r => setTimeout(r, 1600))]);
+    }
+    if (hash() === at) enter(w, c, v.months); // unless they went elsewhere meanwhile
   });
 }
 
@@ -430,6 +434,21 @@ const KINDS = {
 };
 const MAXB = 30;
 
+/** Into a month: the picture in its window becomes the one on the month's page, where the browser can do that. */
+let brought = null; // the month as the calendar already knows it, so that the page is there at once
+function enter(w, c, months) {
+  const m = w.dataset.ym, to = `${path(c)}-${m}`, was = w.classList.contains("is-open"), card = !!LOOKS[look].board;
+  if (months[m]) brought = { key: `${c.preview ? "peek" : "month"}:${c.id}:${m}`, month: structuredClone(months[m]), still: was };
+  if (!brought || !document.startViewTransition || !w.isConnected || matchMedia("(prefers-reduced-motion:reduce)").matches) return go(to);
+  const from = $(card ? ".pic" : ".frame", w), root = document.documentElement.classList;
+  if (was) from.style.viewTransitionName = "window";
+  root.toggle("vt-card", card);
+  document.startViewTransition(() => {
+    from.style.viewTransitionName = "";
+    giveBack(); history.pushState(null, "", `#${to}`); render(true); root.toggle("vt", was); // a class, because the page may be redrawn meanwhile
+  }).finished.finally(() => root.remove("vt"));
+}
+
 function pageMonth(c, ym) {
   const edit = edits(c);
   const v = listen(`${c.preview ? "peek" : "month"}:${c.id}:${ym}`, (v, again) => store.watchMonth(c.id, ym, m => {
@@ -439,6 +458,7 @@ function pageMonth(c, ym) {
     if (v !== view) return;
     toast(t("cal.notYet", { month: monthName(ym), when: when(c.opens[ym]) })); go(path(c), true);
   }));
+  if (brought) { if (brought.key === view.key && !v.month) { v.month = brought.month; v.drawn = brought.still; } brought = null; }
   const m = v.month;
   if (!m) return draw(`${head(path(c), "")}<div class="note"><p>${esc(t("loading"))}</p></div>`);
   if (!edit && !c.seen[ym] && !v.marked) { v.marked = true; if (pre) pre.seen[ym] = now(); else store.markSeen(c.id, ym).catch(() => {}); }
