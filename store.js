@@ -3,10 +3,11 @@
 //
 // calendars/{id}                    names, greeting, opens: {"2027-01": Timestamp}, members, adminUids, seen, style
 // calendars/{id}/keys/admin          the admin code. Only the creator can read it: it must never go on the calendar itself
+// {ym} is a month, "2027-01", or in an Advent calendar a day, "2027-12-05". The rules treat both alike.
 // calendars/{id}/months/{ym}        headline, blocks[], files: {fileId: {n, at}}  (locked by firestore.rules)
 // calendars/{id}/dates/{ym}          events[] with only id, date and time. Members can read these at any time
 // calendars/{id}/months/{ym}/parts  the bytes of photos and tickets: Firebase's file storage needs the paid plan
-import { firebaseConfig, EMULATOR } from "./firebase-config.js?v=15";
+import { firebaseConfig, EMULATOR } from "./firebase-config.js?v=20";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const PART = 900 * 1024;               // a Firestore document holds up to 1 MB
@@ -109,10 +110,12 @@ export async function createCalendar({ to, style, months, opens }) {
     opens: Object.fromEntries(months.map(m => [m, t(opens[m])])),
     memberUids: [me.uid], members: { [me.uid]: myEntry() },
   });
-  const b = F.writeBatch(db);
-  b.set(doc("codes", code), { calId: id });
-  for (const m of months) b.set(doc("calendars", id, "months", m), { headline: "", blocks: [], files: {} });
-  await b.commit();
+  await F.setDoc(doc("codes", code), { calId: id });
+  for (let i = 0; i < months.length; i += 12) { // 24 doors in one go could be more than the rules may check at once
+    const b = F.writeBatch(db);
+    for (const m of months.slice(i, i + 12)) b.set(doc("calendars", id, "months", m), { headline: "", blocks: [], files: {} });
+    await b.commit();
+  }
   return id;
 }
 export const updateCalendar = (id, patch) => F.updateDoc(doc("calendars", id), patch);

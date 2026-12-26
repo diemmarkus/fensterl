@@ -1,8 +1,8 @@
-import { SERVICE } from "./firebase-config.js?v=15";
-import * as store from "./store.js?v=15";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=15";
-import { scene, LOOKS } from "./scenes.js?v=15";
-import { legalDoc } from "./legal.js?v=15";
+import { SERVICE } from "./firebase-config.js?v=20";
+import * as store from "./store.js?v=20";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=20";
+import { scene, LOOKS } from "./scenes.js?v=20";
+import { legalDoc } from "./legal.js?v=20";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -32,12 +32,21 @@ const maker = c => c.members?.[c.createdBy]?.name || "";
 const parts = s => s.split("-").map(Number);
 const day = s => { const [y, m, d = 1] = parts(s); return new Date(y, m - 1, d); };
 const fmt = (d, o) => d.toLocaleDateString(locale(), o);
-const monthName = ym => fmt(day(ym), { month: "long" });
-const monthYear = ym => fmt(day(ym), { month: "long", year: "numeric" });
+// A window's key is its month, "2027-03". In an Advent calendar it is a day, "2027-12-05", and called a door.
+const isDoor = k => k.length === 10;
+const doorNo = k => Number(k.slice(8));
+const doorKey = (y, n) => `${y}-12-${String(n).padStart(2, "0")}`;
+const monthName = k => isDoor(k) ? t("door", { n: doorNo(k) }) : fmt(day(k), { month: "long" });
+const monthYear = k => fmt(day(k), { ...(isDoor(k) ? { day: "numeric" } : {}), month: "long", year: "numeric" });
+const shortName = k => isDoor(k) ? String(doorNo(k)) : fmt(day(k), { month: "short" });
 const ymOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 const addMonths = (ym, n) => { const [y, m] = parts(ym); return ymOf(new Date(y, m - 1 + n, 1)); };
 const isOpen = (c, ym) => c.opens[ym] <= now();
 const monthsOf = c => Object.keys(c.opens).sort();
+const isAdvent = c => c.style === "advent";
+// The doors hang in no order, as they should. Whoever fills them sees them from 1 to 24.
+const HUNG = [17, 4, 22, 9, 12, 1, 19, 6, 8, 23, 14, 3, 20, 11, 5, 16, 2, 15, 24, 10, 13, 7, 21, 18];
+const hung = c => isAdvent(c) ? HUNG.map(n => monthsOf(c)[n - 1]).filter(Boolean) : monthsOf(c);
 function daysTo(ts) {
   const a = new Date(now()), b = new Date(ts);
   return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
@@ -80,7 +89,7 @@ const tl = (key, look, vars) => t(has(`${key}.${look}`) ? `${key}.${look}` : key
 const dress = look => look === "wagner" ? "" : `data-look="${look}"`; // the first look is the page's own colours
 const frame = (ym, look = "wagner", photo = "") => `<span class="frame"><span class="pic">${photo || (LOOKS[look].scene || scene)(ym)}</span><span class="shut l"></span><span class="shut r"></span><span class="knob">${LOOKS[look].knob}</span></span>`;
 const house = (items, look = "wagner") => { const L = LOOKS[look], trim = (i, n) => `<span class="v${n} ${L.front ? "front" : ""}">${L.trim(Math.floor(i / n), i % n)}</span>`; return `<div class="street"><div class="house">${L.crown()}<div class="frieze"><span>${esc(tl("house.motto", look))}</span></div><div class="wall">${L.band()}<ul class="windows">${items.map((w, i) => `
-  <li>${trim(i, 3)}${trim(i, 4)}<button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym, look, w.photo)}<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span></button></li>`).join("")}</ul>${L.rail}</div><div class="base"></div></div></div>`; };
+  <li>${trim(i, 3)}${trim(i, 4)}<button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${isDoor(w.ym) ? monthName(w.ym) : monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym, look, w.photo)}${isDoor(w.ym) ? `<span class="plate">${doorNo(w.ym)}</span>` : `<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span>`}</button></li>`).join("")}</ul>${L.rail}</div><div class="base"></div></div></div>`; };
 
 /** The first photo of a month, for its window. Photos carry a small copy; older ones are loaded whole. */
 function photoOf(m) {
@@ -92,11 +101,12 @@ function fillWindows(c, months) {
 }
 
 /* ---------- pages ----------
-   #c-ID · #c-ID-2027-03 · #view-ID, #view-ID-2027-03 (preview) · #join-CODE · #admin-CODE · #shared · #imprint · #privacy */
+   #c-ID · #c-ID-2027-03 · #view-ID, #view-ID-2027-03 (preview) · #join-CODE · #admin-CODE (both with -advent at the end for an Advent calendar) · #shared · #imprint · #privacy */
 let lent = null; // the page being shown while the address is lent out, see learnIcon
 const hash = () => lent ? lent.hash : location.hash.slice(1);
 const go = (h, replace) => { giveBack(); if (hash() === h) return render(); if (replace || !h) { history[replace ? "replaceState" : "pushState"](null, "", h ? `#${h}` : location.pathname + location.search); render(true); } else location.hash = h; };
-const inviteLink = (kind, code) => store.demo?.link() ?? `${location.origin}${location.pathname}#${kind}-${code}`;
+// The ending only lets the sign-in page look the part.
+const inviteLink = (kind, code, c) => store.demo?.link() ?? `${location.origin}${location.pathname}#${kind}-${code}${isAdvent(c) ? "-advent" : ""}`;
 
 function listen(key, begin) {
   if (view.key === key) return view;
@@ -126,12 +136,12 @@ function render(moved) {
   if (!store.ready) return pageNote(t("setup.title"), t("setup.text"));
   if (!known) return;
   if (!store.me || (store.me.guest && !store.me.name)) return pageSignIn();
-  const code = h.match(/^(?:join|admin)-([A-Z0-9]{6,16})$/i)?.[1];
+  const code = h.match(/^(?:join|admin)-([A-Z0-9]{6,16})(?:-advent)?$/i)?.[1];
   if (loadFailed) return pageNote(t("err.generic"), t("err.load"));
   if (code) { pageNote("", t("loading")); return joinWith(code.toUpperCase()); }
   if (!cals) return pageNote("", t("loading"));
   if (h === "shared") return pageShared();
-  const [, kind, id, ym] = h.match(/^(c|view)-([a-z0-9]+)(?:-(\d{4}-\d\d))?$/i) || [];
+  const [, kind, id, ym] = h.match(/^(c|view)-([a-z0-9]+)(?:-(\d{4}-\d\d(?:-\d\d)?))?$/i) || [];
   let c = calById(id);
   if (kind !== "view" || !c || !edits(c)) pre = null;
   else { if (pre?.id !== id) pre = { id, at: null, seen: { ...c.seen } }; c = asLoved(c); }
@@ -168,13 +178,14 @@ function pageLegal(kind) {
 
 /* ---------- sign in ---------- */
 function pageSignIn() {
-  const kind = hash().match(/^(join|admin)-/)?.[1], invited = !!kind, admin = kind === "admin";
-  const start = `${ymOf(new Date(store.now())).slice(0, 4)}-01`;
-  draw(`<div class="sign"><div class="copy">${brand}<h1>${esc(t(admin ? "sign.admHead" : invited ? "sign.invHead" : "sign.head"))}</h1><p>${esc(t(admin ? "sign.admText" : invited ? "sign.invText" : "sign.text"))}</p>
+  const kind = hash().match(/^(join|admin)-/)?.[1], invited = !!kind, admin = kind === "admin", style = invited && /-advent$/i.test(hash()) ? "advent" : "wagner";
+  wear(style);
+  const year = new Date(store.now()).getFullYear(), wins = style === "advent" ? HUNG.map(n => ({ ym: doorKey(year, n) })) : Array.from({ length: 12 }, (_, i) => ({ ym: addMonths(`${year}-01`, i), open: !invited && [0, 4, 6].includes(i) }));
+  draw(`<div class="sign"><div class="copy">${brand}<h1>${esc(tl(admin ? "sign.admHead" : invited ? "sign.invHead" : "sign.head", style))}</h1><p>${esc(tl(admin ? "sign.admText" : invited ? "sign.invText" : "sign.text", style))}</p>
     ${invited ? `<form class="one" id="guest"><input id="gname" autocomplete="given-name" maxlength="40" placeholder="${esc(t("sign.name"))}" aria-label="${esc(t("sign.name"))}"><button class="btn" disabled>${esc(t("sign.open"))}</button></form><p class="muted">${esc(t("sign.or"))}</p>` : ""}
     <button class="btn ${invited ? "alt" : ""}" id="google">${esc(t("sign.google"))}</button>
     <p class="foot"><button class="text" id="lang">${esc(t("lang.switch"))}</button><button class="text" data-go="imprint">${esc(t("legal.imprint"))}</button><button class="text" data-go="privacy">${esc(t("legal.privacy"))}</button></p></div>
-    ${house(Array.from({ length: 12 }, (_, i) => ({ ym: addMonths(start, i), open: !invited && [0, 4, 6].includes(i) })))}</div>`);
+    ${house(wins, style)}</div>`);
   $("#lang").onclick = () => { setLang(lang === "de" ? "en" : "de"); render(); };
   $("#google").onclick = () => store.signInGoogle().catch(sorry);
   if (!invited) $$(".win").forEach(w => w.onclick = () => w.classList.toggle("is-open"));
@@ -212,7 +223,7 @@ function pageHome() {
     ${cals.length ? `<ul class="cals">${cals.map(c => {
       const next = monthsOf(c).find(m => !isOpen(c, m));
       const people = c.memberUids.filter(u => u !== store.me.uid);
-      return `<li><button data-go="c-${c.id}"><span class="mini" ${dress(lookOf(c))}>${frame(next || monthsOf(c).at(-1), lookOf(c))}</span><span class="grow"><b>${esc(edits(c) ? t("home.for", { name: c.to }) : t("home.from", { name: maker(c) }))}</b><i>${esc(next ? t("month.next", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all"))}</i></span>
+      return `<li><button data-go="c-${c.id}"><span class="mini" ${dress(lookOf(c))}>${frame(next || monthsOf(c).at(-1), lookOf(c))}</span><span class="grow"><b>${esc(edits(c) ? tl("home.for", lookOf(c), { name: c.to }) : tl("home.from", lookOf(c), { name: maker(c) }))}</b><i>${esc(next ? t("month.next", { month: monthName(next), when: when(c.opens[next]) }) : tl("cal.all", lookOf(c)))}</i></span>
       <span class="stack">${(edits(c) ? people : [c.createdBy]).slice(0, 3).map(u => avatar(c.members?.[u])).join("")}</span></button></li>`;
     }).join("")}</ul>` : `<div class="first"><button class="win" id="first" ${store.me.guest ? "disabled" : ""} aria-label="${esc(t("home.new"))}">${frame(ymOf(new Date(store.now())))}</button><p>${esc(t(store.me.guest ? "home.emptyGuest" : "home.empty"))}</p></div>`}</div>`);
   $("#first")?.addEventListener("click", newCalendar);
@@ -221,14 +232,18 @@ function pageHome() {
 function fab(label, run) { const f = $("#fab"); f.hidden = false; f.setAttribute("aria-label", label); f.innerHTML = ico("plus"); f.onclick = run; }
 
 // Six small houses to choose from
-const looksPicker = now => `<div class="looks" role="radiogroup" aria-label="${esc(t("look"))}">${Object.entries(LOOKS).filter(([l, L]) => !L.old || l === now).map(([l, L]) => `<button type="button" role="radio" data-l="${l}" aria-checked="${l === now}"><span class="street" ${dress(l)}><span class="house">${L.crown()}<span class="wall">${[7, 5].map((m, i) => `<span class="${i ? "is-open" : ""}">${frame(`2027-0${m}`, l)}</span>`).join("")}</span></span></span>${esc(t(`look.${l}`))}</button>`).join("")}</div>`;
+const looksPicker = now => `<div class="looks" role="radiogroup" aria-label="${esc(t("look"))}">${Object.entries(LOOKS).filter(([l, L]) => (!L.old && !L.advent) || l === now).map(([l, L]) => `<button type="button" role="radio" data-l="${l}" aria-checked="${l === now}"><span class="street" ${dress(l)}><span class="house">${L.crown()}<span class="wall">${[7, 5].map((m, i) => `<span class="${i ? "is-open" : ""}">${frame(`2027-0${m}`, l)}</span>`).join("")}</span></span></span>${esc(t(`look.${l}`))}</button>`).join("")}</div>`;
 const pickLook = (s, run) => $$("[data-l]", s).forEach(b => b.onclick = () => { $$("[data-l]", s).forEach(x => x.setAttribute("aria-checked", x === b)); run(b.dataset.l); });
 
 function newCalendar() {
   const now = new Date(store.now()), first = ymOf(now);
-  let start = addMonths(first, 1), style = "wagner";
+  let start = addMonths(first, 1), style = "wagner", advent = false;
+  const year = now.getFullYear() + (now.getMonth() === 11 && now.getDate() > 24 ? 1 : 0); // the next Advent, or the one that is on
   sheet(`<form class="one" id="new"><input id="newname" maxlength="60" autocomplete="off" placeholder="${esc(t("new.ph"))}" aria-label="${esc(t("new.ph"))}"><button class="btn" disabled>${esc(t("new.create"))}</button></form>
-    <p class="muted" id="startlbl">${esc(t("new.start"))}</p><div class="chips" role="radiogroup" aria-labelledby="startlbl">${Array.from({ length: 13 }, (_, i) => addMonths(first, i)).map(m => `<button type="button" role="radio" class="chip" data-m="${m}" aria-checked="${m === start}">${esc(m.slice(0, 4) === first.slice(0, 4) ? monthName(m) : monthYear(m))}</button>`).join("")}</div>${looksPicker(style)}`, s => {
+    <div class="kind" role="radiogroup" aria-label="${esc(t("new.kind"))}">${["year", "advent"].map(k => `<button type="button" role="radio" data-kind="${k}" aria-checked="${k === "year"}">${esc(t(`new.${k}`))}</button>`).join("")}</div>
+    <div class="part" data-part="year"><p class="muted" id="startlbl">${esc(t("new.start"))}</p><div class="chips" role="radiogroup" aria-labelledby="startlbl">${Array.from({ length: 13 }, (_, i) => addMonths(first, i)).map(m => `<button type="button" role="radio" class="chip" data-m="${m}" aria-checked="${m === start}">${esc(m.slice(0, 4) === first.slice(0, 4) ? monthName(m) : monthYear(m))}</button>`).join("")}</div>${looksPicker(style)}</div>
+    <div class="part" data-part="advent" hidden><p class="muted">${esc(t("new.adventText", { year }))}</p><span class="street advent" data-look="advent"><span class="house">${LOOKS.advent.crown()}<span class="wall">${[7, 3, 24, 12].map((n, i) => `<span class="win ${i % 2 ? "" : "is-open"}">${frame(doorKey(year, n), "advent")}<span class="plate">${n}</span></span>`).join("")}</span></span></span></div>`, s => {
+    $$("[data-kind]", s).forEach(b => b.onclick = () => { advent = b.dataset.kind === "advent"; $$("[data-kind]", s).forEach(x => x.setAttribute("aria-checked", x === b)); $$("[data-part]", s).forEach(p => { p.hidden = p.dataset.part !== b.dataset.kind; }); });
     pickLook(s, l => { style = l; });
     const f = $("#new", s); grayUntil(f); $("#newname", s).focus();
     $$(".chip", s).forEach(b => b.onclick = () => { start = b.dataset.m; $$(".chip", s).forEach(x => x.setAttribute("aria-checked", x === b)); });
@@ -237,9 +252,9 @@ function newCalendar() {
       const to = $("#newname", s).value.trim(); if (!to) return;
       const pasted = to.match(/#((?:join|admin)-[A-Z0-9]{6,16})/i); if (pasted) return go(pasted[1]);
       $("button", f).disabled = true;
-      const months = Array.from({ length: 12 }, (_, i) => addMonths(start, i));
+      const months = advent ? Array.from({ length: 24 }, (_, i) => doorKey(year, i + 1)) : Array.from({ length: 12 }, (_, i) => addMonths(start, i));
       try {
-        const id = await store.createCalendar({ to, style, months, opens: Object.fromEntries(months.map(m => [m, day(m).getTime()])) });
+        const id = await store.createCalendar({ to, style: advent ? "advent" : style, months, opens: Object.fromEntries(months.map(m => [m, day(m).getTime()])) });
         for (let i = 0; !calById(id) && i < 100; i++) await new Promise(r => setTimeout(r, 50));
         go(shared?.length ? "shared" : `c-${id}`);
       } catch (x) { $("button", f).disabled = false; sorry(x); }
@@ -255,17 +270,18 @@ function pageMaker(c) {
   const own = mine(c);
   if (own && !v.warm) { v.warm = true; store.adminCode(c).catch(() => {}); } // so the share sheet opens at once
   if (!own) store.syncMe(c);
-  const line = next ? t(count(next) || !v.months ? "cal.nextIn" : "cal.nextEmpty", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all");
+  const line = next ? t(count(next) || !v.months || isAdvent(c) ? "cal.nextIn" : "cal.nextEmpty", { month: monthName(next), when: when(c.opens[next]) }) : tl("cal.all", look);
+  const bare = isAdvent(c) && v.months ? ms.filter(m => !count(m)).length : 0;
   const title = `<h1>${esc(t("cal.for", { name: c.to }))}</h1>`;
   draw(`${head("", own ? `<button class="name" id="set" aria-label="${esc(t("settings"))}">${title}</button>` : `<div class="name">${title}</div>`, iconBtn("eye", t("pre.show", { name: c.to }), `data-go="view-${c.id}"`))}
-    <div class="col line"><p><b>${esc(line)}</b></p>${guests(c).length ? "" : `<p class="muted">${esc(t("cal.alone", { name: c.to }))}</p>`}
+    <div class="col line"><p><b>${esc(line)}</b>${bare ? ` ${esc(t("cal.bare", { n: bare }))}` : ""}</p>${guests(c).length ? "" : `<p class="muted">${esc(tl("cal.alone", look, { name: c.to }))}</p>`}
       <div class="shares"><button class="btn" id="share">${ico("share")}<span>${esc(t("share.to", { name: c.to }))}</span></button>${own ? `<button class="btn alt" id="shareadmin">${ico("pen")}<span>${esc(t("share.admin"))}</span></button>` : ""}</div></div>
     ${house(ms.map(m => ({ ym: m, open: count(m) > 0, photo: photoOf(data[m]), line: !v.months ? "" : c.seen[m] && count(m) ? t("cal.seen", { date: fmt(new Date(c.seen[m]), { day: "numeric", month: "short" }) }) : count(m) ? t("cal.n", { n: count(m) }) : t("cal.empty") })), look)}${own ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
   fillWindows(c, data);
   $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => store.leave(c).then(() => go("", true)).catch(sorry)));
   $$(".win").forEach(w => w.onclick = () => go(`c-${c.id}-${w.dataset.ym}`));
-  $("#share").onclick = () => share(inviteLink("join", c.code), tl("share.text", look, { name: c.to }), "share.copied");
-  $("#shareadmin")?.addEventListener("click", () => store.adminCode(c).then(code => share(inviteLink("admin", code), t("share.adminText", { name: c.to }), "share.adminCopied"),
+  $("#share").onclick = () => share(inviteLink("join", c.code, c), tl("share.text", look, { name: c.to }), "share.copied");
+  $("#shareadmin")?.addEventListener("click", () => store.adminCode(c).then(code => share(inviteLink("admin", code, c), tl("share.adminText", look, { name: c.to }), isAdvent(c) ? "share.adminCopied.advent" : "share.adminCopied"),
     e => e.code === "permission-denied" ? toast(t("err.rules"), "OK", () => {}) : sorry(e))); // the creator may always do this, unless Firebase still has older rules
   $("#set")?.addEventListener("click", () => settings(c, data));
 }
@@ -293,7 +309,7 @@ async function share(url, text, copied) {
 function settings(c, data) {
   const people = c.memberUids.filter(u => u !== c.createdBy);
   sheet(`<form id="sform" class="fields"><input id="s-to" maxlength="60" value="${esc(c.to)}" placeholder="${esc(t("set.name"))}" aria-label="${esc(t("set.name"))}">
-      <textarea id="s-msg" maxlength="500" rows="2" placeholder="${esc(t("set.message"))}" aria-label="${esc(t("set.message"))}">${esc(c.message)}</textarea><button class="btn">${esc(t("save"))}</button></form>${looksPicker(lookOf(c))}
+      <textarea id="s-msg" maxlength="500" rows="2" placeholder="${esc(t("set.message"))}" aria-label="${esc(t("set.message"))}">${esc(c.message)}</textarea><button class="btn">${esc(t("save"))}</button></form>${isAdvent(c) ? "" : looksPicker(lookOf(c))}
     <h2>${esc(t("set.people"))}</h2>${people.length ? `<ul class="people">${people.map(u => `<li>${avatar(c.members[u])}<span class="grow">${esc(c.members[u]?.name)}${isAdmin(c, u) ? `<i>${esc(t("set.admin"))}</i>` : ""}</span>${iconBtn("close", t("remove"), `data-out="${esc(u)}"`)}</li>`).join("")}</ul>` : `<p class="muted">${esc(t("set.nobody"))}</p>`}
     <button class="text danger" id="s-del">${esc(t("set.delete"))}</button>`, s => {
     pickLook(s, style => store.updateCalendar(c.id, { style }).catch(sorry));
@@ -319,10 +335,10 @@ function pageLoved(c) {
   }
   if (!c.preview) store.syncMe(c);
   const ms = monthsOf(c), next = ms.find(m => !isOpen(c, m)), fresh = ms.filter(m => isOpen(c, m) && !c.seen[m]);
-  const line = fresh.length ? t("cal.waiting", { n: fresh.length, month: monthName(fresh[0]) }) : next ? t("cal.nextIn", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all");
+  const line = fresh.length ? tl("cal.waiting", look, { n: fresh.length, month: monthName(fresh[0]) }) : next ? t("cal.nextIn", { month: monthName(next), when: when(c.opens[next]) }) : tl("cal.all", look);
   draw(`${head(c.preview ? `c-${c.id}` : "", `<h1 class="name">${esc(t("home.from", { name: maker(c) }))}</h1>`)}
     <div class="col line">${c.message ? `<p>${esc(c.message)}</p>` : ""}<p><b>${esc(line)}</b></p>${coming(v).length ? `<div class="shares"><button class="btn alt" id="ics">${ico("plan")}<span>${esc(t("ics.add"))}</span></button></div>` : ""}</div>
-    ${house(ms.map(m => {
+    ${house(hung(c).map(m => {
       const o = isOpen(c, m), n = daysTo(c.opens[m]);
       return { ym: m, photo: o ? photoOf(v.months[m]) : "", open: o && !!c.seen[m], fresh: o && !c.seen[m], line: o ? (c.seen[m] ? "" : tl("cal.openMe", look)) : n > 0 && n <= 31 ? t("when.short", { n }) : "" };
     }), look)}${c.preview ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
@@ -354,7 +370,7 @@ async function importCalendar(c, v) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
   Object.assign(document.createElement("a"), { href: url, download: "fensterl.ics" }).click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  toast(t("ics.done"), "OK", () => {});
+  toast(tl("ics.done", look), "OK", () => {});
 }
 function icsOf(events) {
   const txt = s => String(s).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
@@ -389,14 +405,14 @@ function pageMonth(c, ym) {
   const m = v.month;
   if (!m) return draw(`${head(path(c), "")}<div class="note"><p>${esc(t("loading"))}</p></div>`);
   if (!edit && !c.seen[ym] && !v.marked) { v.marked = true; if (pre) pre.seen[ym] = now(); else store.markSeen(c.id, ym).catch(() => {}); }
-  const ms = monthsOf(c), next = ms[ms.indexOf(ym) + 1], fallback = tl("month.default", look, { month: monthName(ym) });
-  draw(`${head(path(c), `<p class="name">${esc(monthYear(ym))}</p>`)}
+  const ms = monthsOf(c), next = ms[ms.indexOf(ym) + 1], fallback = tl("month.default", look, { month: monthName(ym), date: fmt(day(ym), { day: "numeric", month: "long" }) });
+  draw(`${head(path(c), `<p class="name">${esc(isDoor(ym) ? monthName(ym) : monthYear(ym))}</p>`)}
     <div class="lintel ${v.drawn ? "still" : ""}"><div class="col">${frame(ym, look)}${edit
       ? `<textarea id="headline" rows="1" maxlength="120" placeholder="${esc(fallback)}" aria-label="${esc(t("month.head", { month: monthName(ym) }))}">${esc(m.headline)}</textarea>`
       : `<h1>${esc(m.headline || fallback)}</h1>`}</div></div>
     <div class="col gifts">${edit ? `<p class="muted">${esc(isOpen(c, ym) ? t("month.isOpen", { name: c.to }) : t("month.opens", { name: c.to, when: when(c.opens[ym]) }))}</p>` : ""}
     ${m.blocks.map(b => edit ? `<div class="pick" role="button" tabindex="0" data-b="${esc(b.id)}" aria-label="${esc(t(`k.${b.type}`))}">${gift(b)}</div>` : gift(b)).join("")
-      || `<p class="empty">${esc(edit ? t("month.hint") : t("month.none", { name: maker(c) }))}</p>`}
+      || `<p class="empty">${esc(edit ? tl("month.hint", look) : tl("month.none", look, { name: maker(c) }))}</p>`}
     ${!edit && next ? (isOpen(c, next) ? `<button class="btn" data-go="${path(c)}-${next}">${esc(t("month.goNext", { month: monthName(next) }))}</button>` : `<p><b>${esc(t("month.next", { month: monthName(next), when: when(c.opens[next]) }))}</b></p>`) : ""}</div>`);
   v.drawn = true;
   fillFiles(c, ym, m, app);
@@ -415,8 +431,8 @@ function pageMonth(c, ym) {
   });
   $$("[data-b]").forEach(el => holdToMove(el, c, ym));
   if (incoming?.key === view.key) setTimeout(() => incoming && putIncoming(c, ym), 0);
-  fab(t("month.hint"), () => {
-    if (m.blocks.length >= MAXB) return toast(t("month.full"));
+  fab(tl("month.hint", look), () => {
+    if (m.blocks.length >= MAXB) return toast(tl("month.full", look));
     sheet(`<div class="kinds">${Object.keys(KINDS).map(k => `<button data-k="${k}">${ico(k)}${esc(t(`k.${k}`))}</button>`).join("")}</div>`, s =>
       $$("[data-k]", s).forEach(b => b.onclick = () => editGift(c, ym, { id: Math.random().toString(36).slice(2, 12), type: b.dataset.k }, true)));
   });
@@ -442,8 +458,8 @@ function holdToMove(el, c, ym) {
 function startMove(el, c, ym, x, y, touch) {
   if (!el.isConnected || sheetEl) return;
   const box = el.parentElement, id = el.dataset.b, others = monthsOf(c).filter(m => m !== ym);
-  const tray = document.createElement("div"); tray.className = "tray"; if (look !== "wagner") tray.dataset.look = look;
-  tray.innerHTML = `<p>${esc(t("move.to"))}</p><div>${others.map(m => `<span data-to="${m}">${esc(fmt(day(m), { month: "short" }))}</span>`).join("")}</div>`;
+  const tray = document.createElement("div"); tray.className = isAdvent(c) ? "tray many" : "tray"; if (look !== "wagner") tray.dataset.look = look;
+  tray.innerHTML = `<p>${esc(tl("move.to", look))}</p><div>${others.map(m => `<span data-to="${m}">${esc(shortName(m))}</span>`).join("")}</div>`;
   let over = null, raf = 0, shift = 0;
   box.classList.add("sorting"); el.classList.add("held"); document.body.append(tray); $("#fab").hidden = true;
   navigator.vibrate?.(15);
@@ -466,12 +482,13 @@ function startMove(el, c, ym, x, y, touch) {
   const cancel = () => end(false), hide = () => { if (document.hidden) end(false); };
   const on = [[touch ? "touchmove" : "mousemove", move], [touch ? "touchend" : "mouseup", drop], ["touchcancel", cancel], ["touchstart", cancel], ["blur", cancel], ["pagehide", cancel]];
   on.forEach(([n, f]) => addEventListener(n, f, { passive: false })); document.addEventListener("visibilitychange", hide);
-  if (!touch) addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true });
+  const mute = e => { e.stopPropagation(); e.preventDefault(); };
+  if (!touch) addEventListener("click", mute, true); // letting go of the mouse is no click
   drag = { again: false, stop: cancel }; place(); roll();
   function end(ok) {
     if (!drag) return;
     const to = ok && over?.dataset.to, order = $$("[data-b]", box).map(n => n.dataset.b);
-    drag = null; cancelAnimationFrame(raf); on.forEach(([n, f]) => removeEventListener(n, f)); document.removeEventListener("visibilitychange", hide);
+    drag = null; setTimeout(() => removeEventListener("click", mute, true), 0); cancelAnimationFrame(raf); on.forEach(([n, f]) => removeEventListener(n, f)); document.removeEventListener("visibilitychange", hide);
     tray.remove(); box.classList.remove("sorting"); el.classList.remove("held"); el.style.transform = "";
     const m = view.key === `month:${c.id}:${ym}` && view.month;
     if (ok && m) {
@@ -484,12 +501,12 @@ function startMove(el, c, ym, x, y, touch) {
 }
 async function moveTo(c, from, to, m, id) {
   const b = m.blocks.find(x => x.id === id), name = monthName(to); if (!b) return;
-  if (b.file) { toast(t("move.now", { month: name })); clearTimeout(toastT); }
+  if (b.file) { toast(tl("move.now", look, { month: name })); clearTimeout(toastT); }
   try {
     const target = await store.readMonth(c.id, to);
-    if (target.blocks.length >= MAXB) return toast(t("month.full"));
+    if (target.blocks.length >= MAXB) return toast(tl("month.full", look));
     await store.moveGift(c.id, from, to, target, b);
-    toast(t("move.done", { month: name }), t("move.see"), () => go(`c-${c.id}-${to}`));
+    toast(tl("move.done", look, { month: name }), t("move.see"), () => go(`c-${c.id}-${to}`));
   } catch (e) { sorry(e); }
 }
 
@@ -569,7 +586,7 @@ function pageShared() {
   const to = cals.filter(edits), one = shared[0], b = one.block;
   const what = shared.length > 1 ? t("shared.files", { n: shared.length }) : one.raw?.name || b.title || b.text || b.place || b.url || b.map;
   draw(`${head("", brand)}<div class="col shared"><p class="what">${ico(b.type)}<span>${esc(what)}</span></p>
-    ${to.length ? `<h1>${esc(t("shared.where"))}</h1>${to.map(c => `<section><h2>${esc(t("home.for", { name: c.to }))}</h2><div class="pickm">${monthsOf(c).map(m => `<button class="chip" data-c="${c.id}" data-m="${m}">${esc(monthName(m))}</button>`).join("")}</div></section>`).join("")}`
+    ${to.length ? `<h1>${esc(t("shared.where"))}</h1>${to.map(c => `<section><h2>${esc(tl("home.for", lookOf(c), { name: c.to }))}</h2><div class="pickm ${isAdvent(c) ? "many" : ""}">${monthsOf(c).map(m => `<button class="chip" data-c="${c.id}" data-m="${m}" aria-label="${esc(monthName(m))}">${esc(isDoor(m) ? shortName(m) : monthName(m))}</button>`).join("")}</div></section>`).join("")}`
       : `<p>${esc(t(store.me.guest ? "shared.guest" : "shared.first"))}</p>`}</div>`);
   if (!to.length && !store.me.guest) fab(t("home.new"), newCalendar);
   $$("[data-m]").forEach(x => x.onclick = () => {
@@ -587,7 +604,7 @@ async function putIncoming(c, ym) {
     try {
       block.file = await bring(c, ym, raw, block.type);
       const m = view.key === key ? view.month : await store.readMonth(c.id, ym);
-      if (m.blocks.length >= MAXB) { toast(t("month.full")); return; }
+      if (m.blocks.length >= MAXB) { toast(tl("month.full", look)); return; }
       m.blocks.push(block); await store.addGift(c.id, ym, m, block); n++;
     } catch (e) { console.warn(e); }
   }

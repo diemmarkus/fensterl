@@ -110,3 +110,13 @@ test("someone removed is out and the old code no longer works", async () => {
   await assertSucceeds(join(loved, "loved", "NEWCODE234"));
   await assertSucceeds(F.updateDoc(F.doc(loved, "calendars", "c1"), { memberUids: F.arrayRemove("loved"), "members.loved": F.deleteField() }));
 });
+
+test("the doors of an Advent calendar open by the day", async () => {
+  const year = Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`2027-12-${String(i + 1).padStart(2, "0")}`, at((i - 4) * 864e5 - 1000)])), D = ["calendars", "adv"];
+  await assertSucceeds(F.setDoc(F.doc(maker, ...D), { ...cal, style: "advent", code: "ADVENT2345", opens: year }));
+  const b = F.writeBatch(maker); Object.keys(year).slice(0, 12).forEach(k => b.set(F.doc(maker, ...D, "months", k), { headline: "", blocks: [], files: {} })); await assertSucceeds(b.commit());
+  await assertSucceeds(F.updateDoc(F.doc(loved, ...D), { memberUids: F.arrayUnion("loved"), "members.loved": { name: "Lena" }, joinedWith: "ADVENT2345" }));
+  await assertSucceeds(F.getDoc(F.doc(loved, ...D, "months", "2027-12-05")));
+  await assertFails(F.getDoc(F.doc(loved, ...D, "months", "2027-12-06")));
+  await assertFails(F.getDocs(F.collection(loved, ...D, "months")));
+});

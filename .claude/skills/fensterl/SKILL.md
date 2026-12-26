@@ -25,8 +25,11 @@ Before every commit: `python3 tools/bump-version.py`, `sh tools/test/run.sh`. If
 
 After Otto Wagner, at Markus's request (a first Secession version with the gold dome was not what Markus meant): the rose tiles, straight windows and lion cornice of the Majolikahaus, the green ironwork and gilded sunflowers of the Stadtbahn, the bolted slabs of the Postsparkasse. All drawn in `scenes.js`, one stylised plant per month behind the windows. Federo for headings. Green, ivory, gold; rose only in the ornament and on tickets.
 
-Six looks to choose from per calendar (`style` field, `LOOKS` in `scenes.js`, daytime colours under `[data-look]` in `style.css`; night is mixed from them): three for people (lovers, family & friends, rock 'n' roll) and three for places (Vienna, Paris, Amsterdam). The ones for people also have their own pictures behind the windows and their own words (`key.look` in `i18n.js`, read with `tl`). Alps, Aegean and Bauhaus are marked `old`: not offered any more, but calendars that have them keep them. A look colours only its calendar's pages.
+Six looks to choose from per calendar (`style` field, `LOOKS` in `scenes.js`, daytime colours under `[data-look]` in `style.css`; night is mixed from them): three for people (lovers, family & friends, rock 'n' roll) and three for places (Vienna, Paris, Amsterdam). Every look but Vienna has its own twelve pictures behind the windows (`MOTIFS_*`, January to December; Vienna and the old looks show plants). The ones for people also have their own words (`key.look` in `i18n.js`, read with `tl`). Alps, Aegean and Bauhaus are marked `old`: not offered any more, but calendars that have them keep them. A look colours only its calendar's pages.
 
 ## Shared domain
 
 Every app on `diemmarkus.github.io` shares one host. Chrome's Android share sheet shows its stored icon for the exact shared address, else that of any page on the host, so `learnIcon` in `app.js` holds the invite address for a moment before sharing. Don't remove it as dead code.
+
+## The Advent calendar
+A second kind, chosen in the "new calendar" sheet: `style: "advent"` and 24 keys like `2027-12-05` in `opens` and `months/` instead of month keys. The rules treat both alike, so there are no rules of its own. In `app.js`, `isDoor(key)` and `isAdvent(c)` tell them apart; wording goes through `tl("key", look)` with `key.advent`. The look `advent` is never offered as a style for a year. Invite links end in `-advent` only so that the sign-in page looks the part. Test: `tools/test/advent.js`.

@@ -6,6 +6,7 @@ A year of surprises for someone you love. You fill twelve windows with poems, ph
 - Sign in with Google to make calendars. The person you make one for only needs the invite link and a first name.
 - On Android, share photos, links, songs, videos and PDFs from other apps straight into a month (once Fensterl is installed).
 - Invite admins with a second link: they see and fill every month with you.
+- Or make an Advent calendar: 24 numbered doors, one opening each day from 1 to 24 December.
 - English and German, light and dark, installable as an app
 - No build step, no framework, no npm dependencies: plain ES modules on GitHub Pages, with Firebase for sign-in and data (same setup as [Cartly](https://github.com/diemmarkus/cartly))
 

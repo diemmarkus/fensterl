@@ -30,6 +30,7 @@
 [data-look=paris]{--l-deep:#44525e;--l-act:#3c4a56;--l-sky1:#8a9db0;--l-sky2:#e9d9cf;--l-wall:#efe6d4;--l-tile:#e0d5bf;--l-trim:#fbf7ee;--l-trim2:#c9bca2;--l-plate:#2d3136;--l-motto:#6e5a34;--l-base:#d3c8b2;--l-roof:#6b7b8a;--l-roof2:#55646f;--l-iron:#23272b;--l-vine:#6f8a62;--l-rose:#8f2f3f;--l-rose2:#d9a0a0;--l-bloom:#8f2f3f;--l-shut:#9fb0b8;--l-shut2:#92a4ad;--l-shut3:#6d808a}
 [data-look=amsterdam]{--l-deep:#23463c;--l-act:#7f3527;--l-sky1:#7f97a5;--l-sky2:#dcd9cc;--l-wall:#96503c;--l-tile:#b0715c;--l-trim:#f8f3e7;--l-trim2:#d9cfb8;--l-plate:#fff6ea;--l-motto:#fff1dc;--l-base:#4d7c8c;--l-roof:#7a3f2f;--l-roof2:#5e2f23;--l-iron:#8fb6c1;--l-vine:#6d9c5a;--l-rose:#d8412f;--l-rose2:#f0a3b4;--l-bloom:#e6b23a;--l-shut:#2f5b4e;--l-shut2:#294f44;--l-shut3:#1b382f}
 [data-look=bauhaus]{--l-deep:#23262b;--l-act:#23262b;--l-sky1:#c9ccc6;--l-sky2:#e6e4da;--l-wall:#f6f4ec;--l-tile:#f6f4ec;--l-trim:#fff;--l-trim2:#23262b;--l-plate:#1c1e22;--l-motto:#1c1e22;--l-base:#23262b;--l-roof:#23262b;--l-roof2:#23262b;--l-iron:#23262b;--l-vine:#23262b;--l-rose:#cc3a2b;--l-rose2:#e8b62c;--l-bloom:#24589c;--l-shut:#4b5058;--l-shut2:#4b5058;--l-shut3:#2b2f35}
+[data-look=advent]{--l-deep:#1f4a3a;--l-act:#9c2433;--l-sky1:#14223f;--l-sky2:#54719a;--l-wall:#2f5a49;--l-tile:#274c3e;--l-trim:#fbfdff;--l-trim2:#1f3f33;--l-plate:#ffe3a0;--l-motto:#ffe3a0;--l-base:#dfe9ef;--l-roof:#5b3326;--l-roof2:#43241b;--l-iron:#43241b;--l-vine:#4f8f66;--l-rose:#e0434f;--l-rose2:#ffcf5a;--l-bloom:#6fb6e6;--l-shut:#ab2f3d;--l-shut2:#9c2836;--l-shut3:#6d1925}
 [data-look][data-look][data-look]{--n:#141f38 calc(var(--night)*1.150);--n2:#141f38 calc(var(--night)*.45);
   --deep:color-mix(in srgb,var(--l-deep),#0c1016 calc(var(--night)*.5));--act:color-mix(in srgb,var(--l-act),#fff calc(var(--lift)*1.500));--act2:color-mix(in srgb,var(--act),#808080 22%);--accent-text:var(--act);
   --sky1:color-mix(in srgb,var(--l-sky1),#0a0f1a calc(var(--night)*1.500));--sky2:color-mix(in srgb,var(--l-sky2),#1a2433 calc(var(--night)*1.300));
@@ -128,8 +129,23 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 [data-look=amsterdam] .base{background:radial-gradient(ellipse 22px 3px,var(--iron) 60%,#0000 62%) 10px 6px/70px 18px,var(--base);margin-inline:0;height:46px}
 [data-look=bauhaus] .base{background:var(--base);height:22px}
 
+/* the Advent calendar: small doors with their number on them */
+[data-look=advent] .windows{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(14px,4vw,40px)}
+@media(min-width:680px){[data-look=advent] .windows{grid-template-columns:repeat(6,minmax(0,1fr));gap:34px 40px}}
+[data-look=advent] .wall{background:repeating-linear-gradient(#0000 0 13px,var(--tile) 13px 14px),var(--wall);padding-bottom:78px}
+[data-look=advent] .frame{border-width:3px;border-color:var(--trim2);box-shadow:none}[data-look=advent] .win{position:relative}
+[data-look=advent] .base{background:var(--base);border:0;height:26px;margin-inline:0}
+[data-look=advent] .is-new .frame{box-shadow:0 0 0 3px var(--rose2),0 0 18px 6px var(--rose2)}
+[data-look=advent] .plate{position:absolute;z-index:4;inset:0;margin:auto;width:1.900em;height:1.900em;min-height:0;display:grid;place-items:center;border-radius:50%;background:var(--shut3);font-size:clamp(17px,4.800vw,25px);line-height:1}
+[data-look=advent] .is-open .plate{inset:auto 0 3px;font-size:13px}
+[data-look=advent] .is-new .plate{animation:beat2 1.200s ease-in-out infinite}@keyframes beat2{50%{transform:scale(1.18)}}
+.street.advent{display:block;border-radius:12px;padding-top:12px}.advent .house{display:block;width:calc(100% - 24px)}.advent .wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;padding:22px 28px 26px!important}
+.part{display:grid;gap:16px}.part .looks{margin-block:2px 0}
+.kind{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}.kind button{min-height:44px;border:0;border-radius:9px;background:none;font-weight:650}.kind [aria-checked=true]{background:var(--surface);box-shadow:0 1px 4px rgba(10,20,30,.22);color:var(--accent-text)}
+.many.pickm,.many.tray div{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+
 /* six small houses to choose from */
-.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin-block:18px 6px}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;margin-block:18px 6px;align-items:start}
 .looks button{border:0;background:none;padding:0;font-weight:600;font-size:14px}
 .looks .street{display:grid;align-content:end;aspect-ratio:1/1.050;padding:8px 0 0;border-radius:10px;margin-bottom:6px}
 .looks [aria-checked=true] .street{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--gold)}

@@ -34,6 +34,10 @@ const seed = {
   "2027-06": ["", [{ type: "plan", do: say("Strawberry picking", "Erdbeeren pflücken"), date: "2027-06-12" }]],
 };
 for (const m of MONTHS) { const [headline = "", blocks = []] = seed[m] || []; months.set(`demo/${m}`, { headline, blocks: blocks.map(b => ({ id: rid(), ...b })), files: {} }); }
+const DOORS = Array.from({ length: 24 }, (_, i) => `${YEAR}-12-${String(i + 1).padStart(2, "0")}`);
+cals.set("advent", { ...copy(cals.get("demo")), id: "advent", style: "advent", message: "", code: "ADVENT2345", createdAt: 0, opens: Object.fromEntries(DOORS.map((d, i) => [d, new Date(YEAR, 11, i + 1).getTime()])), seen: {} });
+const LITTLE = [["note", say("Tonight we light the first candle.", "Heute zünden wir die erste Kerze an.")], ["note", say("Your mittens are mended. Look in your coat.", "Deine Handschuhe sind geflickt. Schau in den Mantel.")], ["poem", say("Snow on the sill,\ntea in the pot,\nyou in the armchair.\nI don't need a lot.", "Schnee auf dem Sims,\nTee in der Kanne,\ndu im Ohrensessel.\nMehr brauch ich nicht.")], ["note", say("Cherry twigs in the blue vase. They bloom by Christmas.", "Barbarazweige in der blauen Vase. Zu Weihnachten blühen sie.")], ["plan", say("Krampus run in the village", "Krampuslauf im Dorf")], ["note", say("Look in your left boot.", "Schau in deinen linken Stiefel.")]];
+DOORS.forEach((d, i) => { const [type, x] = LITTLE[i % 6]; months.set(`advent/${d}`, { headline: "", files: {}, blocks: i > 5 && i % 5 ? [] : [{ id: rid(), type, ...(type === "poem" ? { poem: x } : type === "plan" ? { do: x, date: d } : { text: x }) }] }); });
 files.set("sample", URL.createObjectURL(new Blob([scene("2027-07").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" ')], { type: "image/svg+xml" })));
 
 export async function start(onUser) { onUser(); }
@@ -78,7 +82,7 @@ export const tidyFiles = async () => {};
 function strip() {
   let el = document.getElementById("demo");
   if (!el) { el = Object.assign(document.createElement("div"), { id: "demo" }); document.body.prepend(el); }
-  const days = Array.from({ length: 13 }, (_, i) => new Date(YEAR, i - 1, i ? 1 : 20, 9));
+  const days = [...Array.from({ length: 13 }, (_, i) => new Date(YEAR, i - 1, i ? 1 : 20, 9)), ...[6, 12, 24].map(d => new Date(YEAR, 11, d, 9))];
   el.innerHTML = `<div class="who2" role="group">${["maker", "loved"].map(p => `<button data-p="${p}" aria-pressed="${me?.uid === p}">${p === "maker" ? say("You make it", "Du machst ihn") : say("Lena opens it", "Lena öffnet ihn")}</button>`).join("")}</div>
     <label>${say("Pretend today is", "Heute wäre der")} <select id="demo-date">${days.map(d => `<option value="${d.getTime()}" ${d.getTime() === date ? "selected" : ""}>${d.toLocaleDateString(de ? "de-AT" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}</option>`).join("")}</select></label>
     <small>${say("Demo with made-up people. Nothing is saved.", "Demo mit erfundenen Personen. Nichts wird gespeichert.")}</small>`;
