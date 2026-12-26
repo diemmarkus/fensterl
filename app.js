@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=38";
-import * as store from "./store.js?v=38";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=38";
-import { scene, LOOKS } from "./scenes.js?v=38";
-import * as push from "./push.js?v=38";
-import { legalDoc } from "./legal.js?v=38";
+import { SERVICE } from "./firebase-config.js?v=39";
+import * as store from "./store.js?v=39";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=39";
+import { scene, LOOKS } from "./scenes.js?v=39";
+import * as push from "./push.js?v=39";
+import { legalDoc } from "./legal.js?v=39";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -180,7 +180,7 @@ addEventListener("popstate", () => { lent = null; render(true); });
 
 const head = (back, title, right = "") => `<header class="top">${back != null ? iconBtn("back", t("back"), `data-go="${back}"`) : ""}${title}${right}
   ${pre ? avatar({ name: calById(pre.id)?.to }) : `<button class="me" id="me" aria-label="${esc(t("menu"))}" aria-haspopup="true">${avatar(store.me)}</button>`}</header>`;
-const brand = '<span class="brand">Fensterl</span>';
+const brand = '<span class="brand"><img src="icon.svg?v=4" alt="" width="32" height="32">Fensterl</span>';
 function previewBar() {
   const c = calById(pre.id), later = monthsOf(c).filter(m => c.opens[m] > store.now());
   return `<div class="pbar"><label for="p-at">${esc(t("pre.as", { name: c.to }))}</label><select id="p-at"><option value="">${esc(t("pre.today"))}</option>${later.map(m => `<option value="${c.opens[m]}" ${pre.at === c.opens[m] ? "selected" : ""}>${esc(fmt(new Date(c.opens[m]), { day: "numeric", month: "short", year: "numeric" }))}</option>`).join("")}</select><button class="btn" data-go="c-${c.id}">${esc(t("pre.done"))}</button></div>`;
@@ -862,7 +862,7 @@ function offerInstall() {
   if (!installEvt && !(isIOS && !store.me?.guest) && !(isAndroid && waited)) return;
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
   ls.set("fl-install", "1");
-  sheet(`<div class="inst"><img src="icon-192.png?v=3" alt="" width="72" height="72"><p><b>${esc(t("install.offer"))}</b><br>${esc(installEvt ? t("install.why") : installHow())}</p></div>
+  sheet(`<div class="inst"><img src="icon-192.png?v=4" alt="" width="72" height="72"><p><b>${esc(t("install.offer"))}</b><br>${esc(installEvt ? t("install.why") : installHow())}</p></div>
     <div class="acts"><button class="btn alt" data-close>${esc(t(installEvt ? "install.later" : "install.ok"))}</button>${installEvt ? `<button class="btn" id="inst">${esc(t("install.do"))}</button>` : ""}</div>`, s => $("#inst", s)?.addEventListener("click", () => { const e = installEvt; closeSheet(); e.prompt(); }));
 }
 /** In the installed app: whether it may send notifications. Asked once, and only here does the phone itself ask. */
@@ -870,7 +870,7 @@ function offerNotify() {
   if (!standalone() || !push.undecided() || !cals?.length || sheetEl || document.hidden || pre) return;
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
   const makes = cals.some(edits), gets = cals.some(c => !edits(c));
-  sheet(`<div class="inst"><img src="icon-192.png?v=3" alt="" width="72" height="72"><p><b>${esc(t("notify.offer"))}</b><br>${esc([gets && t("notify.gets"), makes && t("notify.makes")].filter(Boolean).join(" "))}</p></div>
+  sheet(`<div class="inst"><img src="icon-192.png?v=4" alt="" width="72" height="72"><p><b>${esc(t("notify.offer"))}</b><br>${esc([gets && t("notify.gets"), makes && t("notify.makes")].filter(Boolean).join(" "))}</p></div>
     <div class="acts"><button class="btn alt" data-close>${esc(t("install.later"))}</button><button class="btn" id="bell">${esc(t("notify.do"))}</button></div>`, s => { $("#bell", s).onclick = () => { closeSheet(); notifyOn(); }; });
   push.later(); // it stays in the menu
 }

@@ -19,6 +19,7 @@ css = """
 """
 (out / "style.css").write_text((root / "style.css").read_text() + css)
 for f in (root / "fonts").glob("*.woff2"): shutil.copy(f, out / "fonts")
+shutil.copy(root / "icon.svg", out)
 html = unversion((root / "index.html").read_text())
 html = re.sub(r'<link rel="(modulepreload|preconnect|manifest|apple-touch-icon|icon)"[^>]*>\n', "", html)
 html = re.sub(r'<meta property="og:[^>]*>\n|<meta name="twitter[^>]*>\n', "", html)
