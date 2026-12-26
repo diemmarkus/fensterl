@@ -147,6 +147,19 @@ const amsterdam = {
   knob: svg("", "-12 -12 24 24", `<path d="M0 -11L9 0L0 11L-9 0z" fill="${T}"/><path d="M0 -5.500L4.500 0L0 5.500L-4.500 0z" fill="${R1}"/>`),
 };
 
+// A brick house with fire escapes, a water tower on the roof and the skyline behind it
+const newyork = {
+  crown: () => svg("crown", "0 0 400 140", `<g fill="${RF2}" opacity=".55"><path d="M6 140V74H34V60H58V140zM330 140V66H352V52H362V66H380V84H396V140z"/><path d="M236 140V62H242V50H248V40H253V26L256 4L259 26V40H264V50H270V62H276V140z"/><path d="M282 140V72H288V58C288 46 292 42 294 26C296 42 300 46 300 58V72H306V140z"/></g>
+    <path d="M100 100L108 66M160 100L152 66M112 100V66M148 100V66M104 84H156" stroke="${I}" stroke-width="3.500"/><path d="M100 66H160V32H100z" fill="${RF}"/>${each(106, 154, 8, x => `<path d="M${x} 32V66" stroke="${RF2}" stroke-width="1.500"/>`)}<path d="M100 40H160M100 57H160" stroke="${I}" stroke-width="2"/><path d="M94 33L130 12L166 33z" fill="${I}"/>
+    <path d="M196 100V82H222V100z" fill="${TL}"/><path d="M193 79H225V84H193z" fill="${T2}"/>
+    <path d="M4 98H396V106H4z" fill="${T}"/><path d="M10 106H390V112H10z" fill="${T2}"/><path d="M18 112H382V140H18z" fill="${W}"/>${each(24, 367, 22.800, x => `<path d="M${x} 112h10v14l-5 5l-5 -5z" fill="${T}"/>`)}`),
+  band: () => svg("garland", "0 0 400 46", `<path d="M18 2H382V5H18zM18 41H382V44H18z" fill="${T}"/>${each(40, 360, 40, x => `<g transform="translate(${x} 40)">${[-72, -48, -24, 0, 24, 48, 72].map(a => `<path transform="rotate(${a})" d="M-1.300 -8L-2.200 -31H2.200L1.300 -8z" fill="${a % 48 ? T2 : R1}"/>`).join("")}<path d="M-7 0a7 7 0 0 1 14 0z" fill="${T}"/></g>`)}`),
+  front: true,
+  trim: (row, col) => { const s = (row + col) % 2 ? 1 : -1; return svg("vines", "0 0 120 172", `<path d="M8 -2H112V9H8z" fill="${T}"/><path d="M52 -6H68L65 9H55z" fill="${T2}"/><g fill="none" stroke="${I}"><path d="M2 147H118" stroke-width="4"/><path d="M4 116H116M4 146V116M116 146V116" stroke-width="2.600"/>${each(14, 106, 9.200, x => `<path d="M${x} 116V146" stroke-width="1.300"/>`)}<path d="M${60 + s * 56} 148V172M${60 + s * 48} 148V172M${60 + s * 56} 154H${60 + s * 48}M${60 + s * 56} 161H${60 + s * 48}M${60 + s * 56} 168H${60 + s * 48}" stroke-width="1.800"/></g>`); },
+  rail: strip("rail-newyork", 128, 50, `<path d="M0 46H128V50H0z" fill="${I}"/><path d="M8 40V29C8 27 10 26 12 26H24L32 14H58L68 26H80C83 26 85 28 85 31V40z" fill="${R1}"/><path d="M30 25L35 17H44V25zM47 25V17H56.500L63 25z" fill="#dfeaf0"/><path d="M8 32H85" stroke="${I}" stroke-width="3" stroke-dasharray="3 3"/><path d="M38 9H52V14H38z" fill="#fff"/><circle cx="24" cy="40" r="7" fill="${I}"/><circle cx="69" cy="40" r="7" fill="${I}"/><circle cx="24" cy="40" r="2.800" fill="${T}"/><circle cx="69" cy="40" r="2.800" fill="${T}"/><path d="M101 46V28C101 18 115 18 115 28V46zM97 30H119V35H97zM98 43H118V47H98z" fill="${R2}"/>`),
+  knob: svg("", "-12 -12 24 24", `<path d="M0 -5C-4 -9 -11 -6 -10 1C-9 7 -5 11 0 9C5 11 9 7 10 1C11 -6 4 -9 0 -5z" fill="${R2}"/><path d="M0 -5C0 -8 1 -10 3 -11" stroke="${T}" stroke-width="1.700" fill="none" stroke-linecap="round"/><path d="M2 -7C4 -11 8 -11 9 -10C8 -7 5 -6 2 -7z" fill="#8fb36a"/>`),
+};
+
 const [BR, BY, BB] = ["var(--rose)", "var(--rose2)", "var(--bloom)"];
 const bauhaus = {
   crown: () => svg("crown", "0 0 400 84", `<path d="M252 18h100v50H252z" fill="${BR}"/><circle cx="96" cy="42" r="30" fill="${BY}"/><path d="M96 12a30 30 0 0 1 0 60z" fill="${I}"/><path d="M150 40h78v30h-78z" fill="${BB}"/><path d="M282 34h58v6h-58zM282 46h58v6h-58z" fill="${W}"/><path d="M368 0v66" stroke="${I}" stroke-width="3"/><path d="M356 10h24M360 18h16" stroke="${I}" stroke-width="2"/><path d="M0 62H400V74H0z" fill="${I}"/><path d="M18 74H382V84H18z" fill="${W}"/>`),
@@ -159,7 +172,7 @@ const bauhaus = {
 
 /* ---------- looks for people rather than places: no houses ----------
    `board` looks lay their months out on a plain ground, style.css says how. `cover` is what lies on a picture until it is
-   opened; colours --e1 to --e3 change from card to card. `list` has no pictures at all.
+   opened; colours --e1 to --e3 change from card to card.
    These bring their own words as well, see `tl` in app.js. */
 const pics = (grounds, motifs) => ym => {
   const m = Number(ym.slice(5)) - 1, [g, h] = grounds[(m + Math.floor(m / 3)) % grounds.length];
@@ -214,8 +227,13 @@ const rock = {
   cover: svg("lp", "-30 -30 60 60", vinyl(29)) + `<span class="sleeve"></span><span class="knob">${svg("", "-16 -16 32 32", `<circle r="15" fill="#0d0c11"/>${fill(bolt, N3)}`)}</span>`,
 };
 
-// Nothing but the names of the months, a dot, and the photo if there is one
-const pure = { board: true, list: true, cover: '<span class="dot"></span>', scene: () => "" };
+// A year as a disc: every month fills one twelfth more of it. One shape, one typeface, one red.
+const pie = n => n > 11 ? '<circle cx="50" cy="50" r="50" fill="var(--pie)"/>' : `<path fill="var(--pie)" d="M50 50V0A50 50 0 ${n > 6 ? 1 : 0} 1 ${(50 + 50 * Math.sin(n * Math.PI / 6)).toFixed(2)} ${(50 - 50 * Math.cos(n * Math.PI / 6)).toFixed(2)}z"/>`;
+const pure = {
+  board: true,
+  cover: ym => `<span class="dial" style="--m:${Number(ym.slice(5, 7))}"></span>`,
+  scene: ym => svg("", "0 0 100 100", `<circle cx="50" cy="50" r="50" fill="var(--track)"/>${pie(Number(ym.slice(5, 7)))}`),
+};
 
 /* ---------- the pictures behind the windows, January to December ---------- */
 const WH = "#fffaf0", INK = "#2b2430";
@@ -296,10 +314,28 @@ const MOTIFS_AMSTERDAM = [
   houses(true) + box(0, 62, 60, 18, WH) + sprinkle([[6, 12], [16, 8], [28, 5], [40, 10], [52, 7], [56, 20], [4, 26]], 1.500, WH),
 ];
 
+const NY_Y = "#f5b921", NR = "#d23b2a", NB = "#2c4a68", NS = "#dfe7ec";
+const empire = (x, y, c, w = 1) => `<g transform="translate(${x} ${y}) scale(${w})">${fill("M-10 0V-20H-8V-30H-5V-38H-2.500V-43L0 -54L2.500 -43V-38H5V-30H8V-20H10V0z", c)}</g>`;
+const MOTIFS_NEWYORK = [
+  disc(30, 36, 21, NS) + empire(30, 53, NB, .620) + box(14, 43, 7, 11, "#54718c") + box(39, 40, 7, 14, "#54718c") + fill("M10.500 44C18 50 42 50 49.500 44C47 53 39 57 30 57S13 53 10.500 44z", WH) + sprinkle([[20, 24], [40, 25], [15, 34], [45, 34], [24, 32], [37, 19]], 1.500, WH) + fill("M14 55H46L50 66H10z", NR) + box(10, 64, 40, 4, "#9f2a1d", 1),
+  fill("M8 24C22 14 40 14 54 24L32 68C31 70 29 70 28 68z", "#f2c14e") + fill("M8 24C22 14 40 14 54 24L52 29C38 20 22 20 10 29z", "#b9733a") + hrt(24, 34, 1, NR) + hrt(39, 33, 1, NR) + hrt(31, 48, 1, NR) + disc(31, 26, 1.500, "#5f8a4c") + disc(20, 41, 1.200, "#5f8a4c") + disc(38, 43, 1.500, "#5f8a4c"),
+  box(12, 16, 36, 46, "#c7d0d6", 6) + box(16, 26, 12, 16, NB, 1.500) + box(32, 26, 12, 16, NB, 1.500) + box(20, 18, 20, 5.500, INK, 1) + box(12, 45, 36, 4, NR) + disc(18, 55, 2.800, "#fff3b8") + disc(42, 55, 2.800, "#fff3b8") + disc(30, 54, 4.500, NY_Y) + path("M6 72L16 62M54 72L44 62M10 68H50", INK, 2.400),
+  path("M0 54C6 40 12 28 18 22C24 40 36 40 42 22C48 28 54 40 60 54", "#5d5148", 1.800) + [6, 11, 24, 30, 36, 49, 54].map(x => path(`M${x} ${x < 18 ? 58 - x * 1.700 : x > 42 ? 58 - (60 - x) * 1.700 : 36}V57`, "#5d5148", .900)).join("") + [18, 42].map(x => fill(`M${x - 6} 66V20H${x + 6}V66H${x + 3.500}V34C${x + 3.500} 30 ${x + 1} 28 ${x} 27C${x - 1} 28 ${x - 3.500} 30 ${x - 3.500} 34V66z`, "#b07a56") + box(x - 7, 17, 14, 4, "#8d5c3f")).join("") + box(0, 55, 60, 4, "#5d5148") + [[8, 14], [15, 9], [24, 12], [4, 22], [31, 7]].map(([x, y]) => ring(5, `<circle cy="-2" r="1.700" fill="#f3b3c4"/>`).replace(/<g transform="rotate/g, `<g transform="translate(${x} ${y}) rotate`) + disc(x, y, .900, NR)).join("") + path("M4 73C10 69 14 77 20 73S30 69 36 73S46 77 56 73", WH, 2),
+  fill("M4 54V42C4 39 6 38 9 38H15L22 25H40L48 38H52C55 38 57 40 57 43V54z", NY_Y) + fill("M19 37L24 28H30V37zM33 37V28H38.500L44 37z", NS) + path("M5 45H56", INK, 3).replace('stroke-linecap="round"', 'stroke-dasharray="3 3"') + box(25, 19, 13, 6, WH, 1) + box(28, 21, 7, 2, INK) + disc(17, 54, 6.500, INK) + disc(44, 54, 6.500, INK) + disc(17, 54, 2.500, WH) + disc(44, 54, 2.500, WH) + box(52, 46, 5, 3, "#fff3b8", 1),
+  fill("M14 74C14 58 20 54 27 52H35C42 54 47 60 47 74z", "#6fa392") + fill("M23 32H39V44C39 51 35 54 31 54S23 51 23 44z", "#8cbcab") + [-64, -38, -13, 13, 38, 64].map(a => `<path transform="translate(31 32) rotate(${a})" d="M-1.900 -7L0 -19L1.900 -7z" fill="#6fa392"/>`).join("") + fill("M21 34C21 24 41 24 41 34z", "#6fa392") + path("M27 40H29.500M33 40H35.500M31 41V45M29 48.500H33", "#4b7a6b", 1.200) + path("M15 72C9 60 9 48 10 34", "#8cbcab", 5) + fill("M5 28H15L13 35H7z", NY_Y) + fill("M10 28C5 24 8 18 11 13C12 18 17 23 10 28z", "#ef7d2d"),
+  `<g transform="rotate(-24 30 42)">${box(5, 33, 50, 19, "#d99a52", 9.500)}${box(2, 36, 56, 9, "#b5462f", 4.500)}${path("M7 40C11 36 14 44 18 40S26 36 30 40S38 44 42 40S50 36 53 40", NY_Y, 2.200)}${box(5, 43, 50, 9, "#e8b36c", 4.500)}</g>` + `<g transform="translate(46 15)">${ring(10, path("M0 -3V-8", NR, 1.600))}</g><g transform="translate(13 20) scale(.750)">${ring(10, path("M0 -3V-8", WH, 1.800))}</g>`,
+  path("M30 36L17 72M30 36L43 72M22 60H38", INK, 2.600) + hoop(30, 36, 20, NR, 2.600) + hoop(30, 36, 11, NR, 1.400) + ring(8, path("M0 0V-20", WH, 1.200)).replace(/<g transform="rotate/g, '<g transform="translate(30 36) rotate') + Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4 + .39; return box(30 + Math.sin(a) * 20 - 3.200, 36 - Math.cos(a) * 20 - 1, 6.400, 5.500, [NY_Y, "#35a0b0", WH, NR][i % 4], 1.500); }).join("") + disc(30, 36, 3, NY_Y),
+  fill("M15 24H45L41 68H19z", "#2b6cb0") + fill("M16.300 36H43.700L43 44H17z", WH) + path("M18 40H22V38H25V42H29V38H32V42H36V38H39V41H42", "#2b6cb0", 1.200) + box(13, 19, 34, 6, WH, 2) + box(16, 15, 28, 5, "#e7e2d8", 2) + path("M17 49H43M18 63H42", NY_Y, 1.600) + `<text x="30" y="59" text-anchor="middle" font-family="Federo,serif" font-size="8.500" fill="${WH}">N·Y</text>` + path("M25 11C22 7 28 6 25 1M34 11C31 7 37 6 34 1", WH, 1.800),
+  fill("M0 80V62H6V56H12V62H16V50H22V62H40V54H46V46H50V58H56V64H60V80z", "#5d4238") + path("M30 62V44", "#8a4b24", 2.600) + fill("M30 52C26 50 20 53 15 55L17 49L6 44L10 41L7 32L15 34L17 29L24 36L22 20L27 23L30 13L33 23L38 20L36 36L43 29L45 34L53 32L50 41L54 44L43 49L45 55C40 53 34 50 30 52z", "#e2762b") + path("M30 50V24M30 42L18 35M30 42L42 35M30 48L18 46M30 48L42 46", "#f3b25c", 1.300),
+  fill("M30 25C20 15 6 22 8 40C10 56 20 68 30 63C40 68 50 56 52 40C54 22 40 15 30 25z", NR) + path("M30 27C29 20 31 14 36 10", "#5b3a24", 2.800) + fill("M34 17C38 8 48 8 52 11C48 19 41 21 34 17z", "#7ba356") + fill("M15 34C16 28 20 25 24 26C19 29 18 34 17 41C15 40 14.500 37 15 34z", "#f08a72"),
+  fill("M30 14L43 32H38L48 46H42L53 62H7L18 46H12L22 32H17z", "#2f6b4d") + box(26, 62, 8, 7, "#6b4630") + fill("M30 4L32 10L38 10.200L33.200 14L35 20L30 16.500L25 20L26.800 14L22 10.200L28 10z", NY_Y) + path("M23 31C28 34 34 32 38 29M17 45C26 50 36 47 43 42M12 60C24 65 40 62 49 56", NY_Y, 1.300) + [[25, 38, NR], [35, 38, NY_Y], [21, 52, NY_Y], [31, 53, NR], [40, 51, "#5bb0d0"], [30, 26, "#5bb0d0"]].map(([x, y, c]) => disc(x, y, 2.200, c)).join("") + sprinkle([[8, 14], [50, 18], [6, 36], [55, 38], [14, 24], [46, 8]], 1.400, WH),
+];
+
 lovers.scene = pics([["#7d2740", "#c4647a"], ["#4a2547", "#8a5480"], ["#b5566b", "#e9a9ad"], ["#5b2b55", "#b0708f"]], MOTIFS_LOVERS);
 family.scene = pics([["#2f7f8a", "#7fc0bd"], ["#e08a3c", "#f8cf86"], ["#4a78b8", "#a5c4e6"], ["#6d9150", "#bcd693"], ["#c9563f", "#f0a48c"]], MOTIFS_FAMILY);
 rock.scene = pics([["#1b1230", "#5a1f6e"], ["#2a0f1c", "#a31f4d"], ["#0e2230", "#17677c"], ["#2b2410", "#8a6a1c"]], MOTIFS_ROCK);
 paris.scene = pics([["#8fa3b0", "#c9d5da"], ["#d8b6a8", "#f2dfd2"], ["#8a9a7c", "#c6d0b4"], ["#6f7f96", "#b3c0d2"]], MOTIFS_PARIS);
+newyork.scene = pics([["#6f93ad", "#bcd3df"], ["#3f5d7a", "#8fb0c6"], ["#d99b6c", "#f3d3b0"], ["#7f9a86", "#c6d6c4"]], MOTIFS_NEWYORK);
 amsterdam.scene = pics([["#7ba0b4", "#c3d9e2"], ["#d9b98a", "#f3e3c0"], ["#6f9c8c", "#bcd8c8"], ["#a9b8c4", "#dde6ea"]], MOTIFS_AMSTERDAM);
 
 /* ---------- the special edition: an Advent calendar ----------
@@ -357,7 +393,8 @@ const advent = {
 
 /* `old` looks are no longer offered, but calendars that have one keep it. */
 export const LOOKS = {
-  lovers, family, rock, pure,
-  wagner: { crown, band: garland, trim: vines, rail: railing, knob: medallion }, paris, amsterdam,
+  lovers, family, pure,
+  wagner: { crown, band: garland, trim: vines, rail: railing, knob: medallion }, paris, newyork, amsterdam,
+  rock: { ...rock, old: true },
   alm: { ...alm, old: true }, aegean: { ...aegean, old: true }, bauhaus: { ...bauhaus, old: true }, advent,
 };
