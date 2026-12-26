@@ -26,7 +26,7 @@
 [data-look=family]{--l-deep:#1f6d6a;--l-act:#1f6d6a;--l-sky1:#dcebe6;--l-sky2:#f6ecd2;--l-wall:#e9ece0;--l-tile:#d5ddcf;--l-trim:#fff;--l-trim2:#9a7a55;--l-plate:#3a3226;--l-motto:#1f6d6a;--l-base:#8fb56a;--l-roof:#d9593d;--l-roof2:#b5432b;--l-iron:#7da45a;--l-vine:#5f9a4c;--l-rose:#e4573d;--l-rose2:#f2b233;--l-bloom:#4a78b8;--l-shut:#2f8f8b;--l-shut2:#29827e;--l-shut3:#1c625f}
 [data-look=rock]{--l-deep:#2a1238;--l-act:#a81c62;--l-sky1:#17131f;--l-sky2:#2c1436;--l-wall:#1c1724;--l-tile:#322c3a;--l-trim:#5d5868;--l-trim2:#8b8698;--l-plate:#fff;--l-motto:#ffd23f;--l-base:#121017;--l-roof:#121017;--l-roof2:#2b2833;--l-iron:#4a4754;--l-vine:#8b8698;--l-rose:#ff3d8b;--l-rose2:#ffd23f;--l-bloom:#35d6e8;--l-shut:#37323f;--l-shut2:#2d2934;--l-shut3:#131118}
 [data-look=pure]{--l-deep:#d9361a;--l-act:#1c1c1a;--l-sky1:#fff;--l-sky2:#fff;--l-wall:#fff;--l-tile:#eee;--l-trim:#fff;--l-trim2:#ddd;--l-plate:#1c1c1a;--l-motto:#1c1c1a;--l-base:#fff;--l-roof:#1c1c1a;--l-roof2:#1c1c1a;--l-iron:#1c1c1a;--l-vine:#1c1c1a;--l-rose:#1c1c1a;--l-rose2:#1c1c1a;--l-bloom:#1c1c1a;--l-shut:#1c1c1a;--l-shut2:#1c1c1a;--l-shut3:#1c1c1a}
-[data-look=newyork]{--l-deep:#2a3d55;--l-act:#2a3d55;--l-sky1:#4a6788;--l-sky2:#f2b48c;--l-wall:#70483b;--l-tile:#825749;--l-trim:#eadcc6;--l-trim2:#c2ad90;--l-plate:#fff4e6;--l-motto:#ffdf9a;--l-base:#6b6f75;--l-roof:#8d5f43;--l-roof2:#2f425a;--l-iron:#1b1d21;--l-vine:#7f9f6a;--l-rose:#f5b921;--l-rose2:#d8402d;--l-bloom:#f5b921;--l-shut:#33506b;--l-shut2:#2c465f;--l-shut3:#1b2e41}
+[data-look=newyork]{--l-deep:#2a3d55;--l-act:#2a3d55;--l-sky1:#4a6788;--l-sky2:#f2b48c;--l-wall:#87402f;--l-tile:#9d5a47;--l-trim:#eadcc6;--l-trim2:#c2ad90;--l-plate:#fff4e6;--l-motto:#ffdf9a;--l-base:#6b6f75;--l-roof:#8d5f43;--l-roof2:#2f425a;--l-iron:#1b1d21;--l-vine:#7f9f6a;--l-rose:#f5b921;--l-rose2:#d8402d;--l-bloom:#f5b921;--l-shut:#33506b;--l-shut2:#2c465f;--l-shut3:#1b2e41}
 [data-look=alm]{--l-deep:#5a3a22;--l-act:#7a4a24;--l-sky1:#5b87a6;--l-sky2:#b9d3d6;--l-wall:#a87343;--l-tile:#8f5e34;--l-trim:#f4ead6;--l-trim2:#5d3c20;--l-plate:#fff8ea;--l-motto:#fff3d8;--l-base:#a9a398;--l-roof:#5b3a21;--l-roof2:#74492a;--l-iron:#7d766b;--l-vine:#4f7a3d;--l-rose:#cf3a35;--l-rose2:#f08a78;--l-bloom:#e8d9a8;--l-shut:#4c7a52;--l-shut2:#426c48;--l-shut3:#2c4a33}
 [data-look=aegean]{--l-deep:#1f5f9c;--l-act:#1c5a96;--l-sky1:#58a6d6;--l-sky2:#cfe8ef;--l-wall:#fbfaf6;--l-tile:#f1efe8;--l-trim:#fff;--l-trim2:#cfd8dc;--l-plate:#1d3850;--l-motto:#1c5a96;--l-base:#e4ddcf;--l-roof:#2a73b8;--l-roof2:#1c5a96;--l-iron:#b9ae9a;--l-vine:#5f8f55;--l-rose:#c62f82;--l-rose2:#e57bb4;--l-bloom:#e57bb4;--l-shut:#3f86c6;--l-shut2:#3478b6;--l-shut3:#1f5f9c}
 [data-look=paris]{--l-deep:#44525e;--l-act:#3c4a56;--l-sky1:#8a9db0;--l-sky2:#e9d9cf;--l-wall:#efe6d4;--l-tile:#e0d5bf;--l-trim:#fbf7ee;--l-trim2:#c9bca2;--l-plate:#2d3136;--l-motto:#6e5a34;--l-base:#d3c8b2;--l-roof:#6b7b8a;--l-roof2:#55646f;--l-iron:#23272b;--l-vine:#6f8a62;--l-rose:#8f2f3f;--l-rose2:#d9a0a0;--l-bloom:#8f2f3f;--l-shut:#9fb0b8;--l-shut2:#92a4ad;--l-shut3:#6d808a}
@@ -124,7 +124,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 [data-look=alm] .wall{background:repeating-linear-gradient(#0000 0 21px,var(--tile) 21px 22px),var(--wall)}
 [data-look=aegean] .wall,[data-look=bauhaus] .wall{background:var(--wall)}
 [data-look=paris] .wall{background:repeating-linear-gradient(#0000 0 33px,var(--tile) 33px 35px),var(--wall)}
-:is([data-look=amsterdam],[data-look=newyork]) .wall{background:repeating-linear-gradient(#0000 0 8px,var(--tile) 8px 9px),var(--wall)}
+[data-look=amsterdam] .wall{background:repeating-linear-gradient(#0000 0 8px,var(--tile) 8px 9px),var(--wall)}
 :is([data-look=amsterdam],[data-look=newyork]) .plate{text-shadow:0 0 5px var(--wall),0 0 3px var(--wall)}
 [data-look=bauhaus] .frieze{text-transform:lowercase;letter-spacing:.04em}
 [data-look=bauhaus] .shut{background:var(--shut);border-width:1px}
@@ -142,6 +142,16 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .fan{display:block;margin:auto -1px -1px}.fan svg{display:block;width:100%;overflow:visible}
 .gd .shut{background:var(--door);border:1.500px solid var(--door2)}.gd .shut::before,.gd .shut::after{content:"";position:absolute;left:18%;right:18%;border:1.500px solid var(--door2)}.gd .shut::before{top:7%;height:45%;background:var(--pane,var(--door))}.gd .shut::after{bottom:7%;height:31%}.gd .knob{top:60%;width:min(32%,38px)}
 .street{--door:#7c3a2b;--door2:#4d2118}.street:where([data-look=paris] *){--door:#7d2636;--door2:#4b131f}.street:where([data-look=amsterdam] *){--door:#1f4a3d;--door2:#0f2b22;--pane:#f3d999}.street:where([data-look=newyork] *){--door:#1f2a36;--door2:#0e141b;--pane:#f3d999}
+/* New York: running bond, sash windows with their blinds down, and a ground floor of brownstone */
+[data-look=newyork] .wall{isolation:isolate;overflow-x:clip;overflow-clip-margin:4px;background:conic-gradient(from -90deg at 1px 8px,var(--tile) 25%,#0000 0) 0 0/18px 16px,conic-gradient(from -90deg at 1px 8px,var(--tile) 25%,#0000 0) 9px 8px/18px 16px,linear-gradient(var(--tile) 1px,#0000 1px) 0 0/100% 8px,var(--wall)}
+[data-look=newyork] .gd::before{content:"";position:absolute;z-index:-1;left:-400%;right:-400%;top:-24px;bottom:0;background:repeating-linear-gradient(#0000 0 30px,#0003 30px 32px),color-mix(in srgb,#6a4a3d,var(--n))}
+[data-look=newyork] :is(.gd,.gw) .plate{text-shadow:none}
+[data-look=newyork] .shut:not(.gd *){left:0;right:0;width:100%;border:0;transform:none;transition:clip-path .8s .15s cubic-bezier(.4,.05,.2,1);clip-path:inset(0)}
+[data-look=newyork] .shut.l:not(.gd *){background:linear-gradient(#0000 calc(100% - 3px),#b9aa8c 0) 0 0/100% var(--bl,58%) no-repeat,repeating-linear-gradient(#efe4cc 0 6px,#ddcfb2 6px 7px) 0 0/100% var(--bl,58%) no-repeat,linear-gradient(118deg,#0000 38%,#ffffff24 38% 50%,#0000 50% 57%,#ffffff1a 57% 61%,#0000 61%),linear-gradient(#3d5468,#22313f)}
+[data-look=newyork] .shut.r:not(.gd *){transition-delay:.02s;background:linear-gradient(#1f2429,#1f2429) 50% 50%/100% 5px no-repeat,linear-gradient(#1f2429,#1f2429) 50% 0/2px 100% no-repeat;border:3px solid #1f2429}
+[data-look=newyork] li:nth-child(3n+2){--bl:34%}[data-look=newyork] li:nth-child(4n+3){--bl:82%}[data-look=newyork] li:nth-child(5n+4){--bl:47%}
+[data-look=newyork] :is(.is-open,.lintel) .shut.l:not(.gd *){clip-path:inset(0 0 94% 0)}[data-look=newyork] :is(.is-open,.lintel) .shut.r:not(.gd *){clip-path:inset(0 0 97% 0)}
+[data-look=newyork] .knob:not(.gd *){display:none}.ac{transition:opacity .3s}li:has(.is-open) .ac{opacity:0}
 [data-look=newyork] .ground .base{position:relative;height:74px;background:linear-gradient(#b9b4aa 0 14px,#8b877f 14px 17px,#3b3f45 17px);margin-inline:-50vw;border:0}[data-look=newyork] .ground .base .rail{bottom:4px}
 
 /* the Advent calendar: small doors with their number on them */
