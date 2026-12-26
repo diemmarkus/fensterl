@@ -158,23 +158,25 @@ const bauhaus = {
 
 
 /* ---------- looks for people rather than places ----------
-   These also bring their own pictures behind the windows: four motifs, on changing grounds. */
+   These bring their own words as well, see `tl` in app.js. */
 const pics = (grounds, motifs) => ym => {
-  const m = Number(ym.slice(5)) - 1, [g, h] = grounds[(m + Math.floor(m / 4)) % grounds.length];
-  return `<svg viewBox="0 0 60 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${g}" d="M0 0h60v80H0z"/><circle cx="30" cy="38" r="24" fill="${h}"/>${motifs[m % motifs.length]}</svg>`;
+  const m = Number(ym.slice(5)) - 1, [g, h] = grounds[(m + Math.floor(m / 3)) % grounds.length];
+  return `<svg viewBox="0 0 60 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${g}" d="M0 0h60v80H0z"/><circle cx="30" cy="38" r="24" fill="${h}"/>${motifs[m]}</svg>`;
 };
+const box = (x, y, w, h, c, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const disc = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const hoop = (x, y, r, c, w) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const sprinkle = (l, r, c) => l.map(([x, y]) => disc(x, y, r, c)).join("");
 const hrt = (x, y, s, c, r = 0) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="${heart}" fill="${c}"/>`;
 const path = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const fill = (d, c) => `<path d="${d}" fill="${c}"/>`;
 
 const dove = fill("M0 0C-4 -9 -15 -10 -21 -4C-26 -5 -30 -3 -34 1C-28 1 -26 3 -23 6C-17 12 -6 11 0 0z", "#fff") + fill("M0 0C2 -4 1 -8 -3 -9C-7 -9 -8 -5 -7 -2z", "#fff") + fill("M1 -5.500L5 -4L1 -3z", GOLD) + `<circle cx="-2" cy="-5.500" r=".9" fill="#5a1d32"/>` + path("M-8 1C-13 4 -18 3 -21 0", "#d9b9c0", 1.300);
+const loveArrow = hrt(30, 40, 3.400, "#f7e3df") + hrt(30, 40, 2.500, "#a62e4c") + path("M9 54L51 26M51 26l-7 .500M51 26l-3.500 6M9 54l1-6M9 54l6 1", GOLD, 1.800);
+const loveLetter = fill("M8 26H52V56H8z", "#fbf1e6") + path("M8 26L30 44L52 26M8 56L24 40M52 56L36 40", "#d9b9a8", 1.400) + hrt(30, 43, 1.500, "#a62e4c") + [[16, 16, .8], [30, 12, 1.100], [44, 17, .8]].map(([x, y, k]) => hrt(x, y, k, "#f3c1c4")).join("");
+const loveToast = both(`<g transform="translate(20 38) rotate(-12)">${fill("M-8 -18H8C9 -6 5 0 0 1C-5 0 -9 -6 -8 -18z", "#fdf3df")}${fill("M-7.500 -11H7.500C7 -4 4 0 0 0C-4 0 -7 -4 -7.500 -11z", GOLD)}${path("M0 1V18M-6 18H6", "#fdf3df", 1.800)}</g>`) + hrt(30, 14, 1.300, "#fff");
+const loveMoon = `<circle cx="30" cy="30" r="15" fill="#fbeecb"/><circle cx="37" cy="26" r="13" fill="var(--h, #c4647a)"/>` + [[14, 16], [48, 20], [44, 48], [12, 46], [50, 36]].map(([x, y]) => dot(x, y, 1, "#fff")).join("") + path("M10 62H50", GOLD, 1.500) + `<g transform="translate(29 58) scale(.55)">${dove}</g><g transform="translate(31 58) scale(-.55 .55)">${dove}</g>`;
 const lovers = {
-  scene: pics([["#7d2740", "#c4647a"], ["#4a2547", "#8a5480"], ["#b5566b", "#e9a9ad"]], [
-    hrt(30, 40, 3.400, "#f7e3df") + hrt(30, 40, 2.500, "#a62e4c") + path("M9 54L51 26M51 26l-7 .500M51 26l-3.500 6M9 54l1-6M9 54l6 1", GOLD, 1.800),
-    fill("M8 26H52V56H8z", "#fbf1e6") + path("M8 26L30 44L52 26M8 56L24 40M52 56L36 40", "#d9b9a8", 1.400) + hrt(30, 43, 1.500, "#a62e4c") + [[16, 16, .8], [30, 12, 1.100], [44, 17, .8]].map(([x, y, k]) => hrt(x, y, k, "#f3c1c4")).join(""),
-    both(`<g transform="translate(20 38) rotate(-12)">${fill("M-8 -18H8C9 -6 5 0 0 1C-5 0 -9 -6 -8 -18z", "#fdf3df")}${fill("M-7.500 -11H7.500C7 -4 4 0 0 0C-4 0 -7 -4 -7.500 -11z", GOLD)}${path("M0 1V18M-6 18H6", "#fdf3df", 1.800)}</g>`) + hrt(30, 14, 1.300, "#fff"),
-    `<circle cx="30" cy="30" r="15" fill="#fbeecb"/><circle cx="37" cy="26" r="13" fill="var(--h, #c4647a)"/>` + [[14, 16], [48, 20], [44, 48], [12, 46], [50, 36]].map(([x, y]) => dot(x, y, 1, "#fff")).join("") + path("M10 62H50", GOLD, 1.500) + `<g transform="translate(29 58) scale(.55)">${dove}</g><g transform="translate(31 58) scale(-.55 .55)">${dove}</g>`,
-  ]),
   crown: () => svg("crown", "0 0 400 124", `<circle cx="336" cy="24" r="16" fill="#fbeecb"/><circle cx="343" cy="20" r="14" fill="var(--sky1)"/>${[[40, 20], [78, 44], [300, 50], [370, 58], [120, 12], [276, 14]].map(([x, y]) => dot(x, y, 1.800, "#fff")).join("")}
     <path d="M18 124V108L200 52L382 108V124z" fill="${W}"/><path d="M200 34L396 96C400 100 400 108 394 110L200 52L6 110C0 108 0 100 4 96z" fill="${RF}"/>${[-1, 1].map(d => each(1, 10, 1, k => `<circle cx="${200 + d * k * 18.500}" cy="${46 + k * 5.700}" r="6" fill="${RF2}"/>`)).join("")}
     ${hrt(200, 34, 5.400, T)}${hrt(200, 34, 4.400, RF)}<path d="M200 24V44M190 34H210" stroke="${T}" stroke-width="0"/>${hrt(200, 34, 2.200, GOLD)}<g transform="translate(140 50) scale(.9)">${dove}</g><g transform="translate(262 50) scale(-.9 .9)">${dove}</g>`),
@@ -193,13 +195,11 @@ const sills = [ // what stands on the window sills
   `<path d="M36 122h48v15H36z" fill="#fff4e0"/><path d="M36 122h48v5c-4 5 -8 5 -8 0c-4 6 -8 6 -8 0c-4 5 -8 5 -8 0c-4 6 -8 6 -8 0c-4 5 -8 5 -8 0c-4 5 -8 5 -8 0z" fill="${F1}"/>${[46, 60, 74].map((x, i) => `<path d="M${x} 122v-9" stroke="${[F2, F4, F2][i]}" stroke-width="3"/><path d="M${x} 112c-3 -3 0 -6 0 -8c2 3 3 5 0 8z" fill="${F3}"/>`).join("")}`,
   `<path d="M24 137v-17h8v17zM32 137v-21h6v21zM38 137v-18h9v18z" fill="${F2}"/><path d="M32 137v-21h6v21z" fill="${F3}"/><circle cx="88" cy="126" r="11" fill="#fff"/><path d="M88 119l6 4l-2 7h-8l-2 -7z" fill="#3b3330"/><path d="M88 119v-4M94 123l4 -1M92 130l3 4M84 130l-3 4M82 123l-4 -1" stroke="#3b3330" stroke-width="1.500"/>`,
 ];
+const famCake = fill("M13 44H47V64H13z", "#fff4e0") + fill("M13 44H47V50C44 55 41 55 41 50C38 56 34 56 34 50C31 55 28 55 28 50C25 56 21 56 21 50C18 55 13 55 13 50z", F1) + [20, 30, 40].map((x, i) => path(`M${x} 43V33`, ["#fff", F3, "#fff"][i], 2.600) + fill(`M${x} 31c-3-3 0-6 0-9c3 3 3 6 0 9z`, "#ffdf7a")).join("") + path("M8 64H52", "#fff", 2.500);
+const famKite = fill("M30 10L47 32L30 54L13 32z", F1) + fill("M30 10L47 32H30z", F3) + fill("M30 54L13 32H30z", F2) + path("M30 54C24 62 36 66 28 76", "#fff", 1.500) + fill("M24 62l7 2l-6 4zM35 68l-7 0l5 5z", "#fff");
+const famMug = fill("M14 34H42V52C42 61 14 61 14 52z", "#fff") + path("M42 38c10-2 10 14 0 13", "#fff", 3.500) + fill("M17 36H39V40H17z", "#7a4a2c") + path("M22 28c-4-5 3-7 0-12M31 28c-4-5 3-7 0-12", "#fff", 2) + hrt(28, 49, 1.200, F1);
+const famTent = fill("M30 20L52 60H8z", F3) + fill("M30 20L38 60H22z", "#7a4a2c") + fill("M30 20L22 60H8z", F1) + path("M30 20V13", "#fff", 1.500) + flag(35, 11, "#fff", 9, -90) + path("M4 60H56", "#fff", 2.500) + [[14, 14], [46, 12], [50, 28]].map(([x, y]) => dot(x, y, 1.200, "#fff")).join("");
 const family = {
-  scene: pics([["#2f7f8a", "#7fc0bd"], ["#e08a3c", "#f8cf86"], ["#4a78b8", "#a5c4e6"], ["#c9563f", "#f0a48c"], ["#6d9150", "#bcd693"]], [
-    fill("M13 44H47V64H13z", "#fff4e0") + fill("M13 44H47V50C44 55 41 55 41 50C38 56 34 56 34 50C31 55 28 55 28 50C25 56 21 56 21 50C18 55 13 55 13 50z", F1) + [20, 30, 40].map((x, i) => path(`M${x} 43V33`, ["#fff", F3, "#fff"][i], 2.600) + fill(`M${x} 31c-3-3 0-6 0-9c3 3 3 6 0 9z`, "#ffdf7a")).join("") + path("M8 64H52", "#fff", 2.500),
-    fill("M30 10L47 32L30 54L13 32z", F1) + fill("M30 10L47 32H30z", F3) + fill("M30 54L13 32H30z", F2) + path("M30 54C24 62 36 66 28 76", "#fff", 1.500) + fill("M24 62l7 2l-6 4zM35 68l-7 0l5 5z", "#fff"),
-    fill("M14 34H42V52C42 61 14 61 14 52z", "#fff") + path("M42 38c10-2 10 14 0 13", "#fff", 3.500) + fill("M17 36H39V40H17z", "#7a4a2c") + path("M22 28c-4-5 3-7 0-12M31 28c-4-5 3-7 0-12", "#fff", 2) + hrt(28, 49, 1.200, F1),
-    fill("M30 20L52 60H8z", F3) + fill("M30 20L38 60H22z", "#7a4a2c") + fill("M30 20L22 60H8z", F1) + path("M30 20V13", "#fff", 1.500) + flag(35, 11, "#fff", 9, -90) + path("M4 60H56", "#fff", 2.500) + [[14, 14], [46, 12], [50, 28]].map(([x, y]) => dot(x, y, 1.200, "#fff")).join(""),
-  ]),
   crown: () => svg("crown", "0 0 400 126", `<circle cx="58" cy="30" r="17" fill="${F3}"/>${ring(10, `<path d="M0 -21V-27" stroke="${F3}" stroke-width="3" stroke-linecap="round"/>`).replace(/<g transform="rotate/g, '<g transform="translate(58 30) rotate')}
     <path d="M278 12h24v34h-24z" fill="${T}"/><path d="M274 8h32v7h-32z" fill="${RF2}"/>${[[-14, 0, F1], [0, -10, F4], [14, 1, F2]].map(([x, y, c]) => `<ellipse cx="${348 + x * 1.200}" cy="${30 + y}" rx="9" ry="11" fill="${c}"/><path d="M${348 + x * 1.200} ${41 + y}L350 84" stroke="${T2}" stroke-width="1.200" fill="none"/>`).join("")}
     
@@ -217,13 +217,11 @@ const neon = (d, c, w = 2.400) => `<path d="${d}" fill="none" stroke="${c}" stro
 const bolt = "M4 -14L-8 2H0L-4 14L8 -3H0z";
 const vinyl = r => `<circle r="${r}" fill="#0d0c11"/>${[.86, .72, .58].map(k => `<circle r="${r * k}" fill="none" stroke="#4a4754" stroke-width="${r * .035}"/>`).join("")}<circle r="${r * .4}" fill="${N1}"/><circle r="${r * .08}" fill="#fff"/><path d="M${-r * .5} ${-r * .75}A${r * .9} ${r * .9} 0 0 1 ${-r * .1} ${-r * .9}L0 0z" fill="#fff" opacity=".16"/>`;
 const hand = (x, y, s, r, horns) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" fill="var(--crowd)"><path d="M-3 40V4H3V40z"/><path d="M-5.500 6V-3h11V6a5 5 0 0 1 -11 0z"/>${horns ? '<path d="M-5.500 0V-12a1.500 1.500 0 0 1 3 0V0zM2.500 0V-12a1.500 1.500 0 0 1 3 0V0z"/>' : '<path d="M-5.500 0v-5a2 2 0 0 1 11 0v5z"/>'}</g>`;
+const rockGuitar = `<g transform="translate(30 42) rotate(32)">${fill("M-2 -36H2V-4H-2z", "#d9a066")}${fill("M-4 -43H4L3 -35H-3z", "#1a1820")}${fill("M-3 -8C-14 -12 -13 1 -9 4C-17 10 -13 24 0 23C13 24 17 10 9 4C13 1 12 -10 3 -6z", N1)}${fill("M-6 3H6V7H-6zM-6 11H6V14H-6z", "#1a1820")}${path("M-.800 -36V14M.800 -36V14", "#fff", .5)}</g>`;
+const rockVinyl = `<g transform="translate(30 40)">${vinyl(22)}</g>` + path("M52 16L48 30L38 42", "#d8d5e0", 2);
+const rockMic = `<g transform="rotate(20 30 40)">${fill("M26 36H34L32 70H28z", "#2b2833")}<circle cx="30" cy="25" r="12" fill="#c9c6d2"/>${path("M19 21C26 27 34 27 41 21M18 27C26 33 34 33 42 27M26 14C24 22 24 30 27 36M34 14C36 22 36 30 33 36", "#7c7888", 1)}${fill("M20 34H40V38H20z", N3)}</g>`;
+const rockBolt = `<g transform="translate(30 40) scale(1.750)">${neon(bolt + "z", N3, 1.500)}${fill(bolt, N3)}</g>` + neon("M8 20L14 26M52 20L46 26M8 60L14 54M52 60L46 54", N2, 1.600);
 const rock = {
-  scene: pics([["#1b1230", "#5a1f6e"], ["#2a0f1c", "#a31f4d"], ["#0e2230", "#17677c"]], [
-    `<g transform="translate(30 42) rotate(32)">${fill("M-2 -36H2V-4H-2z", "#d9a066")}${fill("M-4 -43H4L3 -35H-3z", "#1a1820")}${fill("M-3 -8C-14 -12 -13 1 -9 4C-17 10 -13 24 0 23C13 24 17 10 9 4C13 1 12 -10 3 -6z", N1)}${fill("M-6 3H6V7H-6zM-6 11H6V14H-6z", "#1a1820")}${path("M-.800 -36V14M.800 -36V14", "#fff", .5)}</g>`,
-    `<g transform="translate(30 40)">${vinyl(22)}</g>` + path("M52 16L48 30L38 42", "#d8d5e0", 2),
-    `<g transform="rotate(20 30 40)">${fill("M26 36H34L32 70H28z", "#2b2833")}<circle cx="30" cy="25" r="12" fill="#c9c6d2"/>${path("M19 21C26 27 34 27 41 21M18 27C26 33 34 33 42 27M26 14C24 22 24 30 27 36M34 14C36 22 36 30 33 36", "#7c7888", 1)}${fill("M20 34H40V38H20z", N3)}</g>`,
-    `<g transform="translate(30 40) scale(1.750)">${neon(bolt + "z", N3, 1.500)}${fill(bolt, N3)}</g>` + neon("M8 20L14 26M52 20L46 26M8 60L14 54M52 60L46 54", N2, 1.600),
-  ]),
   crown: () => svg("crown", "0 0 400 128", `<defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
     <path d="M18 128V104H382V128z" fill="${W}"/><path d="M14 8H22V106H14zM378 8H386V106H378z" fill="${T2}"/><path d="M4 8H396V13H4zM4 28H396V33H4z" fill="${T2}"/>${each(4, 380, 20, x => `<path d="M${x} 30L${x + 10} 11L${x + 20} 30" fill="none" stroke="${T2}" stroke-width="2.200"/>`)}
     ${[[62, N1, 14], [118, N2, 8], [282, N3, -8], [338, N1, -14]].map(([x, c, r]) => `<g transform="translate(${x} 36) rotate(${-r})"><path d="M-7 12L-24 74H24L7 12z" fill="${c}" opacity=".3"/><path d="M-7 12L-24 74H24L7 12z" fill="url(#beam)" opacity=".5"/><path d="M-8 0H8L10 14H-10z" fill="#0d0c11"/><path d="M-9 13H9V16H-9z" fill="${c}"/></g>`).join("")}
@@ -234,6 +232,91 @@ const rock = {
   rail: strip("rail-rock", 132, 58, hand(14, 24, 1, -8, true) + hand(48, 30, .9, 6, false) + hand(82, 20, 1.050, 5, true) + hand(114, 30, .9, -9, false) + each(0, 6, 1, k => `<circle cx="${k * 22}" cy="${52 - (k % 2) * 3}" r="10" fill="var(--crowd)"/>`)),
   knob: svg("", "-12 -12 24 24", vinyl(11.500)),
 };
+
+/* ---------- the pictures behind the windows, January to December ---------- */
+const WH = "#fffaf0", INK = "#2b2430";
+const gift = (c, r) => box(13, 34, 34, 26, c, 1.500) + box(11, 29, 38, 8, c, 1.500) + box(27, 29, 6, 31, r) + path("M30 29C20 28 17 18 23 17C28 16 30 24 30 29C30 24 32 16 37 17C43 18 40 28 30 29", r, 2.600);
+const brolly = (c, c2, h) => fill("M8 38C8 20 18 13 30 13S52 20 52 38C48 34 44 34 41 38C37 34 33 34 30 38C27 34 23 34 19 38C16 34 12 34 8 38z", c) + fill("M19 38C19 24 24 15 30 13C36 15 41 24 41 38C37 34 33 34 30 38C27 34 23 34 19 38z", c2) + path("M30 9V13M30 37V58C30 64 22 64 22 58", h, 2.200);
+const rain = (c) => path("M10 48l-2 6M18 52l-2 6M42 50l-2 6M50 46l-2 6M38 62l-2 6M12 64l-2 6", c, 1.500);
+const MOTIFS_LOVERS = [
+  both(fill("M8 40H24V52C24 60 8 60 8 52z", WH) + path("M8 43C3 43 3 52 8 52", WH, 2.200) + hrt(16, 48, .800, "#a62e4c")) + hrt(22, 30, .900, WH, -10) + hrt(38, 27, 1.100, WH, 10) + hrt(30, 17, 1.300, "#f3c1c4"),
+  loveLetter,
+  `<g transform="translate(46 44) scale(1.050)">${dove}</g>` + path("M49 38C54 34 55 28 53 23", "#8fae7b", 1.500) + [[54, 33, 70], [55, 28, -60], [53, 24, 0]].map(([x, y, r]) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0C-2 -2 -2 -5 0 -7C2 -5 2 -2 0 0z" fill="#8fae7b"/>`).join("") + hrt(17, 22, 1, WH) + hrt(26, 15, .700, WH),
+  brolly("#a62e4c", "#d96a80", GOLD) + rain(WH) + hrt(24, 47, .900, "#f7e3df", -8) + hrt(36, 47, .900, "#f7e3df", 8),
+  loveArrow,
+  hoop(23, 44, 12, GOLD, 3.400) + hoop(38, 44, 12, "#f0d58c", 3.400) + path("M31 35A12 12 0 0 1 34 48", GOLD, 3.400) + fill("M17 27L20 22H26L29 27L23 34z", WH) + path("M17 27H29M20 22L23 34L26 22", "#d9b9c0", .800),
+  disc(30, 40, 15, "#f2b56a") + fill("M4 44H56V62H4z", "#5b3a66") + path("M22 48H38M18 53H42M24 58H36", "#f2b56a", 1.800) + fill("M12 45H30L27 50H15z", WH) + fill("M20 43V26L31 43z", WH) + fill("M18.500 43V30L11 43z", "#f3c1c4"),
+  loveMoon,
+  loveToast,
+  box(18, 36, 8, 24, WH, 1) + box(34, 42, 8, 18, WH, 1) + [[22, 33], [38, 39]].map(([x, y]) => path(`M${x} ${y + 3}V${y}`, INK, 1.200) + fill(`M${x} ${y}C${x - 6} ${y - 5} ${x - 1} ${y - 9} ${x} ${y - 15}C${x + 2} ${y - 9} ${x + 6} ${y - 5} ${x} ${y}z`, "#f2b56a")).join("") + path("M11 61H49", GOLD, 3) + hrt(22, 50, .700, "#a62e4c") + hrt(38, 52, .700, "#a62e4c"),
+  path("M20 36V28a10 10 0 0 1 20 0V36", WH, 4) + hrt(30, 46, 3.100, GOLD) + disc(30, 43, 3, "#74263f") + fill("M29 43h2l1.500 8h-5z", "#74263f") + path("M45 22L53 14M50 17l3 3", GOLD, 2) + hoop(43, 24, 3, GOLD, 2),
+  gift("#a62e4c", GOLD) + hrt(19, 49, .800, WH) + hrt(41, 49, .800, WH) + sprinkle([[12, 16], [48, 12], [52, 26], [8, 28]], 1.400, WH),
+];
+const MOTIFS_FAMILY = [
+  disc(30, 53, 13, WH) + disc(30, 34, 9.500, WH) + box(21, 17, 18, 9, INK, 1) + box(17, 25, 26, 3, INK, 1.500) + sprinkle([[27, 32], [33, 32], [30, 49], [30, 55]], 1.300, INK) + fill("M30 34L40 36L30 38z", "#e08a3c") + path("M21 42C26 46 34 46 39 42M37 43V52", F1, 3.400) + path("M18 50L9 42M42 50L51 42", "#7a4a2c", 1.800),
+  fill("M7 32C15 25 24 28 30 33C36 28 45 25 53 32C54 45 44 51 36 46C33 43 27 43 24 46C16 51 6 45 7 32z", F1) + `<ellipse cx="19" cy="38" rx="5" ry="3.400" fill="${WH}"/><ellipse cx="41" cy="38" rx="5" ry="3.400" fill="${WH}"/>` + [[-16, F3], [0, F2], [16, F3]].map(([r, c]) => `<path transform="rotate(${r} 30 32)" d="M30 31C25 24 26 15 30 10C34 15 35 24 30 31z" fill="${c}"/>`).join("") + path("M53 34L56 66", F3, 1.800) + sprinkle([[12, 58], [24, 62], [38, 60], [10, 18], [50, 16]], 1.700, F3),
+  famKite,
+  fill("M30 14C42 14 47 34 47 43C47 54 40 61 30 61S13 54 13 43C13 34 18 14 30 14z", F3) + path("M14.500 35L20 40L25 35L30 40L35 35L40 40L45.500 35", WH, 2.600) + sprinkle([[21, 27], [30, 24], [39, 27]], 2.200, F1) + path("M14 47C22 52 38 52 46 47", F2, 3.600) + fill("M6 62C12 56 14 62 18 57C22 62 26 57 30 62C34 57 38 62 42 57C46 62 48 56 54 62V68H6z", "#5f9a4c"),
+  path("M30 62V40M30 62C27 52 21 46 17 38M30 62C33 52 39 46 43 38", "#3f7a3a", 2) + [[30, 26, F1], [16, 33, F3], [44, 33, WH]].map(([x, y, c]) => `<g transform="translate(${x} ${y})">${ring(6, `<circle cy="-5.500" r="4" fill="${c}"/>`)}<circle r="3.400" fill="${c === F3 ? "#7a4a2c" : "#f2d06b"}"/></g>`).join("") + fill("M21 54L30 58L39 54L36 70H24z", WH),
+  famCake,
+  disc(30, 40, 17, WH) + [[0, F1], [120, F3], [240, F4]].map(([r, c]) => `<path transform="rotate(${r} 30 40)" d="M30 40C24 32 25 26 30 23A17 17 0 0 1 44.700 31.500C40 32 35 34 30 40z" fill="${c}"/>`).join("") + disc(30, 40, 2.600, WH) + path("M6 61C12 57 16 65 22 61S32 57 38 61S48 65 54 61", WH, 2.200),
+  famTent,
+  path("M23 24V19C23 15 37 15 37 19V24", INK, 2.600) + box(14, 23, 32, 37, F1, 8) + box(18, 40, 24, 16, F3, 3) + box(18, 28, 24, 8, "#c4472f", 3) + path("M24 46H36", INK, 1.800) + box(10, 38, 5, 16, "#c4472f", 2.500) + box(45, 38, 5, 16, "#c4472f", 2.500),
+  [[17, 9], [43, 9], [30, 10]].map(([x, w]) => `<ellipse cx="${x}" cy="44" rx="${w}" ry="15" fill="${x === 30 ? "#e8893a" : "#cf6f28"}"/>`).join("") + path("M30 30C30 24 33 21 37 20", "#3f7a3a", 3.200) + fill("M19 40L23 35L27 40zM33 40L37 35L41 40zM19 47L24 49L27 47L30 50L33 47L36 49L41 47C38 56 22 56 19 47z", INK),
+  famMug,
+  gift(F2, F3) + sprinkle([[10, 14], [22, 9], [40, 8], [51, 17], [8, 26], [53, 30]], 1.500, WH),
+];
+const MOTIFS_ROCK = [
+  rockGuitar, rockVinyl, rockMic, rockBolt,
+  `<ellipse cx="30" cy="46" rx="15" ry="15" fill="${N1}"/><circle cx="30" cy="46" r="11.500" fill="${WH}"/>` + fill("M31 37L25 47H30L28 55L36 44H31z", INK) + box(8, 32, 13, 9, N2, 1.500) + box(39, 32, 13, 9, N2, 1.500) + path("M6 22H20M40 20H54M13 22V32M47 20V32", N3, 2.200) + path("M22 14L32 28M40 12L30 28", "#d9a066", 1.800),
+  fill("M8 32H28C29 44 24 48 18 48S8 44 8 32zM32 32H52C52 44 48 48 42 48S31 44 32 32z", INK) + path("M8 32H52", INK, 3.500) + path("M12 36L17 43M36 36L41 43", N2, 2) + neon("M30 12V22M14 16L19 24M46 16L41 24", N3, 1.800) + neon("M16 60C24 66 36 66 44 60", N1, 2),
+  box(12, 20, 36, 42, INK, 3) + box(16, 24, 28, 7, N3, 1.500) + sprinkle([[20, 27.500], [26, 27.500], [32, 27.500], [38, 27.500]], 1.500, INK) + disc(30, 47, 12, "#4a4754") + hoop(30, 47, 8, N1, 1.500) + disc(30, 47, 4, N1),
+  fill("M22 70V46C16 42 16 36 20 34V16C20 12 26 12 26 16V31H28V29C28 26 33 26 33 29V31H34V16C34 12 40 12 40 16V40C40 46 38 48 37 50V70z", "#f1c9a5") + path("M27 31V38M33.500 31V38M20 38C26 36 30 40 28 45", "#b98560", 1.400) + box(21, 58, 17, 6, INK) + sprinkle([[25, 61], [30, 61], [35, 61]], 1.200, N3),
+  path("M12 44V38C12 14 48 14 48 38V44", INK, 5) + box(7, 38, 11, 20, N1, 4) + box(42, 38, 11, 20, N1, 4) + box(15, 40, 5, 16, INK, 2) + box(40, 40, 5, 16, INK, 2) + neon("M25 46v6M30 42v14M35 46v6", N2, 2),
+  fill("M30 10C36 22 48 28 46 44C45 56 38 63 30 63S15 56 14 45C13 36 20 34 20 25C25 28 26 32 26 35C31 28 32 20 30 10z", "#f0562e") + fill("M31 31C34 38 40 41 38 50C37 57 34 60 30 60S22 57 22 50C22 45 26 43 27 38C29 40 29 42 29 44C31 41 32 36 31 31z", N3),
+  box(8, 24, 44, 30, INK, 3) + box(12, 28, 36, 13, N3, 1.500) + box(18, 33, 24, 6, INK, 3) + disc(23, 36, 2.200, WH) + disc(37, 36, 2.200, WH) + fill("M17 54L20 45H40L43 54z", "#4a4754") + path("M16 30.500H44", N1, 1.500) + neon("M14 64C22 58 26 70 34 64S46 60 50 64", N1, 1.500),
+  neon("M30 10L36.500 28L55 28.500L40 40L45.500 58L30 47.500L14.500 58L20 40L5 28.500L23.500 28z", N3, 1.900) + neon("M30 24L33 34L42 34.500L35 40L37.500 49L30 44L22.500 49L25 40L18 34.500L27 34z", N1, 1.500),
+];
+const PG = "#c9a24b", PR = "#8f2f3f", PB = "#3f5768";
+const MOTIFS_PARIS = [
+  fill("M8 42C10 26 26 20 38 24C50 27 54 38 51 46C48 42 45 41 42 42C36 34 24 36 20 48C16 50 9 49 8 42z", "#d99a4e") + path("M20 27C22 31 23 35 22 40M30 23C31 28 31 32 30 36M41 26C40 30 39 34 38 38", "#a86a28", 1.800) + fill("M20 54H42C42 64 20 64 20 54z", WH) + path("M42 56C48 55 47 62 41 61M16 65H46", WH, 2),
+  fill("M28.500 8H31.500L33 30C34 44 39 56 46 66H38C36 58 24 58 22 66H14C21 56 26 44 27 30z", PB) + box(23, 44, 14, 3, PG) + box(26, 28, 8, 2.500, PG) + hrt(47, 20, 1, PR) + hrt(13, 26, .800, PR),
+  fill("M8 40C8 26 24 20 38 22C50 24 55 32 52 38C50 43 40 41 30 43C20 45 9 48 8 40z", PR) + path("M32 22L34 16", PR, 2.600) + path("M10 43C20 46 32 41 51 40", "#6b1f2d", 2.400) + path("M16 60C20 55 26 56 30 60C34 56 40 55 44 60C40 65 34 63 30 60C26 63 20 65 16 60", INK, 2.600),
+  brolly(PB, "#7f98a8", PG) + rain(WH),
+  path("M14 68V34C14 20 46 20 46 34V68", "#3f6b52", 3) + path("M14 34C6 30 8 20 14 22M46 34C54 30 52 20 46 22", "#3f6b52", 2.400) + disc(14, 20, 4, "#f0a13a") + disc(46, 20, 4, "#f0a13a") + box(12, 34, 36, 13, "#e9d98f", 2) + `<text x="30" y="43.500" text-anchor="middle" font-family="Federo,serif" font-size="9" fill="#3f6b52">METRO</text>`,
+  [[54, "#c98aa0"], [40, "#a9b98a"], [26, "#d9b06a"]].map(([y, c]) => fill(`M14 ${y}C14 ${y - 8} 46 ${y - 8} 46 ${y}z`, c) + box(15, y, 30, 3.500, WH, 1.500) + box(14, y + 3.500, 32, 5, c, 2.500)).join(""),
+  [[30, 26, 13, PG], [14, 44, 8, "#e6e0d2"], [46, 46, 9, "#d4576a"]].map(([x, y, r, c]) => `<g transform="translate(${x} ${y})">${ring(12, `<path d="M0 ${-r * .35}V${-r}" stroke="${c}" stroke-width="1.700" stroke-linecap="round"/>`)}</g>`).join("") + fill("M0 80V68H8V64H14V68H22L30 60L38 68H46V63H52V68H60V80z", INK),
+  fill("M12 50H48L43 59H17z", PR) + fill("M29 12V47H12C15 34 20 20 29 12z", WH) + fill("M32 18C40 26 45 36 46 47H32z", "#e6d3b0") + path("M30.500 10V50", "#7a4a2c", 1.800) + path("M5 63C11 59 15 67 21 63S31 59 37 63S47 67 55 63", WH, 2),
+  fill("M8 24C16 20 25 22 30 27C35 22 44 20 52 24V56C44 52 35 54 30 59C25 54 16 52 8 56z", WH) + path("M30 27V59", "#c9bca2", 1.600) + path("M13 31C18 29 23 30 26 32M13 37C18 35 23 36 26 38M13 43C18 41 23 42 26 44M34 32C38 30 43 29 47 31M34 38C38 36 43 35 47 37", "#a89a80", 1.400) + fill("M39 22H44V40L41.500 37L39 40z", PR),
+  fill("M20 14H40C42 30 38 40 30 41C22 40 18 30 20 14z", "#f4efe4") + fill("M19.700 24H40.300C40 34 36 40 30 41C24 40 20 34 19.700 24z", PR) + path("M30 41V60M21 61H39", "#f4efe4", 2.400) + [[46, 50], [51, 54], [46, 58], [50, 62]].map(([x, y]) => disc(x, y, 3.200, "#6a4a78")).join(""),
+  path("M30 70V34M22 70H38M30 46C24 44 22 40 24 36M30 46C36 44 38 40 36 36", INK, 2.600) + fill("M23 18H37L35 34H25z", "#f7dc93") + path("M23 18H37L35 34H25zM30 18V34", INK, 1.600) + fill("M21 18L30 10L39 18z", INK) + disc(30, 9, 1.800, PG) + sprinkle([[12, 24], [48, 20], [50, 40], [9, 44]], 1.300, "#f7dc93"),
+  fill("M10 22H50V66H39V44C39 34 21 34 21 44V66H10z", "#e6dcc6") + box(8, 17, 44, 6, "#cdbf9f") + box(8, 32, 44, 2.500, "#cdbf9f") + fill("M30 2L31.700 6.600L36.500 6.800L32.700 9.800L34 14.500L30 11.800L26 14.500L27.300 9.800L23.500 6.800L28.300 6.600z", PG) + sprinkle([[8, 10], [16, 5], [46, 6], [54, 12], [5, 40], [55, 44], [30, 52]], 1.300, WH),
+];
+const AO = "#e88a2a", AG = "#3f6f5a", AR = "#b5432f";
+const wheel = (x, y) => hoop(x, y, 9.500, INK, 2) + ring(6, `<path d="M0 0V-9" stroke="${INK}" stroke-width=".6"/>`).replace(/<g transform="rotate/g, `<g transform="translate(${x} ${y}) rotate`);
+const canalHouse = (x, w, h, c, top) => box(x, 62 - h, w, h, c) + top(x, 62 - h, w, c) + [0, 1, 2].filter(i => i * 9 + 8 < h).map(i => box(x + w / 2 - 4, 65 - h + i * 9, 3.200, 5, WH) + box(x + w / 2 + .800, 65 - h + i * 9, 3.200, 5, WH)).join("");
+const stepTop = (x, y, w, c) => box(x + 2, y - 3, w - 4, 4, c) + box(x + 4, y - 6, w - 8, 4, c), neckTop = (x, y, w, c) => fill(`M${x} ${y + 1}C${x + 3} ${y - 1} ${x + 3} ${y - 8} ${x + w / 2} ${y - 9}C${x + w - 3} ${y - 8} ${x + w - 3} ${y - 1} ${x + w} ${y + 1}z`, c), roofTop = (x, y, w, c) => fill(`M${x} ${y + 1}L${x + w / 2} ${y - 9}L${x + w} ${y + 1}z`, c);
+const houses = snow => canalHouse(6, 15, 32, AR, stepTop) + canalHouse(22, 16, 38, AG, neckTop) + canalHouse(39, 15, 30, "#c98a4a", roofTop) + (snow ? path("M8 24H19M26 17L30 14.500L34 17M41 28.500L46.500 23L52 28.500", WH, 3) : "");
+const MOTIFS_AMSTERDAM = [
+  fill("M19 16H35V36C44 38 49 41 49 48H17C19 38 18 26 19 16z", AR) + path("M19 16H35", WH, 4.500) + path("M35 24H28M35 30H28M37 36L32 40", WH, 1.800) + path("M22 49V56M43 49V56M14 57H46C51 57 53 54 52 51", "#d5dce2", 2.600) + sprinkle([[8, 20], [48, 16], [52, 30], [7, 44]], 1.500, WH),
+  houses(false) + box(0, 62, 60, 18, "#4d7c8c") + path("M8 67H20M28 70H44M14 74H26", "#a9ccd6", 1.500),
+  [[16, 40, .800, "#e6b23a"], [44, 40, .800, "#e78ba0"], [30, 30, 1.150, "#cf3f2f"]].map(([x, y, k, c]) => path(`M${x} 74V${y}`, "#7fb06a", 2) + `<g transform="translate(${x} ${y}) scale(${k})">${fill("M0 9C-10 7 -10 -5 -7 -12C-4 -10 -2 -7 0 -3C2 -7 4 -10 7 -12C10 -5 10 7 0 9z", c)}${fill("M0 9C-5 3 -4 -8 0 -14C4 -8 5 3 0 9z", "#ffffff40")}</g>`).join("") + fill("M30 74C22 70 19 60 20 50C26 56 30 64 30 74zM30 74C38 70 41 60 40 50C34 56 30 64 30 74z", "#5f9a4c"),
+  fill("M12 52L8 26L20 36L30 20L40 36L52 26L48 52z", AO) + box(12, 53, 36, 6, "#f2b24a", 1.500) + sprinkle([[8, 25], [30, 19], [52, 25]], 3, "#f2b24a") + sprinkle([[20, 56], [30, 56], [40, 56]], 1.700, AR) + sprinkle([[12, 14], [46, 12], [20, 10]], 1.500, WH),
+  wheel(16, 50) + wheel(44, 50) + path("M16 50L23 34H39L44 50M23 34L30 50L39 34M30 50H16M39 34L37 27H43", AR, 2.400) + path("M20 32H27", INK, 3) + box(38, 24, 11, 7, "#d9a45c", 1.500) + [[41, "#cf3f2f"], [46, "#e6b23a"]].map(([x, c]) => disc(x, 21, 3, c)).join(""),
+  fill("M22 66L25 34H35L38 66z", "#8a4b34") + fill("M23 34C24 26 36 26 37 34z", INK) + box(28, 56, 4.500, 10, WH) + box(28, 42, 4.500, 5, WH) + `<g transform="translate(30 32) rotate(24)">${ring(4, `<path d="M0 0V-25" stroke="${INK}" stroke-width="1.500"/><path d="M1 -24H7V-7H1z" fill="${WH}"/><path d="M1 -18H7M1 -13H7" stroke="#b9ae9a" stroke-width=".8"/>`)}</g>` + disc(30, 32, 2.300, AO) + path("M4 66H56", "#5f9a4c", 4),
+  fill("M6 46H54C52 56 46 60 40 60H18C12 60 8 54 6 46z", AG) + box(6, 44, 48, 3.500, WH, 1) + box(20, 33, 22, 11, "#c98a4a", 1.500) + box(23, 36, 6, 5, WH) + box(32, 36, 6, 5, WH) + path("M50 44V20", INK, 1.600) + fill("M50 20H38V24H50z", AR) + fill("M50 24H38V28H50z", WH) + fill("M50 28H38V32H50z", "#2f5f9c") + path("M4 66C10 62 14 70 20 66S30 62 36 66S46 70 56 66", WH, 2),
+  disc(30, 42, 20, "#c8322b") + disc(30, 40, 19, "#f0b83c") + fill("M30 40L48 34A19 19 0 0 1 46 50z", "#fbe08a") + sprinkle([[20, 34], [27, 48], [18, 46], [28, 29]], 2.200, "#d99a28") + path("M30 40L48 34M30 40L46 50", "#d99a28", 1.200),
+  fill("M2 50C14 34 46 34 58 50V60H48C46 48 14 48 12 60H2z", AR) + path("M2 48C14 32 46 32 58 48", WH, 2) + path("M10 43V35M20 38V30M30 36.500V28.500M40 38V30M50 43V35M10 35C22 27 38 27 50 35", INK, 1.600) + sprinkle([[10, 34], [30, 27], [50, 34]], 2.200, "#f7dc93") + box(0, 60, 60, 20, "#4d7c8c") + path("M18 66H42M22 71H36", "#a9ccd6", 1.600),
+  fill("M8 44C10 34 18 36 26 38C36 40 42 36 48 30C54 34 54 46 50 52C44 60 18 60 11 56C7 54 7 49 8 44z", "#e8b34b") + fill("M10 43C14 37 22 41 29 43C24 49 13 50 10 43z", "#8a5a24") + path("M38 48C41 45 45 45 48 47M40 52C43 50 46 50 48 51", AR, 1.800) + sprinkle([[36, 50]], 1.800, AR),
+  fill("M16 40H40V54C40 63 16 63 16 54z", WH) + path("M40 44C48 43 48 55 39 54", WH, 3) + disc(28, 33, 14, "#c98a4a") + path("M17 27L36 44M15 34L30 46M22 21L41 37M39 27L20 44M41 34L27 46M34 21L15 37", "#8a5a24", 1.200) + path("M44 26C41 21 47 19 44 13M50 28C47 24 52 21 50 16", WH, 1.800),
+  houses(true) + box(0, 62, 60, 18, WH) + sprinkle([[6, 12], [16, 8], [28, 5], [40, 10], [52, 7], [56, 20], [4, 26]], 1.500, WH),
+];
+
+lovers.scene = pics([["#7d2740", "#c4647a"], ["#4a2547", "#8a5480"], ["#b5566b", "#e9a9ad"], ["#5b2b55", "#b0708f"]], MOTIFS_LOVERS);
+family.scene = pics([["#2f7f8a", "#7fc0bd"], ["#e08a3c", "#f8cf86"], ["#4a78b8", "#a5c4e6"], ["#6d9150", "#bcd693"], ["#c9563f", "#f0a48c"]], MOTIFS_FAMILY);
+rock.scene = pics([["#1b1230", "#5a1f6e"], ["#2a0f1c", "#a31f4d"], ["#0e2230", "#17677c"], ["#2b2410", "#8a6a1c"]], MOTIFS_ROCK);
+paris.scene = pics([["#8fa3b0", "#c9d5da"], ["#d8b6a8", "#f2dfd2"], ["#8a9a7c", "#c6d0b4"], ["#6f7f96", "#b3c0d2"]], MOTIFS_PARIS);
+amsterdam.scene = pics([["#7ba0b4", "#c3d9e2"], ["#d9b98a", "#f3e3c0"], ["#6f9c8c", "#bcd8c8"], ["#a9b8c4", "#dde6ea"]], MOTIFS_AMSTERDAM);
 
 /* `old` looks are no longer offered, but calendars that have one keep it. */
 export const LOOKS = {
