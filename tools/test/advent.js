@@ -3,8 +3,8 @@
   const { phone, ok, shot, text, done, URL0 } = await require("./phone.js")();
   const m = await phone("en-GB"), win = (p, n) => p.locator(".windows .win", { has: p.locator(`.plate:text-is("${n}")`) });
   await m.goto(URL0); await m.waitForSelector("#google"); await m.evaluate(() => window.__google("Jonas Berg " + Date.now()));
-  await m.waitForSelector("#fab:not([hidden])"); await m.click("#fab"); await m.click("[data-kind=advent]"); await m.fill("#newname", "Lena"); await shot(m, "30-advent-new");
-  await m.click("#new button"); await m.waitForSelector(".windows .win"); await m.waitForTimeout(500);
+  await m.waitForSelector("#fab:not([hidden])"); await m.click("#fab"); await m.selectOption("#newkind", "advent"); await m.fill("#newname", "Lena"); await shot(m, "30-advent-new");
+  await m.click("#create"); await m.waitForSelector(".windows .win"); await m.waitForTimeout(500);
   ok("an Advent calendar has 24 doors", await m.locator("#app[data-look=advent] .windows .win").count() === 24 && (await m.locator(".windows .plate").allInnerTexts()).join() === Array.from({ length: 24 }, (_, i) => i + 1).join());
   ok("it counts the empty ones", (await text(m)).includes("24 doors are still empty"));
   const id = await m.evaluate(() => location.hash.slice(3)), year = (await win(m, 1).getAttribute("data-ym")).slice(0, 4);

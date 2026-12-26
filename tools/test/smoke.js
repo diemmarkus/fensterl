@@ -9,12 +9,12 @@ const path = require("path"), fs = require("fs");
   await m.goto(URL0); await m.waitForSelector("#google"); await m.waitForTimeout(400); await shot(m, "1-signin");
   await m.evaluate(() => window.__google("Jonas Berg " + Date.now()));
   await m.waitForSelector("#fab:not([hidden])"); await m.waitForTimeout(300); await shot(m, "2-home-empty");
-  await m.click("#fab"); ok("Create is gray until a name is typed", await m.isDisabled("#new button"));
+  await m.click("#fab"); ok("Create is gray until a name is typed", await m.isDisabled("#create"));
   await m.fill("#newname", "Lena"); await shot(m, "3-new");
-  const first = m.locator(".chip").first(); await first.click(); // starts this month, so window 1 is open already
-  ok("six styles to choose from", await m.locator("[data-l]").count() === 6);
-  await m.click("[data-l=paris]");
-  await m.click("#new button"); await m.waitForSelector(".windows .win");
+  await m.selectOption("#newstart", { index: 0 }); // starts this month, so window 1 is open already
+  await m.click("#newlook"); ok("seven styles to choose from", await m.locator("[data-l]").count() === 7);
+  await m.click("[data-l=paris]"); ok("the sentence names the style", await m.innerText("#newlook") === "Paris" && !(await m.isVisible("#looklist")));
+  await m.click("#create"); await m.waitForSelector(".windows .win");
   ok("the calendar wears its style", await m.locator("#app[data-look=paris]").count() === 1);
   ok("a new calendar has twelve windows", await m.locator(".windows .win").count() === 12);
   const id = await m.evaluate(() => location.hash.slice(3));
@@ -43,9 +43,12 @@ const path = require("path"), fs = require("fs");
   await m.locator(".windows .win").nth(1).click(); await m.waitForSelector("#headline"); await add("note", async () => { await m.fill("#g-text", "TOP SECRET"); }); await add("ticket", async () => { await m.fill("#g-what", "SECRET opera"); await m.fill("#g-place", "SECRET hall"); await m.fill("#g-date", soon); await m.fill("#g-time", "19:30"); });
   await m.click("[data-go]"); await m.waitForSelector(".windows"); await m.waitForTimeout(900); await shot(m, "4-maker");
   ok("the photo shows in its window", await m.locator(".windows li").first().locator('.pic img[src^="data:image/jpeg"]').count() === 1);
+  // title and line, both the maker's to change
+  await m.click(".frieze button"); await m.fill("#s-line", "With love, J."); await m.fill("#s-msg", "Our year"); await m.click(".sheet form .btn"); await m.waitForTimeout(400);
+  ok("the line on the house can be changed", /with love, j\./i.test(await m.innerText(".frieze")));
   // the preview
   await m.locator('[data-go^="view-"]').click(); await m.waitForSelector(".pbar"); await m.waitForTimeout(700); await shot(m, "18-preview");
-  ok("the preview shows the recipient's side", (await text(m)).includes("From Jonas") && !(await m.locator("#share,#leave").count()) && !/surprise/.test(await text(m)));
+  ok("the preview shows the recipient's side", (await m.innerText(".top h1")) === "Our year" && /with love, j\./i.test(await m.innerText(".frieze")) && !(await m.locator("#share,#leave").count()) && !/surprise/.test(await text(m)));
   await m.locator(".windows .win").nth(1).click(); await m.waitForTimeout(200); ok("shut months stay shut in it", (await m.locator("#toast").innerText()).startsWith("Not yet"));
   await m.selectOption("#p-at", { index: 1 }); await m.waitForTimeout(500); await m.locator(".windows .win").nth(1).click(); await m.waitForSelector(".letter"); await shot(m, "19-preview-month");
   ok("on a later date the month opens, without edit controls", (await text(m)).includes("TOP SECRET") && !(await m.locator("#headline").count()) && !(await m.locator("#fab").isVisible()));
@@ -105,9 +108,9 @@ const path = require("path"), fs = require("fs");
   const wire = []; l.on("response", async r => { if (/firestore/.test(r.url())) wire.push(await r.text().catch(() => "")); });
   await l.goto(link); await l.waitForSelector("#gname"); await shot(l, "8-invited-de");
   await l.fill("#gname", "Lena"); await l.click("#guest button"); await l.waitForSelector(".windows"); await l.waitForTimeout(500); await shot(l, "9-loved");
-  ok("a guest lands in the calendar", (await text(l)).includes("Von Jonas"));
+  ok("a guest lands in the calendar", (await l.innerText(".top h1")) === "Our year" && !(await l.locator(".frieze button").count()));
   ok("the loved one gets the style and the photo", await l.locator("#app[data-look=paris]").count() === 1 && await l.locator(".windows .pic img").count() === 1);
-  await l.waitForSelector("#ics"); const [dl] = await Promise.all([l.waitForEvent("download"), l.click("#ics")]); const ics = fs.readFileSync(await dl.path(), "utf8").replace(/\r\n /g, "");
+  await l.waitForSelector(".top #ics"); const [dl] = await Promise.all([l.waitForEvent("download"), l.click("#ics")]); const ics = fs.readFileSync(await dl.path(), "utf8").replace(/\r\n /g, "");
   ok("shut events are imported as surprises with date, time and link", ics.includes("SUMMARY:Überraschung") && ics.includes(`DTSTART:${new Date(`${soon}T19:30`).toISOString().replace(/[-:]|\.\d+/g, "")}`) && ics.includes(`URL:http://localhost:5999/#c-${id}-`) && !ics.includes("SECRET"));
   await l.locator(".windows .win").nth(1).click(); await l.waitForTimeout(150);
   ok("a shut window stays shut", (await l.locator("#toast").innerText()).startsWith("Noch nicht")); 

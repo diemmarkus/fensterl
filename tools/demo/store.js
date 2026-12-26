@@ -22,7 +22,7 @@ const rid = () => Math.random().toString(36).slice(2, 14);
 const copy = x => structuredClone(x);
 
 const opens = ms => Object.fromEntries(ms.map(m => { const [y, n] = m.split("-"); return [m, new Date(y, n - 1, 1).getTime()]; }));
-cals.set("demo", { id: "demo", to: "Lena", message: say("Twelve small reasons to look forward to this year.", "Zwölf kleine Gründe, sich auf dieses Jahr zu freuen."), code: "DEMO234567", createdBy: "maker", createdAt: 1, opens: opens(MONTHS), seen: { "2027-01": new Date(YEAR, 0, 1, 10).getTime(), "2027-02": new Date(YEAR, 1, 2, 8).getTime() }, memberUids: ["maker", "loved"], members: { maker: { name: "Jonas" }, loved: { name: "Lena" } } });
+cals.set("demo", { id: "demo", to: "Lena", message: say("Our year", "Unser Jahr"), code: "DEMO234567", createdBy: "maker", createdAt: 1, opens: opens(MONTHS), seen: { "2027-01": new Date(YEAR, 0, 1, 10).getTime(), "2027-02": new Date(YEAR, 1, 2, 8).getTime() }, memberUids: ["maker", "loved"], members: { maker: { name: "Jonas" }, loved: { name: "Lena" } } });
 const seed = {
   "2027-01": [say("Slow mornings", "Langsame Morgen"), [{ type: "note", title: say("Happy new year", "Ein gutes neues Jahr"), text: say("This month I make breakfast every Sunday. You stay in bed.", "In diesem Monat mache ich jeden Sonntag Frühstück. Du bleibst liegen.") }]],
   "2027-02": [say("Onto the ice", "Ab aufs Eis"), [{ type: "plan", do: say("Skating at the Rathausplatz", "Eislaufen am Rathausplatz"), date: "2027-02-13", time: "18:00", place: say("City hall, Vienna", "Rathausplatz, Wien"), more: say("I bring the punch.", "Den Punsch bringe ich mit.") }]],

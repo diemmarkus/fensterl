@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=21";
-import * as store from "./store.js?v=21";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=21";
-import { scene, LOOKS } from "./scenes.js?v=21";
-import * as push from "./push.js?v=21";
-import { legalDoc } from "./legal.js?v=21";
+import { SERVICE } from "./firebase-config.js?v=22";
+import * as store from "./store.js?v=22";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=22";
+import { scene, LOOKS } from "./scenes.js?v=22";
+import * as push from "./push.js?v=22";
+import { legalDoc } from "./legal.js?v=22";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -28,6 +28,8 @@ const isAdmin = (c, u = store.me?.uid) => !!c.adminUids?.includes(u);
 const edits = c => !c.preview && (mine(c) || isAdmin(c)); // sees and fills every month
 const guests = c => c.memberUids.filter(u => u !== c.createdBy && !isAdmin(c, u));
 const maker = c => c.members?.[c.createdBy]?.name || "";
+const fromLine = c => c.line || t("home.from", { name: maker(c) }); // written on the house, or above the cards
+const titleOf = c => c.message || tl("house.motto", lookOf(c));
 
 /* ---------- dates ---------- */
 const parts = s => s.split("-").map(Number);
@@ -88,9 +90,22 @@ const lookOf = c => LOOKS[c?.style] ? c.style : "wagner";
 /** The same words in the tone of a look, where it has its own. */
 const tl = (key, look, vars) => t(has(`${key}.${look}`) ? `${key}.${look}` : key, vars);
 const dress = look => look === "wagner" ? "" : `data-look="${look}"`; // the first look is the page's own colours
-const frame = (ym, look = "wagner", photo = "") => `<span class="frame"><span class="pic">${photo || (LOOKS[look].scene || scene)(ym)}</span><span class="shut l"></span><span class="shut r"></span><span class="knob">${LOOKS[look].knob}</span></span>`;
-const house = (items, look = "wagner") => { const L = LOOKS[look], trim = (i, n) => `<span class="v${n} ${L.front ? "front" : ""}">${L.trim(Math.floor(i / n), i % n)}</span>`; return `<div class="street"><div class="house">${L.crown()}<div class="frieze"><span>${esc(tl("house.motto", look))}</span></div><div class="wall">${L.band()}<ul class="windows">${items.map((w, i) => `
-  <li>${trim(i, 3)}${trim(i, 4)}<button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${isDoor(w.ym) ? monthName(w.ym) : monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym, look, w.photo)}${isDoor(w.ym) ? `<span class="plate">${doorNo(w.ym)}</span>` : `<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span>`}</button></li>`).join("")}</ul>${L.rail}</div><div class="base"></div></div></div>`; };
+const art = (ym, look, photo) => `<span class="pic">${photo || (LOOKS[look].scene || scene)(ym)}</span>`;
+const frame = (ym, look = "wagner", photo = "") => `<span class="frame">${art(ym, look, photo)}${LOOKS[look].cover || `<span class="shut l"></span><span class="shut r"></span><span class="knob">${LOOKS[look].knob}</span>`}</span>`;
+const plate = w => isDoor(w.ym) ? `<span class="plate">${doorNo(w.ym)}</span>` : `<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span>`;
+/** All windows of a calendar: a house for the places, and what the other looks have instead. */
+function house(items, look = "wagner", words = tl("house.motto", look)) {
+  const L = LOOKS[look], trim = (i, n) => L.trim ? `<span class="v${n} ${L.front ? "front" : ""}">${L.trim(Math.floor(i / n), i % n)}</span>` : "";
+  const list = `<ul class="windows">${items.map((w, i) => `
+  <li>${trim(i, 3)}${trim(i, 4)}<button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""} ${w.photo ? "has-photo" : ""}" data-ym="${w.ym}" aria-label="${esc(`${isDoor(w.ym) ? monthName(w.ym) : monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym, look, w.photo)}${plate(w)}</button></li>`).join("")}</ul>`;
+  const motto = `<div class="frieze"><span>${esc(words)}</span></div>`;
+  return L.board ? `<div class="street board"><div class="plain">${motto}${list}</div></div>` : `<div class="street"><div class="house">${L.crown()}${motto}<div class="wall">${L.band()}${list}${L.rail}</div><div class="base"></div></div></div>`;
+}
+/** A small piece of a look, to choose by: `n` of its windows. */
+function sample(l, keys) {
+  const L = LOOKS[l], wins = keys.map((k, i) => `<span class="win ${i % 2 ? "" : "is-open"}">${frame(k, l)}${L.list ? `<span class="plate">${esc(monthName(k))}</span>` : isDoor(k) ? plate({ ym: k }) : ""}</span>`).join("");
+  return `<span class="street ${L.board ? "board" : ""}" ${dress(l)}>${L.board ? `<span class="few">${wins}</span>` : `<span class="house">${L.crown()}<span class="wall">${wins}</span></span>`}</span>`;
+}
 
 /** The first photo of a month, for its window. Photos carry a small copy; older ones are loaded whole. */
 function photoOf(m) {
@@ -232,33 +247,47 @@ function pageHome() {
 }
 function fab(label, run) { const f = $("#fab"); f.hidden = false; f.setAttribute("aria-label", label); f.innerHTML = ico("plus"); f.onclick = run; }
 
-// Six small houses to choose from
-const looksPicker = now => `<div class="looks" role="radiogroup" aria-label="${esc(t("look"))}">${Object.entries(LOOKS).filter(([l, L]) => (!L.old && !L.advent) || l === now).map(([l, L]) => `<button type="button" role="radio" data-l="${l}" aria-checked="${l === now}"><span class="street" ${dress(l)}><span class="house">${L.crown()}<span class="wall">${[7, 5].map((m, i) => `<span class="${i ? "is-open" : ""}">${frame(`2027-0${m}`, l)}</span>`).join("")}</span></span></span>${esc(t(`look.${l}`))}</button>`).join("")}</div>`;
+const looksPicker = now => `<div class="looks" role="radiogroup" aria-label="${esc(t("look"))}">${Object.entries(LOOKS).filter(([l, L]) => (!L.old && !L.advent) || l === now).map(([l]) => `<button type="button" role="radio" data-l="${l}" aria-checked="${l === now}">${sample(l, ["2027-05", "2027-07"])}${esc(t(`look.${l}`))}</button>`).join("")}</div>`;
 const pickLook = (s, run) => $$("[data-l]", s).forEach(b => b.onclick = () => { $$("[data-l]", s).forEach(x => x.setAttribute("aria-checked", x === b)); run(b.dataset.l); });
 
+// Creating is one sentence, and its underlined words are what can be changed
 function newCalendar() {
-  const now = new Date(store.now()), first = ymOf(now);
-  let start = addMonths(first, 1), style = "wagner", advent = false;
+  const now = new Date(store.now()), first = ymOf(now), months = Array.from({ length: 13 }, (_, i) => addMonths(first, i));
   const year = now.getFullYear() + (now.getMonth() === 11 && now.getDate() > 24 ? 1 : 0); // the next Advent, or the one that is on
-  sheet(`<form class="one" id="new"><input id="newname" maxlength="60" autocomplete="off" placeholder="${esc(t("new.ph"))}" aria-label="${esc(t("new.ph"))}"><button class="btn" disabled>${esc(t("new.create"))}</button></form>
-    <div class="kind" role="radiogroup" aria-label="${esc(t("new.kind"))}">${["year", "advent"].map(k => `<button type="button" role="radio" data-kind="${k}" aria-checked="${k === "year"}">${esc(t(`new.${k}`))}</button>`).join("")}</div>
-    <div class="part" data-part="year"><p class="muted" id="startlbl">${esc(t("new.start"))}</p><div class="chips" role="radiogroup" aria-labelledby="startlbl">${Array.from({ length: 13 }, (_, i) => addMonths(first, i)).map(m => `<button type="button" role="radio" class="chip" data-m="${m}" aria-checked="${m === start}">${esc(m.slice(0, 4) === first.slice(0, 4) ? monthName(m) : monthYear(m))}</button>`).join("")}</div>${looksPicker(style)}</div>
-    <div class="part" data-part="advent" hidden><p class="muted">${esc(t("new.adventText", { year }))}</p><span class="street advent" data-look="advent"><span class="house">${LOOKS.advent.crown()}<span class="wall">${[7, 3, 24, 12].map((n, i) => `<span class="win ${i % 2 ? "" : "is-open"}">${frame(doorKey(year, n), "advent")}<span class="plate">${n}</span></span>`).join("")}</span></span></span></div>`, s => {
-    $$("[data-kind]", s).forEach(b => b.onclick = () => { advent = b.dataset.kind === "advent"; $$("[data-kind]", s).forEach(x => x.setAttribute("aria-checked", x === b)); $$("[data-part]", s).forEach(p => { p.hidden = p.dataset.part !== b.dataset.kind; }); });
-    pickLook(s, l => { style = l; });
-    const f = $("#new", s); grayUntil(f); $("#newname", s).focus();
-    $$(".chip", s).forEach(b => b.onclick = () => { start = b.dataset.m; $$(".chip", s).forEach(x => x.setAttribute("aria-checked", x === b)); });
+  let style = "wagner";
+  const select = (id, label, opts, on) => `<select class="pill" id="${id}" aria-label="${esc(label)}">${opts.map(([v, x]) => `<option value="${v}" ${v === on ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
+  const pills = {
+    kind: select("newkind", t("new.kind"), ["year", "advent"].map(k => [k, t(`new.${k}`)]), "year"),
+    who: `<input class="pill" id="newname" maxlength="60" autocomplete="off" placeholder="${esc(t("new.who"))}" aria-label="${esc(t("new.ph"))}">`,
+    start: select("newstart", t("new.start"), months.map(m => [m, m.slice(0, 4) === first.slice(0, 4) ? monthName(m) : monthYear(m)]), months[1]),
+    look: `<button type="button" class="pill" id="newlook" aria-label="${esc(t("look"))}" aria-expanded="false" aria-controls="looklist"></button>`,
+  };
+  sheet(`<form id="new"><p class="sentence"></p><div id="looklist" hidden>${looksPicker(style)}</div><button type="button" class="show" id="show" tabindex="-1" aria-hidden="true"></button><div class="acts"><button class="btn" id="create" disabled>${esc(t("new.create"))}</button></div></form>`, s => {
+    const f = $("#new", s), box = document.createElement("div"), el = {}; // the pills live on while the words around them change
+    for (const [k, html] of Object.entries(pills)) { box.innerHTML = html; el[k] = box.firstElementChild; }
+    const advent = () => el.kind.value === "advent", list = $("#looklist", s), show = $("#show", s);
+    const open = on => { list.hidden = !on; show.hidden = on; el.look.setAttribute("aria-expanded", on); };
+    const dressed = () => { el.look.textContent = t(`look.${style}`); show.innerHTML = sample(advent() ? "advent" : style, advent() ? [7, 3, 24, 12].map(n => doorKey(year, n)) : ["2027-05", "2027-07", "2027-09", "2027-02"]); };
+    const say = () => {
+      const words = t(advent() ? "new.adventSentence" : "new.sentence", { year, kind: "{kind}", who: "{who}", start: "{start}", look: "{look}" });
+      $(".sentence", s).replaceChildren(...words.split(/(\{\w+\})/).filter(x => x.trim()).map(x => el[x.slice(1, -1)] || Object.assign(document.createElement("span"), { textContent: x.trim() })));
+      open(false); dressed();
+    };
+    say(); el.kind.onchange = () => { say(); el.kind.focus(); };
+    el.look.onclick = () => open(list.hidden); show.onclick = () => advent() || open(true);
+    pickLook(s, l => { style = l; dressed(); open(false); });
+    const check = () => { $("#create", s).disabled = !el.who.value.trim(); }; el.who.addEventListener("input", check); el.who.focus();
     f.onsubmit = async e => {
       e.preventDefault();
-      const to = $("#newname", s).value.trim(); if (!to) return;
+      const to = el.who.value.trim(); if (!to) return;
       const pasted = to.match(/#((?:join|admin)-[A-Z0-9]{6,16})/i); if (pasted) return go(pasted[1]);
-      $("button", f).disabled = true;
-      const months = advent ? Array.from({ length: 24 }, (_, i) => doorKey(year, i + 1)) : Array.from({ length: 12 }, (_, i) => addMonths(start, i));
+      $("#create", s).disabled = true;
+      const months = advent() ? Array.from({ length: 24 }, (_, i) => doorKey(year, i + 1)) : Array.from({ length: 12 }, (_, i) => addMonths(el.start.value, i));
       try {
-        const id = await store.createCalendar({ to, style: advent ? "advent" : style, months, opens: Object.fromEntries(months.map(m => [m, day(m).getTime()])) });
+        const id = await store.createCalendar({ to, style: advent() ? "advent" : style, months, opens: Object.fromEntries(months.map(m => [m, day(m).getTime()])) });
         for (let i = 0; !calById(id) && i < 100; i++) await new Promise(r => setTimeout(r, 50));
         go(shared?.length ? "shared" : `c-${id}`);
-      } catch (x) { $("button", f).disabled = false; sorry(x); }
+      } catch (x) { check(); sorry(x); }
     };
   });
 }
@@ -278,7 +307,7 @@ function pageMaker(c) {
   draw(`${head("", own ? `<button class="name" id="set" aria-label="${esc(t("settings"))}">${title}</button>` : `<div class="name">${title}</div>`, iconBtn("eye", t("pre.show", { name: c.to }), `data-go="view-${c.id}"`))}
     <div class="col line"><p><b>${esc(line)}</b>${bare ? ` ${esc(t("cal.bare", { n: bare }))}` : ""}</p>${guests(c).length ? "" : `<p class="muted">${esc(tl("cal.alone", look, { name: c.to }))}</p>`}
       <div class="shares"><button class="btn" id="share">${ico("share")}<span>${esc(t("share.to", { name: c.to }))}</span></button>${own ? `<button class="btn alt" id="shareadmin">${ico("pen")}<span>${esc(t("share.admin"))}</span></button>` : ""}</div></div>
-    ${house(ms.map(m => ({ ym: m, open: count(m) > 0, photo: photoOf(data[m]), line: !v.months ? "" : c.seen[m] && count(m) ? t("cal.seen", { date: fmt(new Date(c.seen[m]), { day: "numeric", month: "short" }) }) : count(m) ? t("cal.n", { n: count(m) }) : t("cal.empty") })), look)}${own ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
+    ${house(ms.map(m => ({ ym: m, open: count(m) > 0, photo: photoOf(data[m]), line: !v.months ? "" : c.seen[m] && count(m) ? t("cal.seen", { date: fmt(new Date(c.seen[m]), { day: "numeric", month: "short" }) }) : count(m) ? t("cal.n", { n: count(m) }) : t("cal.empty") })), look, fromLine(c))}${own ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
   fillWindows(c, data);
   $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => push.gone(c).then(() => store.leave(c)).then(() => go("", true)).catch(sorry)));
   $$(".win").forEach(w => w.onclick = () => go(`c-${c.id}-${w.dataset.ym}`));
@@ -286,6 +315,7 @@ function pageMaker(c) {
   $("#shareadmin")?.addEventListener("click", () => store.adminCode(c).then(code => share(inviteLink("admin", code, c), tl("share.adminText", look, { name: c.to }), isAdvent(c) ? "share.adminCopied.advent" : "share.adminCopied"),
     e => e.code === "permission-denied" ? toast(t("err.rules"), "OK", () => {}) : sorry(e))); // the creator may always do this, unless Firebase still has older rules
   $("#set")?.addEventListener("click", () => settings(c, data));
+  if (own) { const f = $(".frieze"); f.classList.add("mine"); f.innerHTML = `<button aria-label="${esc(t("set.lineLabel"))}">${f.innerHTML}</button>`; $("button", f).onclick = () => { settings(c, data); $("#s-line").focus(); }; }
 }
 // Chrome's share sheet shows the icon it has stored for the shared address. For one it has
 // never opened it takes any page of the same host, so an invite could carry the icon of
@@ -311,14 +341,15 @@ async function share(url, text, copied) {
 function settings(c, data) {
   const people = c.memberUids.filter(u => u !== c.createdBy);
   sheet(`<form id="sform" class="fields"><input id="s-to" maxlength="60" value="${esc(c.to)}" placeholder="${esc(t("set.name"))}" aria-label="${esc(t("set.name"))}">
-      <textarea id="s-msg" maxlength="500" rows="2" placeholder="${esc(t("set.message"))}" aria-label="${esc(t("set.message"))}">${esc(c.message)}</textarea><button class="btn">${esc(t("save"))}</button></form>${isAdvent(c) ? "" : looksPicker(lookOf(c))}
+      <input id="s-msg" maxlength="120" value="${esc(c.message)}" placeholder="${esc(t("set.title", { title: tl("house.motto", lookOf(c)) }))}" aria-label="${esc(t("set.titleLabel"))}">
+      <input id="s-line" maxlength="60" value="${esc(c.line)}" placeholder="${esc(t("set.line", { line: t("home.from", { name: maker(c) }) }))}" aria-label="${esc(t("set.lineLabel"))}"><button class="btn">${esc(t("save"))}</button></form>${isAdvent(c) ? "" : looksPicker(lookOf(c))}
     <h2>${esc(t("set.people"))}</h2>${people.length ? `<ul class="people">${people.map(u => `<li>${avatar(c.members[u])}<span class="grow">${esc(c.members[u]?.name)}${isAdmin(c, u) ? `<i>${esc(t("set.admin"))}</i>` : ""}</span>${iconBtn("close", t("remove"), `data-out="${esc(u)}"`)}</li>`).join("")}</ul>` : `<p class="muted">${esc(t("set.nobody"))}</p>`}
     <button class="text danger" id="s-del">${esc(t("set.delete"))}</button>`, s => {
     pickLook(s, style => store.updateCalendar(c.id, { style }).catch(sorry));
     $("#sform", s).onsubmit = e => {
       e.preventDefault();
       const to = $("#s-to", s).value.trim() || c.to;
-      closeSheet(); store.updateCalendar(c.id, { to, message: $("#s-msg", s).value.trim() }).catch(sorry);
+      closeSheet(); store.updateCalendar(c.id, { to, message: $("#s-msg", s).value.trim(), line: $("#s-line", s).value.trim() }).catch(sorry);
     };
     $$("[data-out]", s).forEach(b => b.onclick = () => ask(t("set.removeAsk", { name: c.members[b.dataset.out]?.name }), t("remove"), () => store.removeMember(c, b.dataset.out).catch(sorry)));
     $("#s-del", s).onclick = () => ask(t("set.deleteAsk", { name: c.to }), t("set.delete"), async () => {
@@ -338,12 +369,12 @@ function pageLoved(c) {
   if (!c.preview) store.syncMe(c);
   const ms = monthsOf(c), next = ms.find(m => !isOpen(c, m)), fresh = ms.filter(m => isOpen(c, m) && !c.seen[m]);
   const line = fresh.length ? tl("cal.waiting", look, { n: fresh.length, month: monthName(fresh[0]) }) : next ? t("cal.nextIn", { month: monthName(next), when: when(c.opens[next]) }) : tl("cal.all", look);
-  draw(`${head(c.preview ? `c-${c.id}` : "", `<h1 class="name">${esc(t("home.from", { name: maker(c) }))}</h1>`)}
-    <div class="col line">${c.message ? `<p>${esc(c.message)}</p>` : ""}<p><b>${esc(line)}</b></p>${coming(v).length ? `<div class="shares"><button class="btn alt" id="ics">${ico("plan")}<span>${esc(t("ics.add"))}</span></button></div>` : ""}</div>
+  draw(`${head(c.preview ? `c-${c.id}` : "", `<h1 class="name whole">${esc(titleOf(c))}</h1>`, coming(v).length ? iconBtn("plan", t("ics.add"), 'id="ics"') : "")}
+    <div class="col line"><p><b>${esc(line)}</b></p></div>
     ${house(hung(c).map(m => {
       const o = isOpen(c, m), n = daysTo(c.opens[m]);
       return { ym: m, photo: o ? photoOf(v.months[m]) : "", open: o && !!c.seen[m], fresh: o && !c.seen[m], line: o ? (c.seen[m] ? "" : tl("cal.openMe", look)) : n > 0 && n <= 31 ? t("when.short", { n }) : "" };
-    }), look)}${c.preview ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
+    }), look, fromLine(c))}${c.preview ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
   fillWindows(c, v.months);
   $("#ics")?.addEventListener("click", () => importCalendar(c, v).catch(sorry));
   $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => push.gone(c).then(() => store.leave(c)).then(() => go("", true)).catch(sorry)));
@@ -409,7 +440,7 @@ function pageMonth(c, ym) {
   if (!edit && !c.seen[ym] && !v.marked) { v.marked = true; if (pre) pre.seen[ym] = now(); else store.markSeen(c.id, ym).catch(() => {}); }
   const ms = monthsOf(c), next = ms[ms.indexOf(ym) + 1], fallback = tl("month.default", look, { month: monthName(ym), date: fmt(day(ym), { day: "numeric", month: "long" }) });
   draw(`${head(path(c), `<p class="name">${esc(isDoor(ym) ? monthName(ym) : monthYear(ym))}</p>`)}
-    <div class="lintel ${v.drawn ? "still" : ""}"><div class="col">${frame(ym, look)}${edit
+    <div class="lintel ${v.drawn ? "still" : ""}"><div class="col">${LOOKS[look].board ? LOOKS[look].list ? "" : `<span class="frame">${art(ym, look)}</span>` : frame(ym, look)}${edit
       ? `<textarea id="headline" rows="1" maxlength="120" placeholder="${esc(fallback)}" aria-label="${esc(t("month.head", { month: monthName(ym) }))}">${esc(m.headline)}</textarea>`
       : `<h1>${esc(m.headline || fallback)}</h1>`}</div></div>
     <div class="col gifts">${edit ? `<p class="muted">${esc(isOpen(c, ym) ? t("month.isOpen", { name: c.to }) : t("month.opens", { name: c.to, when: when(c.opens[ym]) }))}</p>` : ""}
@@ -714,7 +745,7 @@ let sheetEl = null, sheetBack = null;
 function sheet(html, wire) {
   const from = sheetEl ? sheetBack : document.activeElement;
   closeSheet(); sheetBack = from;
-  sheetEl = document.createElement("div"); sheetEl.className = "sheet-wrap"; if (look !== "wagner" && !html.includes('class="looks"')) sheetEl.dataset.look = look; // the small houses bring their own colours
+  sheetEl = document.createElement("div"); sheetEl.className = "sheet-wrap"; if (look !== "wagner" && !/id="new"|class="looks"/.test(html)) sheetEl.dataset.look = look; // the small houses bring their own colours
   sheetEl.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="sr" data-close>${esc(t("close"))}</button><span class="grip"></span>${html}</div>`;
   document.body.append(sheetEl); document.documentElement.classList.add("sheet-open");
   const s = $(".sheet", sheetEl);
@@ -731,7 +762,7 @@ addEventListener("keydown", e => {
   if (!sheetEl) return;
   if (e.key === "Escape") return closeSheet();
   if (e.key !== "Tab") return;
-  const f = $$("button,input,textarea,a[href]", sheetEl).filter(x => !x.disabled), a = document.activeElement;
+  const f = $$("button,input,select,textarea,a[href]", sheetEl).filter(x => !x.disabled), a = document.activeElement;
   if (e.shiftKey && a === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
 });
 function ask(text, yes, run) {

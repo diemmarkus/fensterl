@@ -25,7 +25,11 @@ Before every commit: `python3 tools/bump-version.py`, `sh tools/test/run.sh`. If
 
 After Otto Wagner, at Markus's request (a first Secession version with the gold dome was not what Markus meant): the rose tiles, straight windows and lion cornice of the Majolikahaus, the green ironwork and gilded sunflowers of the Stadtbahn, the bolted slabs of the Postsparkasse. All drawn in `scenes.js`, one stylised plant per month behind the windows. Federo for headings. Green, ivory, gold; rose only in the ornament and on tickets.
 
-Six looks to choose from per calendar (`style` field, `LOOKS` in `scenes.js`, daytime colours under `[data-look]` in `style.css`; night is mixed from them): three for people (lovers, family & friends, rock 'n' roll) and three for places (Vienna, Paris, Amsterdam). Every look but Vienna has its own twelve pictures behind the windows (`MOTIFS_*`, January to December; Vienna and the old looks show plants). The ones for people also have their own words (`key.look` in `i18n.js`, read with `tl`). Alps, Aegean and Bauhaus are marked `old`: not offered any more, but calendars that have them keep them. A look colours only its calendar's pages.
+Seven looks to choose from per calendar (`style` field, `LOOKS` in `scenes.js`, daytime colours under `[data-look]` in `style.css`; night is mixed from them). Only the places (Vienna, Paris, Amsterdam) and the Advent calendar are houses, at Markus's request. The others are `board: true`: no house parts, just a `cover` on each picture, and `style.css` lays them out (lovers: envelopes; family: wrapped photos on a line; rock: record sleeves). `pure` ("Plain"/"Schlicht") is also `list: true`: month names, a dot, no pictures but the maker's own; keep it that bare. `sample(look, keys)` draws the small pieces to choose by.
+
+The loved one's page has the calendar's title on top (`message`, default `house.motto`) and "From Jonas" on the house (`line`, default `home.from`); the maker changes both in settings, or taps the line. Creating a calendar is one sentence with pills (`newCalendar`, after Monetrip's add sheet); the wording with its `{pills}` is in `i18n.js`.
+
+Every look but Vienna has its own twelve pictures behind the windows (`MOTIFS_*`, January to December; Vienna and the old looks show plants). The ones for people also have their own words (`key.look` in `i18n.js`, read with `tl`). Alps, Aegean and Bauhaus are marked `old`: not offered any more, but calendars that have them keep them. A look colours only its calendar's pages.
 
 ## Shared domain
 

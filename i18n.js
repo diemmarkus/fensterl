@@ -34,7 +34,7 @@ const DICT = {
     "shared.first": "You have no calendar yet. Tap + to make one, then choose the month.", "shared.guest": "You can only add to calendars you make or help fill.",
     "shared.adding": "Adding {n} of {all}…", "shared.added": "{n} surprises added", "shared.partly": "Only {n} of {all} could be added. Files can be up to 10 MB.",
     "pre.show": "See it as {name} does", "pre.as": "What {name} sees", "pre.today": "Today", "pre.done": "Done",
-    look: "Style", "look.lovers": "Lovers", "look.family": "Family & friends", "look.rock": "Rock ’n’ roll", "look.wagner": "Vienna", "look.alm": "Alps", "look.aegean": "Aegean", "look.paris": "Paris", "look.amsterdam": "Amsterdam", "look.bauhaus": "Bauhaus",
+    look: "Style", "look.pure": "Plain", "look.lovers": "Lovers", "look.family": "Family & friends", "look.rock": "Rock ’n’ roll", "look.wagner": "Vienna", "look.alm": "Alps", "look.aegean": "Aegean", "look.paris": "Paris", "look.amsterdam": "Amsterdam", "look.bauhaus": "Bauhaus",
     "install.offer": "Put Fensterl on your home screen", "install.why": "It opens like an app, so the next window is one tap away.", "install.do": "Install", "install.later": "Not now", "install.ok": "OK",
     "install.android": "In Chrome, tap ⋮, then “Add to Home screen”.",
     "install.menu": "Install app", "install.ios": "In Safari, tap Share, then “Add to Home Screen”.",
@@ -43,7 +43,9 @@ const DICT = {
 
     "home.title": "Your calendars", "home.empty": "No calendar yet. Tap + to make the first one.", "home.emptyGuest": "No calendar yet. Open the invite link someone sent you.",
     "home.for": "For {name}", "home.from": "From {name}", "home.filled": "{n} of 12 filled", "home.new": "New calendar",
-    "new.ph": "Who is it for?", "new.create": "Create", "new.start": "Starts in",
+    "new.ph": "Who is it for?", "new.create": "Create", "new.start": "Starts in", "new.who": "their name",
+    "new.kind": "Kind of calendar", "new.year": "A year of surprises", "new.advent": "An Advent calendar",
+    "new.sentence": "{kind} for {who} starting in {start} in the {look} style", "new.adventSentence": "{kind} for {who} from 1 to 24 December {year}",
 
     "cal.for": "For {name}", "cal.empty": "Empty", "cal.n": { one: "{n} surprise", other: "{n} surprises" }, "cal.seen": "Seen {date}",
     "cal.nextIn": "{month} opens {when}.", "cal.nextEmpty": "{month} opens {when} and is still empty.", "cal.all": "Every window is open. What a year.",
@@ -53,7 +55,7 @@ const DICT = {
     "share.text": "{name}, I made you something. A new window opens on the first of every month.", "share.copied": "Invite link copied",
     "share.to": "Share with {name}", "share.admin": "Invite admin", "share.adminText": "Help me fill the surprise calendar for {name}. This link shows every month, so please don't pass it on to {name}.", "share.adminCopied": "Admin link copied. It shows every month.", "share.failed": "Couldn't copy. The link is {url}",
 
-    "set.name": "Their name", "set.message": "A line to greet them (no spoilers)", "set.people": "Who can open it", "set.admin": "Admin", "set.nobody": "Nobody has opened the link yet.",
+    "set.name": "Their name", "set.title": "Title: {title}", "set.titleLabel": "Title at the top", "set.line": "Line above the windows: {line}", "set.lineLabel": "Line above the windows", "set.people": "Who can open it", "set.admin": "Admin", "set.nobody": "Nobody has opened the link yet.",
     "set.removeAsk": "Remove {name}? The invite link changes too, so the old one stops working.", "set.delete": "Delete calendar",
     "set.deleteAsk": "Delete the calendar for {name} with everything in it, for both of you?", "set.deleted": "Calendar deleted",
     "set.leave": "Leave calendar", "set.leaveAsk": "Leave this calendar? You can come back with the invite link.",
@@ -71,7 +73,6 @@ const DICT = {
     "f.uploading": "Uploading… {n}%", "f.tooBig": "That file is over 10 MB. For a long video, add a link instead.", "f.badType": "Please pick a photo, video, sound file or PDF.", "f.heic": "This browser can't read that photo. Save it as JPEG first.",
     "b.removed": "Removed", "t.ticket": "A ticket for you", "t.plan": "We have a plan", "t.open": "Open ticket", "t.link": "Open link", "t.missing": "Couldn't load this file. Tap to try again.",
 
-    "new.kind": "Kind of calendar", "new.year": "A whole year", "new.advent": "Advent calendar", "new.adventText": "24 doors for Advent {year}. One opens each day from 1 to 24 December.",
     door: "Door {n}", "house.motto.advent": "24 doors until Christmas", "home.for.advent": "Advent calendar for {name}", "home.from.advent": "Advent calendar from {name}",
     "cal.all.advent": "All 24 doors are open. Merry Christmas!", "cal.bare": { one: "1 door is still empty.", other: "{n} doors are still empty." },
     "cal.alone.advent": "Send {name} the link whenever you like. They only see the doors whose day has come.",
@@ -118,7 +119,7 @@ const DICT = {
     "shared.first": "Du hast noch keinen Kalender. Tippe auf +, leg einen an und wähle dann den Monat.", "shared.guest": "Hinzufügen kannst du nur bei Kalendern, die du machst oder mit füllst.",
     "shared.adding": "Füge {n} von {all} hinzu…", "shared.added": "{n} Überraschungen hinzugefügt", "shared.partly": "Nur {n} von {all} konnten hinzugefügt werden. Dateien dürfen bis 10 MB groß sein.",
     "pre.show": "Ansehen wie {name}", "pre.as": "Das sieht {name}", "pre.today": "Heute", "pre.done": "Fertig",
-    look: "Stil", "look.lovers": "Verliebte", "look.family": "Familie & Freunde", "look.rock": "Rock ’n’ Roll", "look.wagner": "Wien", "look.alm": "Alm", "look.aegean": "Ägäis", "look.paris": "Paris", "look.amsterdam": "Amsterdam", "look.bauhaus": "Bauhaus",
+    look: "Stil", "look.pure": "Schlicht", "look.lovers": "Verliebte", "look.family": "Familie & Freunde", "look.rock": "Rock ’n’ Roll", "look.wagner": "Wien", "look.alm": "Alm", "look.aegean": "Ägäis", "look.paris": "Paris", "look.amsterdam": "Amsterdam", "look.bauhaus": "Bauhaus",
     "install.offer": "Hol dir Fensterl auf den Startbildschirm", "install.why": "Es öffnet sich wie eine App, und das nächste Fenster ist nur einen Tipp entfernt.", "install.do": "Installieren", "install.later": "Nicht jetzt", "install.ok": "OK",
     "install.android": "In Chrome auf ⋮ tippen, dann „Zum Startbildschirm hinzufügen“.",
     "install.menu": "App installieren", "install.ios": "In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.",
@@ -127,7 +128,9 @@ const DICT = {
 
     "home.title": "Deine Kalender", "home.empty": "Noch kein Kalender. Tippe auf +, um den ersten zu machen.", "home.emptyGuest": "Noch kein Kalender. Öffne den Einladungslink, den du bekommen hast.",
     "home.for": "Für {name}", "home.from": "Von {name}", "home.filled": "{n} von 12 gefüllt", "home.new": "Neuer Kalender",
-    "new.ph": "Für wen ist er?", "new.create": "Anlegen", "new.start": "Beginnt im",
+    "new.ph": "Für wen ist er?", "new.create": "Anlegen", "new.start": "Beginnt im", "new.who": "Name",
+    "new.kind": "Art des Kalenders", "new.year": "Ein Jahr voller Überraschungen", "new.advent": "Ein Adventkalender",
+    "new.sentence": "{kind} für {who} ab {start} im Stil {look}", "new.adventSentence": "{kind} für {who} vom 1. bis 24. Dezember {year}",
 
     "cal.for": "Für {name}", "cal.empty": "Leer", "cal.n": { one: "{n} Überraschung", other: "{n} Über\u00adraschungen" }, "cal.seen": "Gesehen {date}",
     "cal.nextIn": "{month} geht {when} auf.", "cal.nextEmpty": "{month} geht {when} auf und ist noch leer.", "cal.all": "Alle Fenster sind offen. Was für ein Jahr.",
@@ -137,7 +140,7 @@ const DICT = {
     "share.text": "{name}, ich hab dir etwas gemacht. Am Ersten jedes Monats geht ein neues Fenster auf.", "share.copied": "Einladungslink kopiert",
     "share.to": "Mit {name} teilen", "share.admin": "Admin einladen", "share.adminText": "Hilf mir, den Überraschungskalender für {name} zu füllen. Der Link zeigt alle Monate, also bitte nicht an {name} weiterschicken.", "share.adminCopied": "Admin-Link kopiert. Er zeigt alle Monate.", "share.failed": "Kopieren ging nicht. Der Link ist {url}",
 
-    "set.name": "Name", "set.message": "Ein Satz zur Begrüßung (nichts verraten)", "set.people": "Wer ihn öffnen kann", "set.admin": "Admin", "set.nobody": "Noch niemand hat den Link geöffnet.",
+    "set.name": "Name", "set.title": "Titel: {title}", "set.titleLabel": "Titel ganz oben", "set.line": "Zeile über den Fenstern: {line}", "set.lineLabel": "Zeile über den Fenstern", "set.people": "Wer ihn öffnen kann", "set.admin": "Admin", "set.nobody": "Noch niemand hat den Link geöffnet.",
     "set.removeAsk": "{name} entfernen? Der Einladungslink ändert sich dabei, der alte funktioniert dann nicht mehr.", "set.delete": "Kalender löschen",
     "set.deleteAsk": "Den Kalender für {name} mit allem darin löschen, für euch beide?", "set.deleted": "Kalender gelöscht",
     "set.leave": "Kalender verlassen", "set.leaveAsk": "Diesen Kalender verlassen? Mit dem Einladungslink kommst du wieder hinein.",
@@ -155,7 +158,6 @@ const DICT = {
     "f.uploading": "Lädt hoch… {n} %", "f.tooBig": "Die Datei hat mehr als 10 MB. Nimm für ein langes Video lieber einen Link.", "f.badType": "Bitte wähle ein Foto, Video, eine Tondatei oder ein PDF.", "f.heic": "Dieser Browser kann das Foto nicht lesen. Speichere es zuerst als JPEG.",
     "b.removed": "Entfernt", "t.ticket": "Ein Ticket für dich", "t.plan": "Wir haben etwas vor", "t.open": "Ticket öffnen", "t.link": "Link öffnen", "t.missing": "Die Datei konnte nicht geladen werden. Tippe, um es nochmal zu versuchen.",
 
-    "new.kind": "Art des Kalenders", "new.year": "Ein ganzes Jahr", "new.advent": "Adventkalender", "new.adventText": "24 Türchen für den Advent {year}. Vom 1. bis 24. Dezember geht jeden Tag eines auf.",
     door: "Türchen {n}", "house.motto.advent": "24 Türchen bis Weihnachten", "home.for.advent": "Adventkalender für {name}", "home.from.advent": "Adventkalender von {name}",
     "cal.all.advent": "Alle 24 Türchen sind offen. Frohe Weihnachten!", "cal.bare": { one: "1 Türchen ist noch leer.", other: "{n} Türchen sind noch leer." },
     "cal.alone.advent": "Schick {name} den Link, wann du willst. Zu sehen sind nur die Türchen, deren Tag schon da ist.",

@@ -21,7 +21,7 @@ const http = require("http");
   const m = await installed("maker", "de-AT", false);
   await m.goto(URL0); await m.waitForSelector("#google"); await m.evaluate(() => window.__google("Jonas Berg " + Date.now())); await m.waitForSelector("#fab:not([hidden])");
   await m.waitForTimeout(3000); ok("nobody is asked before there is a calendar", !(await m.locator("#bell").count()));
-  await m.click("#fab"); await m.fill("#newname", "Lena"); await m.click("#new button"); await m.waitForSelector(".windows .win");
+  await m.click("#fab"); await m.fill("#newname", "Lena"); await m.click("#create"); await m.waitForSelector(".windows .win");
   await m.waitForSelector("#bell", { timeout: 6000 }); await shot(m, "40-notify-offer"); await m.click("#bell"); await m.waitForFunction(() => /sind an/.test(document.querySelector("#toast").innerText)); await m.waitForTimeout(300);
   ok("turning it on brings a first notification", got["/maker"] === 1);
   const cal = () => [...db].find(([k]) => k.startsWith("cal:"))[1]; await m.waitForTimeout(1700);
