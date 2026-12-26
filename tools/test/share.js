@@ -3,12 +3,12 @@
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "../.."), TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", webmanifest: "application/manifest+json" };
 const srv = http.createServer((q, r) => {
-  const f = path.join(ROOT, new URL(q.url, "http://x").pathname.replace(/^\/calendar-\//, "/").replace(/\/$/, "/index.html"));
+  const f = path.join(ROOT, new URL(q.url, "http://x").pathname.replace(/^\/fensterl\//, "/").replace(/\/$/, "/index.html"));
   if (q.method !== "GET" || !f.startsWith(ROOT) || !fs.existsSync(f)) { r.statusCode = 405; return r.end(); }
   r.setHeader("content-type", TYPES[f.split(".").pop()] || "application/octet-stream"); r.end(fs.readFileSync(f));
 }).listen(5998, "127.0.0.1", async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM }), p = await b.newPage();
-  await p.goto("http://127.0.0.1:5998/calendar-/"); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller);
+  await p.goto("http://127.0.0.1:5998/fensterl/"); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller);
   const target = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"))).share_target;
   if (!target.params.files[0].accept.includes("text/plain")) { console.log("FAIL Android would not offer Fensterl for links"); process.exitCode = 1; }
   await p.evaluate(t => {
@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => {
     const i = Object.assign(document.createElement("input"), { type: "file", name: t.params.files[0].name }); i.files = d.files; f.append(i); document.body.append(f); f.submit();
   }, target);
   await p.waitForURL(/#shared$/);
-  const got = await p.evaluate(async () => { const c = await caches.open("fl-shared"); return [await (await c.match("/calendar-/shared/list")).json(), await (await c.match("/calendar-/shared/0")).text()]; });
+  const got = await p.evaluate(async () => { const c = await caches.open("fl-shared"); return [await (await c.match("/fensterl/shared/list")).json(), await (await c.match("/fensterl/shared/0")).text()]; });
   const ok = got[0].title === "title ä" && got[0].files[0].name === "Zug \u{1F682}.jpg" && got[0].files[0].type === "image/jpeg" && got[1] === "hello";
   console.log(ok ? "ok   the service worker takes what is shared" : "FAIL share " + JSON.stringify(got)); process.exitCode = ok ? 0 : 1;
 

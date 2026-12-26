@@ -1,6 +1,6 @@
 ---
 name: fensterl
-description: How Fensterl (this repo, the surprise calendar) is built, tested and changed safely. Read before changing anything in diemmarkus/calendar-.
+description: How Fensterl (this repo, the surprise calendar) is built, tested and changed safely. Read before changing anything in diemmarkus/fensterl.
 ---
 
 # Fensterl

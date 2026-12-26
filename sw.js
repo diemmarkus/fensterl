@@ -23,7 +23,7 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
-const ROOT = new URL("./", location).pathname; // "/calendar-/"
+const ROOT = new URL("./", location).pathname; // "/fensterl/"
 const APP_PAGES = new Set([ROOT, ROOT + "index.html"]);
 const FIREBASE_SDK = /^https:\/\/www\.gstatic\.com\/firebasejs\/\d/;
 const STATIC_EXT = /\.(js|css|woff2|png|svg|ico)$/; // not the manifest: Android must always see its current colours

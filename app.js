@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=25";
-import * as store from "./store.js?v=25";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=25";
-import { scene, LOOKS } from "./scenes.js?v=25";
-import * as push from "./push.js?v=25";
-import { legalDoc } from "./legal.js?v=25";
+import { SERVICE } from "./firebase-config.js?v=26";
+import * as store from "./store.js?v=26";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=26";
+import { scene, LOOKS } from "./scenes.js?v=26";
+import * as push from "./push.js?v=26";
+import { legalDoc } from "./legal.js?v=26";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

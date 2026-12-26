@@ -14,7 +14,7 @@ import { due, over, words } from "./when.js";
 import { newKeys, push } from "./webpush.js";
 
 const SITE = "https://diemmarkus.github.io";
-const APP = SITE + "/calendar-/";
+const APP = SITE + "/fensterl/";
 const PUSH_HOST = /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)+push\.apple\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)\//;
 const KEY = /^\d{4}-\d\d(-\d\d)?$/, ID = /^[a-z0-9]{10,40}$/i;
 

@@ -2,7 +2,7 @@
 
 A year of surprises for someone you love. You fill twelve windows with poems, photos, tickets, plans, letters and links; on the 1st of each month the next one opens for them.
 
-- Live (after setup): https://diemmarkus.github.io/calendar-/
+- Live: https://diemmarkus.github.io/fensterl/
 - Sign in with Google to make calendars. The person you make one for only needs the invite link and a first name.
 - On Android, share photos, links, songs, videos and PDFs from other apps straight into a month (once Fensterl is installed).
 - Invite admins with a second link: they see and fill every month with you.
