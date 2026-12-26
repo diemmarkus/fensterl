@@ -63,7 +63,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 
 .top{display:flex;align-items:center;gap:4px;max-width:900px;margin:auto;padding:8px 14px 8px 8px;min-height:62px}
 .top>.brand:first-child{padding-left:12px}
-.brand{font:400 26px/1 var(--display);color:var(--accent-text);margin-right:auto}
+.brand{font:400 26px/1 var(--display);color:var(--accent-text);margin-right:auto;display:inline-flex;align-items:center;gap:10px}
 .top .name{margin-right:auto;border:0;background:none;padding:6px;text-align:left;font-weight:600}
 .top h1.name{font-weight:400;padding:0 6px}
 .top h1{font-weight:400;font-size:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
