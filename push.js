@@ -1,7 +1,7 @@
 // Notifications. The sender (tools/sender) needs to know when windows open and which are still empty, never what is in them.
-import * as store from "./store.js?v=35";
-import { SERVICE } from "./firebase-config.js?v=35";
-import { lang } from "./i18n.js?v=35";
+import * as store from "./store.js?v=36";
+import { SERVICE } from "./firebase-config.js?v=36";
+import { lang } from "./i18n.js?v=36";
 
 const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const possible = !!SERVICE && !store.demo && "PushManager" in window && "Notification" in window && "serviceWorker" in navigator; // an iPhone only has it once the app is installed

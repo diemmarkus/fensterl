@@ -25,6 +25,7 @@ const path = require("path"), fs = require("fs");
   const add = async (kind, fill) => { await m.click("#fab"); if (kind === "note") await shot(m, "5-kinds"); await m.click(`[data-k=${kind}]`); await fill(); await m.click("#g-save"); await m.waitForSelector(".sheet-wrap", { state: "detached" }); };
   const pick = async (sel, file) => { const [fc] = await Promise.all([m.waitForEvent("filechooser"), typeof sel === "string" ? m.click(sel) : sel.click()]); const a = await fc.element().getAttribute("accept"); await fc.setFiles(file); await m.waitForSelector("#g-status b"); return a; };
   const png = await m.screenshot(); const big = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(2.2e6, 65)]);
+  ok("the last row is a door between two street windows", (await m.locator(".windows li:has(.win)").evaluateAll(l => l.map(e => e.className).join())) === ",,,,,,,,,gw,gd,gw");
   await m.locator(".windows .win").first().click(); await m.waitForSelector("#headline");
   await m.fill("#headline", "The month of opera"); await m.locator("#headline").blur();
   await add("poem", async () => { await m.fill("#g-title", "Window"); await m.fill("#g-poem", "The house was quiet, yellow, tall,\nand blue the shutters on the wall.\nI hid a year behind each one\nand waited for the month to come."); await shot(m, "6-edit"); });

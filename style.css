@@ -88,8 +88,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .garland{display:block;width:calc(100% + 2*clamp(18px,4.500vw,52px) - 12px);margin:-20px calc(6px - clamp(18px,4.500vw,52px)) 16px}
 .windows li{position:relative}
 .vines{position:absolute;left:-13.800%;top:0;width:127.600%;height:auto;margin-top:-13.800%;pointer-events:none}
-.v4{display:none}
-@media(min-width:680px){.windows{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 60px}.v4{display:inline}.v3{display:none}}
+@media(min-width:680px){.windows{gap:24px 60px}.ground .house{max-width:680px}}
 .rail{position:absolute;left:0;bottom:0;width:100%;height:46px}
 .base{height:40px;margin-inline:3.500%;background:radial-gradient(circle,var(--iron) 1.800px,#0000 2.300px) 50% 5px/40px 30px,linear-gradient(90deg,var(--trim2) 1px,#0000 1px) 50% 0/80px 100%,var(--base);border-top:4px solid var(--trim)}
 .win{display:block;width:100%;border:0;padding:0;background:none;color:var(--plate)}
@@ -133,6 +132,17 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 [data-look=alm] .base,[data-look=paris] .base,[data-look=aegean] .base{background:linear-gradient(90deg,var(--iron) 1px,#0000 1px) 50% 0/60px 100%,var(--base)}
 [data-look=amsterdam] .base{background:radial-gradient(ellipse 22px 3px,var(--iron) 60%,#0000 62%) 10px 6px/70px 18px,var(--base);margin-inline:0;height:46px}
 [data-look=bauhaus] .base{background:var(--base);height:22px}
+
+/* the ground floor of the places: a front door between two windows to the street */
+.storey{grid-column:1/-1;margin:2px calc(-1*clamp(18px,4.500vw,52px)) 0;height:12px;background:linear-gradient(var(--trim) 0 8px,var(--trim2) 8px)}.storey:has(.rail){height:auto;background:none}.storey .rail{position:static;display:block}
+.ground .wall{padding-bottom:0}
+.gw,.gd{display:flex;flex-direction:column}.gw .win,.gd .win{flex:1;display:flex;flex-direction:column}.gw .plate,.gd .plate{order:-1;margin:0 0 12px}
+.gw{padding-bottom:58px}.gw .frame{flex:1;aspect-ratio:auto;min-height:100px}.yard{position:absolute;left:0;right:0;bottom:0;height:52px;z-index:3;pointer-events:none}.yard svg{display:block;height:100%;width:100%;overflow:visible}
+.gd .frame{aspect-ratio:3/5;border-width:4px 5px 0;box-shadow:0 0 0 1px var(--trim2)}.gd::after{content:"";position:absolute;left:-7px;right:-7px;bottom:0;height:7px;background:var(--trim2);border-top:2px solid var(--trim)}.gd .win{padding-bottom:7px}
+.fan{display:block;margin:auto -1px -1px}.fan svg{display:block;width:100%;overflow:visible}
+.gd .shut{background:var(--door);border:1.500px solid var(--door2)}.gd .shut::before,.gd .shut::after{content:"";position:absolute;left:18%;right:18%;border:1.500px solid var(--door2)}.gd .shut::before{top:7%;height:45%;background:var(--pane,var(--door))}.gd .shut::after{bottom:7%;height:31%}.gd .knob{top:60%;width:min(32%,38px)}
+.street{--door:#7c3a2b;--door2:#4d2118}.street:where([data-look=paris] *){--door:#7d2636;--door2:#4b131f}.street:where([data-look=amsterdam] *){--door:#1f4a3d;--door2:#0f2b22;--pane:#f3d999}.street:where([data-look=newyork] *){--door:#1f2a36;--door2:#0e141b;--pane:#f3d999}
+[data-look=newyork] .ground .base{position:relative;height:74px;background:linear-gradient(#b9b4aa 0 14px,#8b877f 14px 17px,#3b3f45 17px);margin-inline:-50vw;border:0}[data-look=newyork] .ground .base .rail{bottom:4px}
 
 /* the Advent calendar: small doors with their number on them */
 [data-look=advent] .windows{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(14px,4vw,40px)}
@@ -321,6 +331,6 @@ figure{margin:0;display:grid;gap:10px}.slot{min-height:44px}.slot img,.slot vide
 .people,.nobody{margin-top:22px}
 .moving,.moving *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.win,.lintel,.street,.mini{-webkit-touch-callout:none}.win,.street .crown,.street .rail{-webkit-user-select:none;user-select:none}
 #g-to{margin-top:2px}.acts [aria-expanded=true]{background:var(--soft)}
-.lamp{position:absolute;bottom:0;width:56px;height:140px;margin-left:-28px;pointer-events:none}.lamp.l{left:33.500%}.lamp.r{left:66.500%}[data-look=paris] .street .wall{padding-bottom:146px}
-@media(min-width:680px){.lamp{width:72px;height:180px;margin-left:-36px}.lamp.l{left:25%}.lamp.r{left:75%}[data-look=paris] .street .wall{padding-bottom:188px}}
+.lamp{position:absolute;bottom:0;width:56px;height:140px;margin-left:-28px;pointer-events:none}.lamp.l{left:33.500%}.lamp.r{left:66.500%}
+@media(min-width:680px){.lamp{width:72px;height:180px;margin-left:-36px}.lamp.l{left:25%}.lamp.r{left:75%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

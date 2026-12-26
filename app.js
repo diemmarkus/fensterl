@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=35";
-import * as store from "./store.js?v=35";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=35";
-import { scene, LOOKS } from "./scenes.js?v=35";
-import * as push from "./push.js?v=35";
-import { legalDoc } from "./legal.js?v=35";
+import { SERVICE } from "./firebase-config.js?v=36";
+import * as store from "./store.js?v=36";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=36";
+import { scene, LOOKS } from "./scenes.js?v=36";
+import * as push from "./push.js?v=36";
+import { legalDoc } from "./legal.js?v=36";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -99,11 +99,13 @@ const frame = (ym, look = "wagner", photo = "") => `<span class="frame">${art(ym
 const plate = w => isDoor(w.ym) ? `<span class="plate">${doorNo(w.ym)}</span>` : `<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span>`;
 /** All windows of a calendar: a house for the places, and what the other looks have instead. */
 function house(items, look = "wagner", words = tl("house.motto", look)) {
-  const L = LOOKS[look], trim = (i, n) => L.trim ? `<span class="v${n} ${L.front ? "front" : ""}">${L.trim(Math.floor(i / n), i % n)}</span>` : "";
-  const list = `<ul class="windows">${items.map((w, i) => `
-  <li>${trim(i, 3)}${trim(i, 4)}<button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""} ${w.photo ? "has-photo" : ""}" data-ym="${w.ym}" aria-label="${esc(`${isDoor(w.ym) ? monthName(w.ym) : monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym, look, w.photo)}${plate(w)}</button></li>`).join("")}</ul>`;
+  const L = LOOKS[look], ground = L.yard && items.length > 3 && items.length % 3 === 0 ? items.length - 3 : Infinity; // the last three are the ground floor: window, front door, window
+  const trim = i => L.trim && i < ground ? `<span class="${L.front ? "front" : ""}">${L.trim(Math.floor(i / 3), i % 3)}</span>` : "";
+  const floor = i => i === ground ? `<li class="storey" aria-hidden="true">${L.storey || ""}</li>` : "", yard = i => i >= ground && i !== ground + 1 ? `<span class="yard">${L.yard(i > ground)}</span>` : "";
+  const list = `<ul class="windows">${items.map((w, i) => `${floor(i)}
+  <li class="${i < ground ? "" : i === ground + 1 ? "gd" : "gw"}">${trim(i)}<button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""} ${w.photo ? "has-photo" : ""}" data-ym="${w.ym}" aria-label="${esc(`${isDoor(w.ym) ? monthName(w.ym) : monthYear(w.ym)}. ${w.line || ""}`)}">${i === ground + 1 ? `<span class="fan">${L.fan}</span>` : ""}${frame(w.ym, look, w.photo)}${plate(w)}</button>${yard(i)}</li>`).join("")}</ul>`;
   const motto = `<div class="frieze"><span>${esc(words)}</span></div>`;
-  return L.board ? `<div class="street board"><div class="plain">${motto}${list}</div></div>` : `<div class="street"><div class="house">${L.crown()}${motto}<div class="wall">${L.band()}${list}${L.rail}</div><div class="base"></div></div></div>`;
+  return L.board ? `<div class="street board"><div class="plain">${motto}${list}</div></div>` : `<div class="street ${L.yard ? "ground" : ""}"><div class="house">${L.crown()}${motto}<div class="wall">${L.band()}${list}${L.rail}</div><div class="base">${L.road || ""}</div></div></div>`;
 }
 /** A small piece of a look, to choose by: `n` of its windows. */
 function sample(l, keys) {
