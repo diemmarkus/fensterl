@@ -254,7 +254,9 @@ textarea{resize:none;field-sizing:content;display:block;line-height:1.5;max-heig
 .gifts{display:grid;gap:36px;padding-block:24px 110px;justify-items:stretch}
 .gifts>.btn{justify-self:start}
 .gifts article{display:grid;gap:10px}
-.pick{cursor:pointer;border-radius:12px}.pick:hover{outline:2px dashed var(--line);outline-offset:8px}
+.pick{cursor:pointer;border-radius:12px;position:relative}.lintel [role=button]{cursor:pointer}
+.towin{position:absolute;right:10px;top:10px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#10150fb0;color:#fff}.towin[aria-pressed=true]{background:var(--gold);color:#1c1c1a}.towin .ico{width:22px;height:22px}.sorting .towin{display:none}
+.pick:hover{outline:2px dashed var(--line);outline-offset:8px}
 .pick{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .sorting{gap:10px}.sorting .pick{height:76px;overflow:hidden;background:var(--bg);box-shadow:inset 0 0 0 1.500px var(--line);padding:10px 12px}.sorting .pick>*{zoom:.5;pointer-events:none}
 .sorting .pick.held{position:relative;z-index:12;box-shadow:0 8px 24px rgba(10,14,20,.35),inset 0 0 0 2px var(--accent-text);will-change:transform;pointer-events:none}

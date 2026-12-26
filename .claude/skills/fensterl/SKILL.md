@@ -31,6 +31,8 @@ The loved one's page has the calendar's title on top (`message`, default `house.
 
 Every look but Vienna has its own twelve pictures behind the windows (`MOTIFS_*`, January to December; Vienna and the old looks show plants). The ones for people also have their own words (`key.look` in `i18n.js`, read with `tl`). Alps, Aegean and Bauhaus are marked `old`: not offered any more, but calendars that have them keep them. A look colours only its calendar's pages.
 
+The photo in a month's window is the block marked `win`, else the first photo (`inWindow`). The maker taps the window icon on a photo, or the window on the month's page to add one for it.
+
 ## Shared domain
 
 Every app on `diemmarkus.github.io` shares one host. Chrome's Android share sheet shows its stored icon for the exact shared address, else that of any page on the host, so `learnIcon` in `app.js` holds the invite address for a moment before sharing. Don't remove it as dead code.

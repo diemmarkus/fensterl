@@ -60,7 +60,8 @@ const DICT = {
     "set.deleteAsk": "Delete the calendar for {name} with everything in it, for both of you?", "set.deleted": "Calendar deleted",
     "set.leave": "Leave calendar", "set.leaveAsk": "Leave this calendar? You can come back with the invite link.",
 
-    "month.head": "Headline for {month}", "month.default": "Your {month}", "month.hint": "Tap + to put something behind this window.",
+    "month.head": "Headline for {month}", "month.default": "Your {month}", "win.choose": "Show this photo in the window", "win.chosen": "This photo is in the window now.", "win.add": "Add a photo for the window",
+    "month.hint": "Tap + to put something behind this window.",
     "month.opens": "Opens for {name} {when}", "month.isOpen": "{name} can already open this. Changes show right away.",
     "month.none": "This window is still empty. {name} may be a little late, so look again soon.", "month.next": "{month} opens {when}.", "month.goNext": "On to {month}", "month.full": "A month holds 30 surprises at most.",
 
@@ -146,7 +147,8 @@ const DICT = {
     "set.deleteAsk": "Den Kalender für {name} mit allem darin löschen, für euch beide?", "set.deleted": "Kalender gelöscht",
     "set.leave": "Kalender verlassen", "set.leaveAsk": "Diesen Kalender verlassen? Mit dem Einladungslink kommst du wieder hinein.",
 
-    "month.head": "Überschrift für {month}", "month.default": "Dein {month}", "month.hint": "Tippe auf +, um etwas hinter dieses Fenster zu legen.",
+    "month.head": "Überschrift für {month}", "month.default": "Dein {month}", "win.choose": "Dieses Foto im Fenster zeigen", "win.chosen": "Dieses Foto ist jetzt im Fenster.", "win.add": "Ein Foto fürs Fenster hinzufügen",
+    "month.hint": "Tippe auf +, um etwas hinter dieses Fenster zu legen.",
     "month.opens": "Geht für {name} {when} auf", "month.isOpen": "{name} kann das schon öffnen. Änderungen sind sofort zu sehen.",
     "month.none": "Dieses Fenster ist noch leer. {name} ist vielleicht ein bisschen spät dran, schau bald wieder vorbei.", "month.next": "{month} geht {when} auf.", "month.goNext": "Weiter zum {month}", "month.full": "In einen Monat passen höchstens 30 Überraschungen.",
 

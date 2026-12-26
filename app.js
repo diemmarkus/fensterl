@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=23";
-import * as store from "./store.js?v=23";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=23";
-import { scene, LOOKS } from "./scenes.js?v=23";
-import * as push from "./push.js?v=23";
-import { legalDoc } from "./legal.js?v=23";
+import { SERVICE } from "./firebase-config.js?v=24";
+import * as store from "./store.js?v=24";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=24";
+import { scene, LOOKS } from "./scenes.js?v=24";
+import * as push from "./push.js?v=24";
+import { legalDoc } from "./legal.js?v=24";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -58,6 +58,7 @@ const when = ts => { const n = daysTo(ts); return n < 1 ? t("when.today") : t("w
 
 /* ---------- small parts ---------- */
 const IC = {
+  window: '<path d="M5 3h14v16H5zM12 3v16M5 10h14M3 21h18"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', next: '<path d="M9 5l7 7-7 7"/>',
   share: '<circle cx="18" cy="5.500" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.200 10.800l7.600-4.100M8.200 13.200l7.600 4.100"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -107,13 +108,16 @@ function sample(l, keys) {
   return `<span class="street ${L.board ? "board" : ""}" ${dress(l)}>${L.board ? `<span class="few">${wins}</span>` : `<span class="house">${L.crown()}<span class="wall">${wins}</span></span>`}</span>`;
 }
 
-/** The first photo of a month, for its window. Photos carry a small copy; older ones are loaded whole. */
+/** The photo for a month's window: the one the maker chose (`win`), else the first. Photos carry a small copy; older ones are loaded whole. */
+const isImage = b => b.type === "photo" && /^image\//.test(b.file?.type);
+const inWindow = m => { const l = m?.blocks.filter(isImage) || []; return l.find(b => b.win) || l[0]; };
+const chooseWindow = (blocks, id) => blocks.forEach(b => { if (b.id === id) b.win = true; else delete b.win; });
 function photoOf(m) {
-  const f = m?.blocks.find(b => b.type === "photo" && /^image\//.test(b.file?.type))?.file;
+  const f = inWindow(m)?.file;
   return !f ? "" : /^data:image\/jpeg;base64,/.test(f.thumb) ? `<img src="${esc(f.thumb)}" alt="">` : `<img data-whole="${esc(f.id)}" alt="">`;
 }
 function fillWindows(c, months) {
-  $$("[data-whole]").forEach(i => { const ym = i.closest(".win").dataset.ym, f = months[ym].blocks.find(b => b.file?.id === i.dataset.whole).file; store.fileUrl(c.id, ym, f).then(u => { i.src = u; }, () => {}); });
+  $$(".win [data-whole]").forEach(i => { const ym = i.closest(".win").dataset.ym, f = months[ym].blocks.find(b => b.file?.id === i.dataset.whole).file; store.fileUrl(c.id, ym, f).then(u => { i.src = u; }, () => {}); });
 }
 
 /* ---------- pages ----------
@@ -440,15 +444,16 @@ function pageMonth(c, ym) {
   if (!edit && !c.seen[ym] && !v.marked) { v.marked = true; if (pre) pre.seen[ym] = now(); else store.markSeen(c.id, ym).catch(() => {}); }
   const ms = monthsOf(c), next = ms[ms.indexOf(ym) + 1], fallback = tl("month.default", look, { month: monthName(ym), date: fmt(day(ym), { day: "numeric", month: "long" }) });
   draw(`${head(path(c), `<p class="name">${esc(isDoor(ym) ? monthName(ym) : monthYear(ym))}</p>`)}
-    <div class="lintel ${v.drawn ? "still" : ""}"><div class="col">${LOOKS[look].board ? LOOKS[look].list ? "" : `<span class="frame">${art(ym, look)}</span>` : frame(ym, look)}${edit
+    <div class="lintel ${v.drawn ? "still" : ""}"><div class="col">${LOOKS[look].board ? LOOKS[look].list ? "" : `<span class="frame">${art(ym, look, photoOf(m))}</span>` : frame(ym, look, photoOf(m))}${edit
       ? `<textarea id="headline" rows="1" maxlength="120" placeholder="${esc(fallback)}" aria-label="${esc(t("month.head", { month: monthName(ym) }))}">${esc(m.headline)}</textarea>`
       : `<h1>${esc(m.headline || fallback)}</h1>`}</div></div>
     <div class="col gifts">${edit ? `<p class="muted">${esc(isOpen(c, ym) ? t("month.isOpen", { name: c.to }) : t("month.opens", { name: c.to, when: when(c.opens[ym]) }))}</p>` : ""}
-    ${m.blocks.map(b => edit ? `<div class="pick" role="button" tabindex="0" data-b="${esc(b.id)}" aria-label="${esc(t(`k.${b.type}`))}">${gift(b)}</div>` : gift(b)).join("")
+    ${m.blocks.map(b => edit ? `<div class="pick" role="button" tabindex="0" data-b="${esc(b.id)}" aria-label="${esc(t(`k.${b.type}`))}">${gift(b)}${isImage(b) ? `<button class="towin" aria-pressed="${b === inWindow(m)}" aria-label="${esc(tl("win.choose", look))}">${ico("window")}</button>` : ""}</div>` : gift(b)).join("")
       || `<p class="empty">${esc(edit ? tl("month.hint", look) : tl("month.none", look, { name: maker(c) }))}</p>`}
     ${!edit && next ? (isOpen(c, next) ? `<button class="btn" data-go="${path(c)}-${next}">${esc(t("month.goNext", { month: monthName(next) }))}</button>` : `<p><b>${esc(t("month.next", { month: monthName(next), when: when(c.opens[next]) }))}</b></p>`) : ""}</div>`);
   v.drawn = true;
   fillFiles(c, ym, m, app);
+  const whole = $(".lintel [data-whole]"); if (whole) store.fileUrl(c.id, ym, inWindow(m).file).then(u => { whole.src = u; }, () => {});
   if (!edit) return;
   push.filled(c, { [ym]: m.blocks.length > 0 });
 
@@ -459,10 +464,17 @@ function pageMonth(c, ym) {
   hl.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); hl.blur(); } };
   hl.onblur = () => { if (ht) commit(); };
   $$("[data-b]").forEach(el => {
-    const open = e => { if (e.target.closest("audio,video,.facts a")) return; e.preventDefault(); editGift(c, ym, m.blocks.find(b => b.id === el.dataset.b)); };
+    const open = e => { if (e.target.closest("audio,video,.facts a,.towin")) return; e.preventDefault(); editGift(c, ym, m.blocks.find(b => b.id === el.dataset.b)); };
     el.addEventListener("click", open);
     el.onkeydown = e => { if (e.key === "Enter" && e.target === el) open(e); };
   });
+  $$(".towin").forEach(el => el.onclick = () => { chooseWindow(v.month.blocks, el.parentElement.dataset.b); render(); save(); toast(tl("win.chosen", look)); });
+  const shown = $(".lintel .frame"); // the window itself: tap it and add the photo that belongs in it
+  if (shown) {
+    Object.assign(shown, { tabIndex: 0, title: tl("win.add", look) }); shown.setAttribute("role", "button"); shown.setAttribute("aria-label", tl("win.add", look));
+    shown.onclick = () => m.blocks.length >= MAXB ? toast(tl("month.full", look)) : editGift(c, ym, { id: Math.random().toString(36).slice(2, 12), type: "photo", win: true }, true);
+    shown.onkeydown = e => { if (e.key === "Enter") shown.onclick(); };
+  }
   $$("[data-b]").forEach(el => holdToMove(el, c, ym));
   if (incoming?.key === view.key) setTimeout(() => incoming && putIncoming(c, ym), 0);
   fab(tl("month.hint", look), () => {
@@ -673,7 +685,7 @@ function editGift(c, ym, block, isNew, given) {
     const read = () => { $$("[data-k]", s).forEach(i => { const x = i.value.trim(); if (x) b[i.dataset.k] = x; else delete b[i.dataset.k]; }); if (file) b.file = file; if (map) b.map = map; else delete b.map; return b; };
     const whens = $$(".when", s), when = () => whens.forEach(l => { const i = $("input", l), v = i.value; l.classList.toggle("none", !v); $("span", l).textContent = !v ? label(i.dataset.k) : i.type === "date" ? fmt(day(v), { weekday: "short", day: "numeric", month: "long" }) : v; });
     whens.forEach(l => { const i = $("input", l); i.onclick = () => { try { i.showPicker(); } catch { /* then it is typed */ } }; });
-    const check = () => { read(); when(); btn.disabled = busy || !Object.keys(b).some(k => !["id", "type"].includes(k)) || (b.type === "link" && !safeUrl(b.url)) || (b.type === "photo" && !file); };
+    const check = () => { read(); when(); btn.disabled = busy || !Object.keys(b).some(k => !["id", "type", "win"].includes(k)) || (b.type === "link" && !safeUrl(b.url)) || (b.type === "photo" && !file); };
     const showFile = () => { if (status) status.innerHTML = file ? `<b>${esc(file.name)}</b>` : `${ico(b.type)}${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}<small>${esc(t("f.size"))}</small>`; };
     showFile(); check();
     s.addEventListener("input", check);
@@ -701,8 +713,8 @@ function editGift(c, ym, block, isNew, given) {
     const change = (fn, added) => {
       const m = view.key === key && view.month; if (!m) return closeSheet();
       const at = m.blocks.findIndex(x => x.id === b.id);
-      fn(m.blocks, at); closeSheet(); render();
-      const save = () => (added ? store.addGift(c.id, ym, m, added) : store.saveMonth(c.id, ym, m)).catch(() => toast(t("err.save"), t("retry"), save));
+      fn(m.blocks, at); if (added?.win) chooseWindow(m.blocks, added.id); closeSheet(); render();
+      const save = () => (added && !added.win ? store.addGift(c.id, ym, m, added) : store.saveMonth(c.id, ym, m)).catch(() => toast(t("err.save"), t("retry"), save));
       save();
     };
     const move = d => change((l, i) => { const j = i + d; if (i >= 0 && l[j]) { [l[i], l[j]] = [l[j], l[i]]; } });

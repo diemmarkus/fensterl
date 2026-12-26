@@ -43,6 +43,15 @@ const path = require("path"), fs = require("fs");
   await m.locator(".windows .win").nth(1).click(); await m.waitForSelector("#headline"); await add("note", async () => { await m.fill("#g-text", "TOP SECRET"); }); await add("ticket", async () => { await m.fill("#g-what", "SECRET opera"); await m.fill("#g-place", "SECRET hall"); await m.fill("#g-date", soon); await m.fill("#g-time", "19:30"); });
   await m.click("[data-go]"); await m.waitForSelector(".windows"); await m.waitForTimeout(900); await shot(m, "4-maker");
   ok("the photo shows in its window", await m.locator(".windows li").first().locator('.pic img[src^="data:image/jpeg"]').count() === 1);
+  // another photo for the window: tapped on the photo, or added by tapping the window
+  await m.locator(".windows .win").first().click(); await m.waitForSelector(".towin"); await m.locator(".lintel .frame").click();
+  await m.setInputFiles("#g-file", { name: "two.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") });
+  await m.waitForSelector("#g-status b"); await m.click("#g-save"); await m.waitForFunction(() => document.querySelectorAll(".towin").length === 2);
+  const chosen = () => m.locator(".towin").evaluateAll(l => l.map(x => x.ariaPressed).join()), pic = () => m.locator(".lintel .pic img").getAttribute("src");
+  ok("a photo added through the window is shown in it", await chosen() === "false,true"); const p2 = await pic();
+  await m.locator(".towin").first().click(); await m.waitForTimeout(600); ok("tapping a photo's window puts that one in", await chosen() === "true,false" && await pic() !== p2 && !(await m.locator(".sheet").count()));
+  await m.reload(); await m.waitForSelector(".towin"); ok("and it stays", await chosen() === "true,false"); await shot(m, "21-window");
+  await m.locator("[data-b]:has(.towin)").nth(1).click(); await m.click("#g-del"); await m.waitForTimeout(400); await m.click("[data-go]"); await m.waitForSelector(".windows"); await m.waitForTimeout(900);
   // title and line, both the maker's to change
   await m.click(".frieze button"); await m.fill("#s-line", "With love, J."); await m.fill("#s-msg", "Our year"); await m.click(".sheet form .btn"); await m.waitForTimeout(400);
   ok("the line on the house can be changed", /with love, j\./i.test(await m.innerText(".frieze")));
