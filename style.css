@@ -319,4 +319,8 @@ figure{margin:0;display:grid;gap:10px}.slot{min-height:44px}.slot img,.slot vide
 [data-look=pure] .plan{border:0;border-top:2px solid var(--ink);outline:0;background:none;border-radius:0}[data-look=pure] .tix{background:var(--ink);color:var(--bg)}[data-look=pure] .tix .btn{background:var(--bg);color:var(--ink)}
 .board[data-look=pure]{box-shadow:inset 0 0 0 1px var(--line)}
 .people,.nobody{margin-top:22px}
+.moving,.moving *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.win,.lintel,.street,.mini{-webkit-touch-callout:none}.win,.street .crown,.street .rail{-webkit-user-select:none;user-select:none}
+#g-to{margin-top:2px}.acts [aria-expanded=true]{background:var(--soft)}
+.lamp{position:absolute;bottom:0;width:56px;height:140px;margin-left:-28px;pointer-events:none}.lamp.l{left:33.500%}.lamp.r{left:66.500%}[data-look=paris] .street .wall{padding-bottom:146px}
+@media(min-width:680px){.lamp{width:72px;height:180px;margin-left:-36px}.lamp.l{left:25%}.lamp.r{left:75%}[data-look=paris] .street .wall{padding-bottom:188px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

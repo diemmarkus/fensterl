@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=32";
-import * as store from "./store.js?v=32";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=32";
-import { scene, LOOKS } from "./scenes.js?v=32";
-import * as push from "./push.js?v=32";
-import { legalDoc } from "./legal.js?v=32";
+import { SERVICE } from "./firebase-config.js?v=33";
+import * as store from "./store.js?v=33";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=33";
+import { scene, LOOKS } from "./scenes.js?v=33";
+import * as push from "./push.js?v=33";
+import { legalDoc } from "./legal.js?v=33";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -58,6 +58,7 @@ const when = ts => { const n = daysTo(ts); return n < 1 ? t("when.today") : t("w
 
 /* ---------- small parts ---------- */
 const IC = {
+  move: '<path d="M3 12h11M10 8l4 4-4 4M12 4h8v16h-8"/>',
   sound: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   window: '<path d="M5 3h14v16H5zM12 3v16M5 10h14M3 21h18"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', next: '<path d="M9 5l7 7-7 7"/>',
@@ -526,7 +527,9 @@ function holdToMove(el, c, ym) {
   const off = () => { clearTimeout(timer); timer = 0; };
   const down = (x, y, touch) => { off(); if (drag) return; x0 = x; y0 = y; timer = setTimeout(() => { timer = 0; startMove(el, c, ym, x0, y0, touch); }, 420); };
   el.addEventListener("touchstart", e => e.touches.length > 1 || e.target.closest("audio,video") ? off() : down(e.touches[0].clientX, e.touches[0].clientY, true), { passive: true });
-  el.addEventListener("touchmove", e => { if (timer && Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 9) off(); }, { passive: true });
+  // Not passive, and there before the finger is: Android decides at the first touch whether a page may keep it from scrolling.
+  el.addEventListener("touchmove", e => { if (drag) { if (e.cancelable) e.preventDefault(); } else if (timer && Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 9) off(); }, { passive: false });
+  el.addEventListener("touchend", e => { if (drag && e.cancelable) e.preventDefault(); }, { passive: false });
   for (const n of ["touchend", "touchcancel"]) el.addEventListener(n, off);
   el.addEventListener("mousedown", e => { if (e.button === 0 && !e.target.closest("audio,video")) down(e.clientX, e.clientY, false); });
   el.addEventListener("mousemove", e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) off(); });
@@ -561,12 +564,14 @@ function startMove(el, c, ym, x, y, touch) {
   const on = [[touch ? "touchmove" : "mousemove", move], [touch ? "touchend" : "mouseup", drop], ["touchcancel", cancel], ["touchstart", cancel], ["blur", cancel], ["pagehide", cancel]];
   on.forEach(([n, f]) => addEventListener(n, f, { passive: false })); document.addEventListener("visibilitychange", hide);
   const mute = e => { e.stopPropagation(); e.preventDefault(); };
+  // The phone's own long press comes a moment after ours and hits whatever lies under the held card: no menu, no marked text, no dragged picture.
+  const own = ["contextmenu", "selectstart", "dragstart"]; own.forEach(n => addEventListener(n, mute, true)); getSelection()?.removeAllRanges(); document.documentElement.classList.add("moving");
   if (!touch) addEventListener("click", mute, true); // letting go of the mouse is no click
   drag = { again: false, stop: cancel }; place(); roll();
   function end(ok) {
     if (!drag) return;
     const to = ok && over?.dataset.to, order = $$("[data-b]", box).map(n => n.dataset.b);
-    drag = null; setTimeout(() => removeEventListener("click", mute, true), 0); cancelAnimationFrame(raf); on.forEach(([n, f]) => removeEventListener(n, f)); document.removeEventListener("visibilitychange", hide);
+    drag = null; setTimeout(() => { removeEventListener("click", mute, true); own.forEach(n => removeEventListener(n, mute, true)); document.documentElement.classList.remove("moving"); }, 50); cancelAnimationFrame(raf); on.forEach(([n, f]) => removeEventListener(n, f)); document.removeEventListener("visibilitychange", hide);
     tray.remove(); box.classList.remove("sorting"); el.classList.remove("held"); el.style.transform = "";
     const m = view.key === `month:${c.id}:${ym}` && view.month;
     if (ok && m) {
@@ -587,6 +592,9 @@ async function moveTo(c, from, to, m, id) {
     toast(tl("move.done", look, { month: name }), t("move.see"), () => go(`c-${c.id}-${to}`));
   } catch (e) { sorry(e); }
 }
+
+// Holding a finger on a window, a button or a drawing must not open the browser's menu for pictures
+addEventListener("contextmenu", e => { if (e.target.closest?.("button,.lintel,.street,.mini")) e.preventDefault(); });
 
 /* what a surprise looks like */
 const safeUrl = u => { u = (u || "").trim(); if (!u) return ""; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = `https://${u}`; try { const p = new URL(u); return /^https?:$/.test(p.protocol) ? p.href : ""; } catch { return ""; } };
@@ -712,7 +720,8 @@ function editGift(c, ym, block, isNew, given) {
   const sentence = names => `<p class="sentence">${t(`say.${b.type}`).split(/(\{\w+\})/).filter(x => x.trim()).map(x => names.includes(x.slice(1, -1)) ? field(x.slice(1, -1), true) : `<span>${esc(x.trim())}</span>`).join("")}</p>
       <p class="mapped" id="g-map" hidden>${ico("link")}<span class="grow">${esc(t("f.mapped"))}</span>${iconBtn("close", t("remove"), 'type="button" id="g-unmap"')}</p>`;
   sheet(`<form class="fields" id="gift" novalidate>${KINDS[b.type].map(k => k.includes(",") ? sentence(k.split(",")) : field(k)).join("")}
-    <div class="acts">${isNew ? "" : iconBtn("bin", t("remove"), 'type="button" id="g-del"') + iconBtn("up", t("up"), 'type="button" id="g-up"') + iconBtn("down", t("down"), 'type="button" id="g-down"')}<button class="btn" id="g-save">${esc(t("save"))}</button></div></form>`, s => {
+    <div class="acts">${isNew ? "" : iconBtn("bin", t("remove"), 'type="button" id="g-del"') + iconBtn("up", t("up"), 'type="button" id="g-up"') + iconBtn("down", t("down"), 'type="button" id="g-down"') + iconBtn("move", tl("move.other", look), 'type="button" id="g-move" aria-expanded="false" aria-controls="g-to"')}<button class="btn" id="g-save">${esc(t("save"))}</button></div>
+    ${isNew ? "" : `<div id="g-to" class="pickm ${isAdvent(c) ? "many" : ""}" hidden>${monthsOf(c).filter(m => m !== ym).map(m => `<button type="button" class="chip" data-m="${m}" aria-label="${esc(monthName(m))}">${esc(isDoor(m) ? shortName(m) : monthName(m))}</button>`).join("")}</div>`}</form>`, s => {
     const btn = $("#g-save", s), status = $("#g-status", s);
     const read = () => { $$("[data-k]", s).forEach(i => { const x = i.value.trim(); if (x) b[i.dataset.k] = x; else delete b[i.dataset.k]; }); if (file) b.file = file; if (map) b.map = map; else delete b.map; return b; };
     const whens = $$(".when", s), when = () => whens.forEach(l => { const i = $("input", l), v = i.value; l.classList.toggle("none", !v); $("span", l).textContent = !v ? label(i.dataset.k) : i.type === "date" ? fmt(day(v), { weekday: "short", day: "numeric", month: "long" }) : v; });
@@ -753,6 +762,13 @@ function editGift(c, ym, block, isNew, given) {
     $("#gift", s).onsubmit = e => { e.preventDefault(); check(); if (!btn.disabled) isNew ? change(l => l.push(b), b) : change((l, i) => i < 0 ? l.push(b) : l.splice(i, 1, b)); };
     $("#g-up", s)?.addEventListener("click", () => move(-1));
     $("#g-down", s)?.addEventListener("click", () => move(1));
+    $("#g-move", s)?.addEventListener("click", e => { const to = $("#g-to", s); to.hidden = !to.hidden; e.currentTarget.setAttribute("aria-expanded", !to.hidden); if (!to.hidden) to.scrollIntoView({ block: "nearest" }); });
+    $$("#g-to [data-m]", s).forEach(x => x.onclick = () => { // what was changed in the sheet goes along
+      const m = view.key === key && view.month; if (busy || !m) return; check();
+      const at = m.blocks.findIndex(y => y.id === b.id); if (at < 0) return closeSheet();
+      if (!btn.disabled) m.blocks[at] = b;
+      closeSheet(); render(); moveTo(c, ym, x.dataset.m, m, b.id);
+    });
     $("#g-del", s)?.addEventListener("click", () => {
       let was = 0;
       change((l, i) => { was = i; if (i >= 0) l.splice(i, 1); });
