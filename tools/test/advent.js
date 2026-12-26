@@ -30,7 +30,7 @@
   await win(l, 7).click(); await l.waitForTimeout(200); ok("tomorrow's door stays shut", (await l.locator("#toast").innerText()) === "Noch nicht. Türchen 7 geht morgen auf.");
   await l.evaluate(h => { location.hash = h; }, `c-${id}-${year}-12-07`); await l.waitForTimeout(500);
   ok("nothing of it was sent", wire.length > 0 && !wire.join("").includes("SECRET") && !(await text(l)).includes("SECRET"));
-  await win(l, 5).click(); await l.waitForSelector(".letter"); ok("today's door opens", (await text(l)).includes("Krampus comes") && (await text(l)).includes("5. Dezember"));
+  await win(l, 5).click(); await l.waitForSelector(".letter"); ok("today's door opens", (await text(l)).includes("Krampus comes") && (await text(l)).includes("5. Dezember") && !/geht .* auf\./.test(await text(l)));
   await l.goBack(); await l.waitForSelector(".windows"); await l.waitForTimeout(400); ok("and stays open", await l.locator(".is-open").count() === 1);
   await m.click("#set"); await m.click("#s-del"); await m.click("#yes"); await m.waitForTimeout(1500); ok("it can be deleted", !(await m.locator(".cals,.windows .win").count()));
   for (const p of [m, l]) ok("no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

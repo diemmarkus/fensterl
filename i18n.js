@@ -63,7 +63,7 @@ const DICT = {
     "month.head": "Headline for {month}", "month.default": "Your {month}", "win.choose": "Show this photo in the window", "win.chosen": "This photo is in the window now.", "win.add": "Add a photo for the window",
     "month.hint": "Tap + to put something behind this window.",
     "month.opens": "Opens for {name} {when}", "month.isOpen": "{name} can already open this. Changes show right away.",
-    "month.none": "This window is still empty. {name} may be a little late, so look again soon.", "month.next": "{month} opens {when}.", "month.goNext": "On to {month}", "month.full": "A month holds 30 surprises at most.",
+    "month.next": "{month} opens {when}.", "month.none": "This window is still empty. {name} may be a little late, so look again soon.", "month.goNext": "On to {month}", "month.full": "A month holds 30 surprises at most.",
 
     "k.note": "Letter", "k.poem": "Poem", "k.photo": "Photo", "k.sound": "Sound", "k.ticket": "Ticket", "k.plan": "Plan", "k.link": "Link",
     "f.title": "Title", "f.text": "Write something…", "f.poem": "The poem", "f.by": "Written by", "f.caption": "Caption", "f.what": "what?", "f.do": "do what?",
@@ -150,7 +150,7 @@ const DICT = {
     "month.head": "Überschrift für {month}", "month.default": "Dein {month}", "win.choose": "Dieses Foto im Fenster zeigen", "win.chosen": "Dieses Foto ist jetzt im Fenster.", "win.add": "Ein Foto fürs Fenster hinzufügen",
     "month.hint": "Tippe auf +, um etwas hinter dieses Fenster zu legen.",
     "month.opens": "Geht für {name} {when} auf", "month.isOpen": "{name} kann das schon öffnen. Änderungen sind sofort zu sehen.",
-    "month.none": "Dieses Fenster ist noch leer. {name} ist vielleicht ein bisschen spät dran, schau bald wieder vorbei.", "month.next": "{month} geht {when} auf.", "month.goNext": "Weiter zum {month}", "month.full": "In einen Monat passen höchstens 30 Überraschungen.",
+    "month.next": "{month} geht {when} auf.", "month.none": "Dieses Fenster ist noch leer. {name} ist vielleicht ein bisschen spät dran, schau bald wieder vorbei.", "month.goNext": "Weiter zum {month}", "month.full": "In einen Monat passen höchstens 30 Überraschungen.",
 
     "k.note": "Brief", "k.poem": "Gedicht", "k.photo": "Foto", "k.sound": "Ton", "k.ticket": "Ticket", "k.plan": "Plan", "k.link": "Link",
     "f.title": "Titel", "f.text": "Schreib etwas…", "f.poem": "Das Gedicht", "f.by": "Geschrieben von", "f.caption": "Bildtext", "f.what": "was?", "f.do": "was machen?",

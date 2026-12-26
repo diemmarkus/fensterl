@@ -136,7 +136,7 @@ const path = require("path"), fs = require("fs");
   { const ym = await l.locator(".windows .win").nth(1).getAttribute("data-ym"), due = new Date(Date.now() + 1500).toISOString();
     await fetch(`http://127.0.0.1:8080/v1/projects/demo-fensterl/databases/(default)/documents/calendars/${id}?updateMask.fieldPaths=opens.%60${ym}%60`, { method: "PATCH", headers: { authorization: "Bearer owner", "content-type": "application/json" }, body: JSON.stringify({ fields: { opens: { mapValue: { fields: { [ym]: { timestampValue: due } } } } } }) }).then(r => ok("(date moved)", r.ok));
     await l.waitForTimeout(2000); await l.locator(".windows .win").nth(1).click(); await l.waitForSelector(".letter", { timeout: 6000 }).catch(() => {});
-    ok("it opens once its time has come, without a reload", (await text(l)).includes("TOP SECRET"));
+    ok("it opens once its time has come, without a reload", (await text(l)).includes("TOP SECRET")); ok("no countdown to the next one on it", !/geht .* auf\./.test(await text(l)));
     await l.goBack(); await l.waitForSelector(".windows"); }
   await l.locator(".windows .win").first().click(); await l.waitForSelector(".tix a", { timeout: 15000 }); await l.waitForSelector("figure img"); await l.waitForTimeout(1200); await shot(l, "10-month-loved");
   await l.locator(".tix").screenshot({ path: path.join(OUT, "11-ticket.png") });

@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=31";
-import * as store from "./store.js?v=31";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=31";
-import { scene, LOOKS } from "./scenes.js?v=31";
-import * as push from "./push.js?v=31";
-import { legalDoc } from "./legal.js?v=31";
+import { SERVICE } from "./firebase-config.js?v=32";
+import * as store from "./store.js?v=32";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=32";
+import { scene, LOOKS } from "./scenes.js?v=32";
+import * as push from "./push.js?v=32";
+import { legalDoc } from "./legal.js?v=32";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -482,7 +482,7 @@ function pageMonth(c, ym) {
     <div class="col gifts">${edit ? `<p class="muted">${esc(isOpen(c, ym) ? t("month.isOpen", { name: c.to }) : t("month.opens", { name: c.to, when: when(c.opens[ym]) }))}</p>` : ""}
     ${m.blocks.map(b => edit ? `<div class="pick" role="button" tabindex="0" data-b="${esc(b.id)}" aria-label="${esc(t(`k.${b.type}`))}">${gift(b)}${isImage(b) ? `<button class="towin" aria-pressed="${b === inWindow(m)}" aria-label="${esc(tl("win.choose", look))}">${ico("window")}</button>` : ""}</div>` : gift(b)).join("")
       || `<p class="empty">${esc(edit ? tl("month.hint", look) : tl("month.none", look, { name: maker(c) }))}</p>`}
-    ${!edit && next ? (isOpen(c, next) ? `<button class="btn" data-go="${path(c)}-${next}">${esc(t("month.goNext", { month: monthName(next) }))}</button>` : `<p><b>${esc(t("month.next", { month: monthName(next), when: when(c.opens[next]) }))}</b></p>`) : ""}</div>`);
+    ${!edit && next && isOpen(c, next) ? `<button class="btn" data-go="${path(c)}-${next}">${esc(t("month.goNext", { month: monthName(next) }))}</button>` : ""}</div>`);
   v.drawn = true;
   fillFiles(c, ym, m, app);
   const whole = $(".lintel [data-whole]"); if (whole) store.fileUrl(c.id, ym, inWindow(m).file).then(u => { whole.src = u; }, () => {});
