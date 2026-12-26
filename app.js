@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=28";
-import * as store from "./store.js?v=28";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=28";
-import { scene, LOOKS } from "./scenes.js?v=28";
-import * as push from "./push.js?v=28";
-import { legalDoc } from "./legal.js?v=28";
+import { SERVICE } from "./firebase-config.js?v=29";
+import * as store from "./store.js?v=29";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=29";
+import { scene, LOOKS } from "./scenes.js?v=29";
+import * as push from "./push.js?v=29";
+import { legalDoc } from "./legal.js?v=29";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -257,14 +257,14 @@ const pickLook = (s, run) => $$("[data-l]", s).forEach(b => b.onclick = () => { 
 
 // Creating is one sentence, and its underlined words are what can be changed
 function newCalendar() {
-  const now = new Date(store.now()), first = ymOf(now), months = Array.from({ length: 13 }, (_, i) => addMonths(first, i));
+  const now = new Date(store.now()), today = `${ymOf(now)}-${String(now.getDate()).padStart(2, "0")}`, usual = `${addMonths(ymOf(now), 1)}-01`;
   const year = now.getFullYear() + (now.getMonth() === 11 && now.getDate() > 24 ? 1 : 0); // the next Advent, or the one that is on
   let style = "wagner";
   const select = (id, label, opts, on) => `<select class="pill" id="${id}" aria-label="${esc(label)}">${opts.map(([v, x]) => `<option value="${v}" ${v === on ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
   const pills = {
     kind: select("newkind", t("new.kind"), ["year", "advent"].map(k => [k, t(`new.${k}`)]), "year"),
     who: `<input class="pill" id="newname" maxlength="60" autocomplete="off" placeholder="${esc(t("new.who"))}" aria-label="${esc(t("new.ph"))}">`,
-    start: select("newstart", t("new.start"), months.map(m => [m, m.slice(0, 4) === first.slice(0, 4) ? monthName(m) : monthYear(m)]), months[1]),
+    start: `<label class="pill when"><span></span><input type="date" id="newstart" min="${today}" value="${usual}" aria-label="${esc(t("new.start"))}"></label>`,
     look: `<button type="button" class="pill" id="newlook" aria-label="${esc(t("look"))}" aria-expanded="false" aria-controls="looklist"></button>`,
   };
   sheet(`<form id="new"><p class="sentence"></p><div id="looklist" hidden>${looksPicker(style)}</div><button type="button" class="show" id="show" tabindex="-1" aria-hidden="true"></button><div class="acts"><button class="btn" id="create" disabled>${esc(t("new.create"))}</button></div></form>`, s => {
@@ -278,6 +278,8 @@ function newCalendar() {
       $(".sentence", s).replaceChildren(...words.split(/(\{\w+\})/).filter(x => x.trim()).map(x => el[x.slice(1, -1)] || Object.assign(document.createElement("span"), { textContent: x.trim() })));
       open(false); dressed();
     };
+    const start = $("input", el.start), starts = () => { if (!start.value) start.value = usual; $("span", el.start).textContent = fmt(day(start.value), { day: "numeric", month: "long", ...(start.value.slice(0, 4) !== today.slice(0, 4) ? { year: "numeric" } : {}) }); };
+    starts(); start.onchange = starts; start.onclick = () => { try { start.showPicker(); } catch { /* then it is typed */ } };
     say(); el.kind.onchange = () => { say(); el.kind.focus(); };
     el.look.onclick = () => open(list.hidden); show.onclick = () => advent() || open(true);
     pickLook(s, l => { style = l; dressed(); open(false); });
@@ -287,9 +289,11 @@ function newCalendar() {
       const to = el.who.value.trim(); if (!to) return;
       const pasted = to.match(/#((?:join|admin)-[A-Z0-9]{6,16})/i); if (pasted) return go(pasted[1]);
       $("#create", s).disabled = true;
-      const months = advent() ? Array.from({ length: 24 }, (_, i) => doorKey(year, i + 1)) : Array.from({ length: 12 }, (_, i) => addMonths(el.start.value, i));
+      const from = start.value < today ? today : start.value;
+      const opensOn = (m, i) => day(!i && !advent() ? from : m).getTime(); // the first window on the day they picked, the others on the 1st
+      const months = advent() ? Array.from({ length: 24 }, (_, i) => doorKey(year, i + 1)) : Array.from({ length: 12 }, (_, i) => addMonths(from.slice(0, 7), i));
       try {
-        const id = await store.createCalendar({ to, style: advent() ? "advent" : style, months, opens: Object.fromEntries(months.map(m => [m, day(m).getTime()])) });
+        const id = await store.createCalendar({ to, style: advent() ? "advent" : style, months, opens: Object.fromEntries(months.map((m, i) => [m, opensOn(m, i)])) });
         for (let i = 0; !calById(id) && i < 100; i++) await new Promise(r => setTimeout(r, 50));
         go(shared?.length ? "shared" : `c-${id}`);
       } catch (x) { check(); sorry(x); }

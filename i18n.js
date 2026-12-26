@@ -43,9 +43,9 @@ const DICT = {
 
     "home.title": "Your calendars", "home.empty": "No calendar yet. Tap + to make the first one.", "home.emptyGuest": "No calendar yet. Open the invite link someone sent you.",
     "home.for": "For {name}", "home.from": "From {name}", "home.filled": "{n} of 12 filled", "home.new": "New calendar",
-    "new.ph": "Who is it for?", "new.create": "Create", "new.start": "Starts in", "new.who": "their name",
+    "new.ph": "Who is it for?", "new.create": "Create", "new.start": "Starts on", "new.who": "their name",
     "new.kind": "Kind of calendar", "new.year": "A year of surprises", "new.advent": "An Advent calendar",
-    "new.sentence": "{kind} for {who} starting in {start} in the {look} style", "new.adventSentence": "{kind} for {who} from 1 to 24 December {year}",
+    "new.sentence": "{kind} for {who} starting on {start} in the {look} style", "new.adventSentence": "{kind} for {who} from 1 to 24 December {year}",
 
     "cal.for": "For {name}", "cal.empty": "Empty", "cal.n": { one: "{n} surprise", other: "{n} surprises" }, "cal.seen": "Seen {date}",
     "cal.nextIn": "{month} opens {when}.", "cal.nextEmpty": "{month} opens {when} and is still empty.", "cal.all": "Every window is open. What a year.",
@@ -130,7 +130,7 @@ const DICT = {
 
     "home.title": "Deine Kalender", "home.empty": "Noch kein Kalender. Tippe auf +, um den ersten zu machen.", "home.emptyGuest": "Noch kein Kalender. Öffne den Einladungslink, den du bekommen hast.",
     "home.for": "Für {name}", "home.from": "Von {name}", "home.filled": "{n} von 12 gefüllt", "home.new": "Neuer Kalender",
-    "new.ph": "Für wen ist er?", "new.create": "Anlegen", "new.start": "Beginnt im", "new.who": "Name",
+    "new.ph": "Für wen ist er?", "new.create": "Anlegen", "new.start": "Beginnt am", "new.who": "Name",
     "new.kind": "Art des Kalenders", "new.year": "Ein Jahr voller Überraschungen", "new.advent": "Ein Adventkalender",
     "new.sentence": "{kind} für {who} ab {start} im Stil {look}", "new.adventSentence": "{kind} für {who} vom 1. bis 24. Dezember {year}",
 

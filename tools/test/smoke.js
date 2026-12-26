@@ -11,7 +11,9 @@ const path = require("path"), fs = require("fs");
   await m.waitForSelector("#fab:not([hidden])"); await m.waitForTimeout(300); await shot(m, "2-home-empty");
   await m.click("#fab"); ok("Create is gray until a name is typed", await m.isDisabled("#create"));
   await m.fill("#newname", "Lena"); await shot(m, "3-new");
-  await m.selectOption("#newstart", { index: 0 }); // starts this month, so window 1 is open already
+  // a date of its own for the first window; the others stay on the 1st
+  await m.fill("#newstart", `${new Date().getFullYear() + 1}-04-15`); ok("the start is a date to pick", (await m.innerText(".sentence .when span")).startsWith("15 April"));
+  const today = new Date(); await m.fill("#newstart", [today.getFullYear(), today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, "0")).join("-")); // starts this month, so window 1 is open already
   await m.click("#newlook"); ok("seven styles to choose from", await m.locator("[data-l]").count() === 7);
   await m.click("[data-l=paris]"); ok("the sentence names the style", await m.innerText("#newlook") === "Paris" && !(await m.isVisible("#looklist")));
   await m.click("#create"); await m.waitForSelector(".windows .win");
