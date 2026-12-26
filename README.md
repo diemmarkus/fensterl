@@ -7,6 +7,7 @@ A year of surprises for someone you love. You fill twelve windows with poems, ph
 - On Android, share photos, links, songs, videos and PDFs from other apps straight into a month (once Fensterl is installed).
 - Invite admins with a second link: they see and fill every month with you.
 - Or make an Advent calendar: 24 numbered doors, one opening each day from 1 to 24 December.
+- Notifications in the installed app: the recipient hears when a window opens, makers and admins when one opens soon and is still empty.
 - English and German, light and dark, installable as an app
 - No build step, no framework, no npm dependencies: plain ES modules on GitHub Pages, with Firebase for sign-in and data (same setup as [Cartly](https://github.com/diemmarkus/cartly))
 
@@ -44,3 +45,12 @@ Run `python3 tools/bump-version.py` before every commit. After changing an icon 
 - `sh tools/test/run.sh` tests the lock and the whole app against the Firebase emulators (what it needs is in the file)
 - `python3 tools/demo/build.py` builds a click-through demo without Firebase into `demo-dist/`
 - `node tools/make-images.js` redraws the icons and the link preview
+
+## The sender (notifications, names for short map links)
+
+`tools/sender` is a small Cloudflare Worker on the free plan. The app works without it and shows its switch for notifications only once the Worker answers at the address in `firebase-config.js` (`SERVICE`).
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create), choose to import this repository from GitHub.
+2. Name the Worker `fensterl` and deploy. Everything else comes from `wrangler.toml`; there are no keys or secrets to enter.
+
+From then on Cloudflare deploys it again on every push to `main`.

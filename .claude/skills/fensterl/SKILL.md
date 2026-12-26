@@ -33,3 +33,6 @@ Every app on `diemmarkus.github.io` shares one host. Chrome's Android share shee
 
 ## The Advent calendar
 A second kind, chosen in the "new calendar" sheet: `style: "advent"` and 24 keys like `2027-12-05` in `opens` and `months/` instead of month keys. The rules treat both alike, so there are no rules of its own. In `app.js`, `isDoor(key)` and `isAdvent(c)` tell them apart; wording goes through `tl("key", look)` with `key.advent`. The look `advent` is never offered as a style for a year. Invite links end in `-advent` only so that the sign-in page looks the part. Test: `tools/test/advent.js`.
+
+## Notifications
+`push.js` (app) talks to `tools/sender` (Cloudflare Worker `fensterl`, deployed by Cloudflare from `wrangler.toml` on every push to `main`; one Durable Object keeps everything, a cron looks every 15 minutes). `when.js` decides what is due: loved ones at 8:00 on the day; makers two days before at 9:00 for a month, the evening before at 18:00 for a door. The sender has no key to the database: the app sends its sign-in token along and the sender reads the calendar with it. It never learns what is in a window, only whether it is filled. It also finds the place names behind short Google Maps links (`?place=`). Tests: `tools/test/sender.test.mjs` (no emulators) and `tools/test/notify.js`.

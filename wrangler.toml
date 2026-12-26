@@ -1,0 +1,17 @@
+# Cloudflare deploys from here on every push to main: only the sender (tools/sender), not the app.
+# The app itself is served by GitHub Pages.
+name = "fensterl"  # must match the Worker's name in the Cloudflare dashboard
+main = "tools/sender/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[durable_objects.bindings]]
+name = "POST"
+class_name = "Post"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Post"]

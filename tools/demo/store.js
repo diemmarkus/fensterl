@@ -45,6 +45,7 @@ const become = p => { me = p; hooks.onUser(); strip(); };
 export const signInGoogle = async () => become(PEOPLE.maker);
 export const signInGuest = async name => { PEOPLE.loved.name = name; me = PEOPLE.loved; strip(); };
 export const keepWithGoogle = async () => {};
+export const token = async () => "";
 export const signOut = async () => become(null);
 
 const mineOnly = () => [...cals.values()].filter(c => c.memberUids.includes(me?.uid)).sort((a, b) => b.createdAt - a.createdAt).map(copy);

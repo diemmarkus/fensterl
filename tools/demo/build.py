@@ -6,7 +6,7 @@ out = root / "demo-dist"
 shutil.rmtree(out, ignore_errors=True)
 (out / "fonts").mkdir(parents=True)
 unversion = lambda s: re.sub(r"\?v=\d+", "", s)
-for f in ["app.js", "i18n.js", "scenes.js", "legal.js"]:
+for f in ["app.js", "i18n.js", "scenes.js", "legal.js", "push.js"]:
     (out / f).write_text(unversion((root / f).read_text()))
 (out / "firebase-config.js").write_text('export const SERVICE = "";\n')
 (out / "store.js").write_text((root / "tools/demo/store.js").read_text())

@@ -43,6 +43,21 @@ self.addEventListener("fetch", e => {
   else e.respondWith(staleWhileRevalidate(req));
 });
 
+// A notification from the sender (tools/sender): { title, body, hash, tag }
+self.addEventListener("push", e => {
+  const d = e.data?.json() || {};
+  e.waitUntil(self.registration.showNotification(d.title || "Fensterl", { body: d.body || "", tag: d.tag, icon: ROOT + "icon-192.png?v=3", badge: ROOT + "badge.png?v=1", data: { hash: d.hash || "" } }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const hash = e.notification.data?.hash || "";
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then(async l => {
+    const w = l.find(c => new URL(c.url).pathname === ROOT);
+    if (!w) return self.clients.openWindow(ROOT + (hash && "#" + hash));
+    await w.focus().catch(() => {}); if (hash) w.postMessage({ type: "open", hash });
+  }));
+});
+
 // Shared into the installed app from another one (manifest "share_target"). It waits in a cache of its own
 // until the page has asked which month it goes into; app.js reads and empties it.
 async function takeShare(req) {

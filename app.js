@@ -1,8 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=20";
-import * as store from "./store.js?v=20";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=20";
-import { scene, LOOKS } from "./scenes.js?v=20";
-import { legalDoc } from "./legal.js?v=20";
+import { SERVICE } from "./firebase-config.js?v=21";
+import * as store from "./store.js?v=21";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=21";
+import { scene, LOOKS } from "./scenes.js?v=21";
+import * as push from "./push.js?v=21";
+import { legalDoc } from "./legal.js?v=21";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -270,6 +271,7 @@ function pageMaker(c) {
   const own = mine(c);
   if (own && !v.warm) { v.warm = true; store.adminCode(c).catch(() => {}); } // so the share sheet opens at once
   if (!own) store.syncMe(c);
+  if (v.months) push.filled(c, Object.fromEntries(ms.map(m => [m, count(m) > 0])));
   const line = next ? t(count(next) || !v.months || isAdvent(c) ? "cal.nextIn" : "cal.nextEmpty", { month: monthName(next), when: when(c.opens[next]) }) : tl("cal.all", look);
   const bare = isAdvent(c) && v.months ? ms.filter(m => !count(m)).length : 0;
   const title = `<h1>${esc(t("cal.for", { name: c.to }))}</h1>`;
@@ -278,7 +280,7 @@ function pageMaker(c) {
       <div class="shares"><button class="btn" id="share">${ico("share")}<span>${esc(t("share.to", { name: c.to }))}</span></button>${own ? `<button class="btn alt" id="shareadmin">${ico("pen")}<span>${esc(t("share.admin"))}</span></button>` : ""}</div></div>
     ${house(ms.map(m => ({ ym: m, open: count(m) > 0, photo: photoOf(data[m]), line: !v.months ? "" : c.seen[m] && count(m) ? t("cal.seen", { date: fmt(new Date(c.seen[m]), { day: "numeric", month: "short" }) }) : count(m) ? t("cal.n", { n: count(m) }) : t("cal.empty") })), look)}${own ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
   fillWindows(c, data);
-  $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => store.leave(c).then(() => go("", true)).catch(sorry)));
+  $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => push.gone(c).then(() => store.leave(c)).then(() => go("", true)).catch(sorry)));
   $$(".win").forEach(w => w.onclick = () => go(`c-${c.id}-${w.dataset.ym}`));
   $("#share").onclick = () => share(inviteLink("join", c.code, c), tl("share.text", look, { name: c.to }), "share.copied");
   $("#shareadmin")?.addEventListener("click", () => store.adminCode(c).then(code => share(inviteLink("admin", code, c), tl("share.adminText", look, { name: c.to }), isAdvent(c) ? "share.adminCopied.advent" : "share.adminCopied"),
@@ -320,7 +322,7 @@ function settings(c, data) {
     };
     $$("[data-out]", s).forEach(b => b.onclick = () => ask(t("set.removeAsk", { name: c.members[b.dataset.out]?.name }), t("remove"), () => store.removeMember(c, b.dataset.out).catch(sorry)));
     $("#s-del", s).onclick = () => ask(t("set.deleteAsk", { name: c.to }), t("set.delete"), async () => {
-      try { await store.deleteCalendar(c, data); go("", true); toast(t("set.deleted")); } catch (e) { sorry(e); }
+      try { await push.gone(c); await store.deleteCalendar(c, data); go("", true); toast(t("set.deleted")); } catch (e) { sorry(e); }
     });
   });
 }
@@ -344,7 +346,7 @@ function pageLoved(c) {
     }), look)}${c.preview ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
   fillWindows(c, v.months);
   $("#ics")?.addEventListener("click", () => importCalendar(c, v).catch(sorry));
-  $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => store.leave(c).then(() => go("", true)).catch(sorry)));
+  $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => push.gone(c).then(() => store.leave(c)).then(() => go("", true)).catch(sorry)));
   $$(".win").forEach(w => w.onclick = async () => {
     const m = w.dataset.ym;
     if (!isOpen(c, m)) {
@@ -417,6 +419,7 @@ function pageMonth(c, ym) {
   v.drawn = true;
   fillFiles(c, ym, m, app);
   if (!edit) return;
+  push.filled(c, { [ym]: m.blocks.length > 0 });
 
   const save = () => store.saveMonth(c.id, ym, v.month).catch(() => toast(t("err.save"), t("retry"), save));
   const hl = $("#headline"); let ht;
@@ -505,7 +508,7 @@ async function moveTo(c, from, to, m, id) {
   try {
     const target = await store.readMonth(c.id, to);
     if (target.blocks.length >= MAXB) return toast(tl("month.full", look));
-    await store.moveGift(c.id, from, to, target, b);
+    await store.moveGift(c.id, from, to, target, b); push.filled(c, { [to]: true });
     toast(tl("move.done", look, { month: name }), t("move.see"), () => go(`c-${c.id}-${to}`));
   } catch (e) { sorry(e); }
 }
@@ -528,7 +531,7 @@ function placeName(url) {
     return /[a-zà-ž]{3}/i.test(s) && !/^https?:/.test(s) ? s.trim().slice(0, 160) : ""; // coordinates are no name
   } catch { return ""; }
 }
-/** Short links only tell Fensterl's helper where they lead (tools/helper). */
+/** Short links only tell Fensterl's sender where they lead (tools/sender). */
 const lookUp = url => SERVICE ? fetch(`${SERVICE}?place=${encodeURIComponent(url)}`).then(r => r.json()).then(d => String(d.name || "").slice(0, 160)).catch(() => "") : Promise.resolve("");
 const placeLine = b => { const { name, url } = placeOf(b); return url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name || t("t.map"))}</a>` : esc(name); };
 const facts = b => { const d = [b.date && fmt(day(b.date), { weekday: "long", day: "numeric", month: "long" }), b.time].filter(Boolean).map(esc), w = placeLine(b); if (w) d.push(w); return d.length ? `<p class="facts">${d.map(x => `<span>${x}</span>`).join("")}</p>` : ""; };
@@ -755,18 +758,30 @@ function offerInstall() {
   sheet(`<div class="inst"><img src="icon-192.png?v=3" alt="" width="72" height="72"><p><b>${esc(t("install.offer"))}</b><br>${esc(installEvt ? t("install.why") : installHow())}</p></div>
     <div class="acts"><button class="btn alt" data-close>${esc(t(installEvt ? "install.later" : "install.ok"))}</button>${installEvt ? `<button class="btn" id="inst">${esc(t("install.do"))}</button>` : ""}</div>`, s => $("#inst", s)?.addEventListener("click", () => { const e = installEvt; closeSheet(); e.prompt(); }));
 }
+/** In the installed app: whether it may send notifications. Asked once, and only here does the phone itself ask. */
+function offerNotify() {
+  if (!standalone() || !push.undecided() || !cals?.length || sheetEl || document.hidden || pre) return;
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+  const makes = cals.some(edits), gets = cals.some(c => !edits(c));
+  sheet(`<div class="inst"><img src="icon-192.png?v=3" alt="" width="72" height="72"><p><b>${esc(t("notify.offer"))}</b><br>${esc([gets && t("notify.gets"), makes && t("notify.makes")].filter(Boolean).join(" "))}</p></div>
+    <div class="acts"><button class="btn alt" data-close>${esc(t("install.later"))}</button><button class="btn" id="bell">${esc(t("notify.do"))}</button></div>`, s => { $("#bell", s).onclick = () => { closeSheet(); notifyOn(); }; });
+  push.later(); // it stays in the menu
+}
+const notifyOn = () => push.turnOn(cals || []).then(ok => toast(t(ok ? "notify.isOn" : "notify.denied"), "OK", () => {}), sorry);
 let waited = false; // some Android browsers never offer it themselves, so after a while explain it instead
-setInterval(offerInstall, 2500); setTimeout(() => { waited = true; }, 9000);
+setInterval(() => { offerInstall(); offerNotify(); }, 2500); setTimeout(() => { waited = true; }, 9000);
 function openMenu() {
   const me = store.me;
   sheet(`<div class="who">${avatar(me, "big")}<span class="grow"><b>${esc(me.name)}</b><i>${esc(me.guest ? t("menu.guest") : me.email)}</i></span></div>
     <div class="menu">${me.guest ? `<button data-m="keep">${esc(t("menu.keep"))}</button>` : ""}
+    ${push.available() ? `<button data-m="notify">${esc(t(push.isOn() ? "notify.off" : "notify.on"))}</button>` : ""}
     ${!standalone() && (installEvt || isIOS || isAndroid) ? `<button data-m="install">${esc(t("install.menu"))}</button>` : ""}
     <button data-m="theme">${esc(t(dark() ? "theme.light" : "theme.dark"))}</button><button data-m="lang">${esc(t("lang.switch"))}</button>
     <button data-m="imprint">${esc(t("legal.imprint"))}</button><button data-m="privacy">${esc(t("legal.privacy"))}</button><button data-m="out">${esc(t("menu.out"))}</button></div>`, s => {
     const act = {
       theme() { const v = dark() ? "light" : "dark"; document.documentElement.dataset.theme = v; ls.set("fl-theme", v); },
       lang() { setLang(lang === "de" ? "en" : "de"); render(); },
+      notify: () => push.isOn() ? push.turnOff().then(() => toast(t("notify.isOff")), sorry) : notifyOn(),
       imprint: () => go("imprint"), privacy: () => go("privacy"),
       install: () => installEvt ? installEvt.prompt() : toast(installHow(), "OK", () => {}),
       out: () => me.guest ? ask(t("menu.outGuest"), t("menu.out"), leaveApp) : leaveApp(),
@@ -775,7 +790,7 @@ function openMenu() {
     $$("[data-m]", s).forEach(b => b.onclick = () => { closeSheet(); act[b.dataset.m](); });
   });
 }
-const leaveApp = () => { ls.set("fl-last", null); store.signOut().then(() => go("", true)).catch(sorry); };
+const leaveApp = async () => { ls.set("fl-last", null); if (push.isOn()) await push.turnOff().catch(() => {}); store.signOut().then(() => go("", true)).catch(sorry); };
 
 /* ---------- start ---------- */
 let uid;
@@ -789,6 +804,7 @@ function onUser() {
       stopCals = store.watchCalendars(l => {
         cals = l;
         if (first) { first = false; if (boot && !hash() && calById(boot)) history.pushState(null, "", `#c-${boot}`); l.filter(mine).forEach(store.syncMe); }
+        push.refresh(l);
         render();
       }, e => { console.warn(e); loadFailed = true; render(); });
     }
@@ -802,12 +818,15 @@ setInterval(tick, 20000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 
 if (hash() !== "shared" && !store.demo) globalThis.caches?.delete("fl-shared").catch(() => {}); // something shared but never placed
+push.find().then(() => push.refresh(cals));
 store.demo?.init({ render, go, onUser, toast });
 render();
 if (store.ready) store.start(onUser).catch(e => { console.warn(e); pageNote(t("err.generic"), t("err.offline")); });
 
 if ("serviceWorker" in navigator && !store.demo) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-  navigator.serviceWorker.addEventListener("message", e => { if (e.data?.type === "fensterl-updated") toast(t("app.updated"), t("app.reload"), () => location.reload()); });
+  navigator.serviceWorker.addEventListener("message", e => {
+    if (e.data?.type === "open") return go(e.data.hash); // a notification was tapped
+    if (e.data?.type === "fensterl-updated") toast(t("app.updated"), t("app.reload"), () => location.reload()); });
   navigator.serviceWorker.startMessages?.();
 }

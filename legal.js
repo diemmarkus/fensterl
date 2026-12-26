@@ -32,6 +32,7 @@ const STORAGE = [
   ["fl-theme", "your light/dark choice", "deine Wahl zwischen hell und dunkel"],
   ["fl-shared", "what you shared into the app from another one, until you pick its month", "was du aus einer anderen App hierher geteilt hast, bis du den Monat dafür wählst"],
   ["fl-install", "that the app has already offered to be installed, so it doesn't ask again", "dass die App das Installieren schon angeboten hat, damit sie nicht nochmal fragt"],
+  ["fl-notify", "whether you want notifications", "ob du Benachrichtigungen möchtest"],
   ["fl-last", "which calendar you opened last, so the app starts there", "welchen Kalender du zuletzt geöffnet hast, damit die App dort startet"],
 ];
 
@@ -83,7 +84,9 @@ function privacy(l) {
       { h: "Dienste, die wir nutzen", p: [
         `Firebase Authentication und Cloud Firestore (Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Irland): Anmeldung und Speicherung der Kalender samt Fotos und Tickets. Die Datenbank liegt in der Region ${o.firestoreRegion}. Der Programmcode von Firebase wird von Servern von Google (www.gstatic.com) geladen, dein Google-Profilbild ebenfalls von Google; dabei wird deine IP-Adresse an Google übermittelt.`,
         "GitHub Pages (GitHub B.V., Niederlande, Tochter der GitHub Inc., USA): Hosting der Website. Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse.",
-        "Google und GitHub sind nach dem EU-US Data Privacy Framework zertifiziert; eine Übermittlung in die USA stützt sich darauf (Art. 45 DSGVO) sowie auf Standardvertragsklauseln.",
+        "Cloudflare Workers (Cloudflare Inc., USA): ein kleiner Dienst von Fensterl, der Benachrichtigungen verschickt und zu geteilten Google-Maps-Kurzlinks den Namen des Ortes sucht. Er speichert zu einem Kalender, wann welches Fenster aufgeht und ob es gefüllt ist (nie, womit), den Namen der beschenkten und der schenkenden Person und die technischen Nutzer-IDs der Mitglieder. Diese Angaben werden zehn Tage nach dem letzten Fenster oder beim Löschen des Kalenders entfernt.",
+        "Benachrichtigungen bekommst du nur, wenn du sie einschaltest (Einwilligung, Art. 6 Abs. 1 lit. a DSGVO). Dann speichert dieser Dienst auch die Adresse, unter der dein Browser erreichbar ist, und verschickt die Nachricht verschlüsselt über den Dienst deines Browsers (Google, Apple, Mozilla oder Microsoft). Du kannst sie jederzeit im Menü wieder ausschalten; dabei wird die Adresse gelöscht.",
+        "Google, GitHub und Cloudflare sind nach dem EU-US Data Privacy Framework zertifiziert; eine Übermittlung in die USA stützt sich darauf (Art. 45 DSGVO) sowie auf Standardvertragsklauseln.",
       ] },
       { h: "Speicherung auf deinem Gerät", p: ["Schriftarten werden von Fensterl selbst ausgeliefert, nicht von Google. Fensterl setzt keine Tracking-Cookies. Im Browser-Speicher liegen nur Daten, die für die Funktion nötig sind:", ...storage] },
       { h: "Speicherdauer", p: [
@@ -114,7 +117,9 @@ function privacy(l) {
       { h: "Services we use", p: [
         `Firebase Authentication and Cloud Firestore (Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Ireland): sign-in and storing calendars, including photos and tickets. The database is in the ${o.firestoreRegion} region. The Firebase program code is loaded from Google's servers (www.gstatic.com), and so is your Google profile picture; both send your IP address to Google.`,
         "GitHub Pages (GitHub B.V., Netherlands, a subsidiary of GitHub Inc., USA): hosting the website. When you visit, GitHub processes technically necessary data such as your IP address.",
-        "Google and GitHub are certified under the EU-US Data Privacy Framework; transfers to the USA rely on it (Art. 45 GDPR) and on standard contractual clauses.",
+        "Cloudflare Workers (Cloudflare Inc., USA): a small service of Fensterl's own that sends notifications and looks up the place behind shared short Google Maps links. For a calendar it stores when each window opens and whether it is filled (never with what), the names of the person it is for and of its maker, and the technical user IDs of its members. This is removed ten days after the last window, or when the calendar is deleted.",
+        "You only get notifications if you turn them on (consent, Art. 6 (1)(a) GDPR). This service then also stores the address your browser can be reached at, and sends the message, encrypted, through your browser's push service (Google, Apple, Mozilla or Microsoft). You can turn them off in the menu at any time, which deletes the address.",
+        "Google, GitHub and Cloudflare are certified under the EU-US Data Privacy Framework; transfers to the USA rely on it (Art. 45 GDPR) and on standard contractual clauses.",
       ] },
       { h: "Storage on your device", p: ["Fonts are served by Fensterl itself, not by Google. Fensterl sets no tracking cookies. Browser storage only holds what the app needs to work:", ...storage] },
       { h: "How long we keep data", p: [

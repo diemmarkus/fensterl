@@ -83,6 +83,9 @@ const DICT = {
     "month.default.advent": "{date}", "month.hint.advent": "Tap + to put something behind this door.", "month.none.advent": "Nothing behind this door yet. {name} may be a little late, so look again soon.", "month.full.advent": "A door holds 30 surprises at most.",
     "move.to.advent": "Drop it on a day to move it there", "move.now.advent": "Moving it…", "move.done.advent": "Moved to {month}",
     "ics.done.advent": "Open the downloaded file to add the dates. Once a door has opened, do it again and the surprise gets its name.",
+
+    "notify.offer": "Shall Fensterl let you know?", "notify.gets": "When a new window opens for you.", "notify.makes": "When a window opens soon and is still empty.", "notify.do": "Yes, please",
+    "notify.on": "Turn on notifications", "notify.off": "Turn off notifications", "notify.isOn": "Notifications are on. The first one is on its way.", "notify.isOff": "Notifications are off", "notify.denied": "Your phone blocks notifications from Fensterl. You can allow them in its settings, under Apps.",
   },
   de: {
     "lang.switch": "In English",
@@ -164,6 +167,9 @@ const DICT = {
     "month.default.advent": "{date}", "month.hint.advent": "Tippe auf +, um etwas hinter dieses Türchen zu legen.", "month.none.advent": "Hinter diesem Türchen ist noch nichts. {name} ist vielleicht ein bisschen spät dran, schau bald wieder vorbei.", "month.full.advent": "Hinter ein Türchen passen höchstens 30 Überraschungen.",
     "move.to.advent": "Auf einen Tag ziehen, um es dorthin zu verschieben", "move.now.advent": "Wird verschoben…", "move.done.advent": "Hinter {month} gelegt",
     "ics.done.advent": "Öffne die geladene Datei, um die Termine einzutragen. Sobald ein Türchen offen ist, nochmal, dann bekommt die Überraschung ihren Namen.",
+
+    "notify.offer": "Soll Fensterl dir Bescheid sagen?", "notify.gets": "Wenn für dich ein neues Fenster aufgeht.", "notify.makes": "Wenn ein Fenster bald aufgeht und noch leer ist.", "notify.do": "Ja, bitte",
+    "notify.on": "Benachrichtigungen einschalten", "notify.off": "Benachrichtigungen ausschalten", "notify.isOn": "Benachrichtigungen sind an. Die erste ist unterwegs.", "notify.isOff": "Benachrichtigungen sind aus", "notify.denied": "Dein Handy blockiert Benachrichtigungen von Fensterl. Du kannst sie in den Einstellungen unter Apps erlauben.",
   },
 };
 
