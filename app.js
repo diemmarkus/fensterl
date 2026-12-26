@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=26";
-import * as store from "./store.js?v=26";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=26";
-import { scene, LOOKS } from "./scenes.js?v=26";
-import * as push from "./push.js?v=26";
-import { legalDoc } from "./legal.js?v=26";
+import { SERVICE } from "./firebase-config.js?v=27";
+import * as store from "./store.js?v=27";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=27";
+import { scene, LOOKS } from "./scenes.js?v=27";
+import * as push from "./push.js?v=27";
+import { legalDoc } from "./legal.js?v=27";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -58,6 +58,7 @@ const when = ts => { const n = daysTo(ts); return n < 1 ? t("when.today") : t("w
 
 /* ---------- small parts ---------- */
 const IC = {
+  sound: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   window: '<path d="M5 3h14v16H5zM12 3v16M5 10h14M3 21h18"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', next: '<path d="M9 5l7 7-7 7"/>',
   share: '<circle cx="18" cy="5.500" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.200 10.800l7.600-4.100M8.200 13.200l7.600 4.100"/>',
@@ -432,7 +433,16 @@ const KINDS = {
   note: ["title", "text*"], poem: ["title", "poem*", "by"], photo: ["file", "caption"],
   ticket: ["file", "what,date,time,place", "more*"], plan: ["do,date,time,place", "more*"], link: ["url", "title", "why*"],
 };
-const MAXB = 30;
+const MAXB = 30, newId = () => Math.random().toString(36).slice(2, 12);
+// Android opens its gallery for pictures and videos only; one more type in the list and it shows a file chooser instead.
+const FILES = { photo: "image/*,video/*", sound: "audio/*" };
+/** Straight to the phone's gallery or files, from a tap. Nothing happens when they come back without one. */
+function pickFile(accept, then) {
+  $("#picker")?.remove();
+  const i = Object.assign(document.createElement("input"), { type: "file", id: "picker", accept, hidden: true });
+  i.onchange = () => { const f = i.files[0]; i.remove(); if (f) then(f); };
+  document.body.append(i); i.click();
+}
 
 /** Into a month: the picture in its window becomes the one on the month's page, where the browser can do that. */
 let brought = null; // the month as the calendar already knows it, so that the page is there at once
@@ -492,15 +502,15 @@ function pageMonth(c, ym) {
   const shown = $(".lintel .frame"); // the window itself: tap it and add the photo that belongs in it
   if (shown) {
     Object.assign(shown, { tabIndex: 0, title: tl("win.add", look) }); shown.setAttribute("role", "button"); shown.setAttribute("aria-label", tl("win.add", look));
-    shown.onclick = () => m.blocks.length >= MAXB ? toast(tl("month.full", look)) : editGift(c, ym, { id: Math.random().toString(36).slice(2, 12), type: "photo", win: true }, true);
+    shown.onclick = () => m.blocks.length >= MAXB ? toast(tl("month.full", look)) : pickFile("image/*", raw => editGift(c, ym, { id: newId(), type: "photo", win: true }, true, raw));
     shown.onkeydown = e => { if (e.key === "Enter") shown.onclick(); };
   }
   $$("[data-b]").forEach(el => holdToMove(el, c, ym));
   if (incoming?.key === view.key) setTimeout(() => incoming && putIncoming(c, ym), 0);
   fab(tl("month.hint", look), () => {
     if (m.blocks.length >= MAXB) return toast(tl("month.full", look));
-    sheet(`<div class="kinds">${Object.keys(KINDS).map(k => `<button data-k="${k}">${ico(k)}${esc(t(`k.${k}`))}</button>`).join("")}</div>`, s =>
-      $$("[data-k]", s).forEach(b => b.onclick = () => editGift(c, ym, { id: Math.random().toString(36).slice(2, 12), type: b.dataset.k }, true)));
+    sheet(`<div class="kinds">${[...Object.keys(KINDS), "sound"].map(k => `<button data-k="${k}">${ico(k)}${esc(t(`k.${k}`))}</button>`).join("")}</div>`, s =>
+      $$("[data-k]", s).forEach(({ dataset: { k } }, i, l) => l[i].onclick = () => FILES[k] ? pickFile(FILES[k], raw => editGift(c, ym, { id: newId(), type: "photo" }, true, raw)) : editGift(c, ym, { id: newId(), type: k }, true)));
   });
 }
 
@@ -690,7 +700,7 @@ function editGift(c, ym, block, isNew, given) {
   const field = (k, pill) => {
     const area = k.endsWith("*"); if (area) k = k.slice(0, -1);
     const a = `id="g-${k}" data-k="${k}" placeholder="${esc(label(k))}" aria-label="${esc(label(k))}"${pill ? ' class="pill" autocomplete="off"' : ""}`;
-    if (k === "file") return `<div class="drop"><span id="g-status"></span><input id="g-file" type="file" aria-label="${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}" accept="${b.type === "photo" ? "image/*,video/*,audio/*" : "application/pdf,image/*"}"></div>`;
+    if (k === "file") return `<div class="drop"><span id="g-status"></span><input id="g-file" type="file" aria-label="${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}" accept="${b.type === "photo" ? FILES[/^audio/.test((given || file)?.type) ? "sound" : "photo"] : "application/pdf,image/*"}"></div>`;
     if (area) return `<textarea ${a} rows="${/poem|text/.test(k) ? 6 : 2}" maxlength="8000">${esc(b[k])}</textarea>`;
     if (/date|time/.test(k)) return `<label class="pill when"><span></span><input ${a} type="${k}" ${k === "date" ? `min="${ym.slice(0, 7)}-01"` : ""} value="${esc(b[k])}"></label>`; // the browser would write it its own way
     const type = k === "url" ? "url" : "text";
@@ -706,7 +716,7 @@ function editGift(c, ym, block, isNew, given) {
     const whens = $$(".when", s), when = () => whens.forEach(l => { const i = $("input", l), v = i.value; l.classList.toggle("none", !v); $("span", l).textContent = !v ? label(i.dataset.k) : i.type === "date" ? fmt(day(v), { weekday: "short", day: "numeric", month: "long" }) : v; });
     whens.forEach(l => { const i = $("input", l); i.onclick = () => { try { i.showPicker(); } catch { /* then it is typed */ } }; });
     const check = () => { read(); when(); btn.disabled = busy || !Object.keys(b).some(k => !["id", "type", "win"].includes(k)) || (b.type === "link" && !safeUrl(b.url)) || (b.type === "photo" && !file); };
-    const showFile = () => { if (status) status.innerHTML = file ? `<b>${esc(file.name)}</b>` : `${ico(b.type)}${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}<small>${esc(t("f.size"))}</small>`; };
+    const showFile = () => { if (status) status.innerHTML = file ? `${/^data:image\/jpeg;base64,/.test(file.thumb) ? `<img src="${esc(file.thumb)}" alt="">` : ""}<b>${esc(file.name)}</b>` : `${ico(b.type)}${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}<small>${esc(t("f.size"))}</small>`; };
     showFile(); check();
     s.addEventListener("input", check);
     const place = $("#g-place", s);

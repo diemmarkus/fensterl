@@ -65,13 +65,13 @@ const DICT = {
     "month.opens": "Opens for {name} {when}", "month.isOpen": "{name} can already open this. Changes show right away.",
     "month.none": "This window is still empty. {name} may be a little late, so look again soon.", "month.next": "{month} opens {when}.", "month.goNext": "On to {month}", "month.full": "A month holds 30 surprises at most.",
 
-    "k.note": "Letter", "k.poem": "Poem", "k.photo": "Photo", "k.ticket": "Ticket", "k.plan": "Plan", "k.link": "Link",
+    "k.note": "Letter", "k.poem": "Poem", "k.photo": "Photo", "k.sound": "Sound", "k.ticket": "Ticket", "k.plan": "Plan", "k.link": "Link",
     "f.title": "Title", "f.text": "Write something…", "f.poem": "The poem", "f.by": "Written by", "f.caption": "Caption", "f.what": "what?", "f.do": "do what?",
     "f.place": "place or map link", "f.placeName": "Name of the place", "f.placeLook": "Looking up the name…", "f.mapped": "Map linked", "t.map": "See on the map",
     "move.to": "Drop it on a month to move it there", "move.now": "Moving to {month}…", "move.done": "Moved to {month}", "move.see": "Open",
     "say.plan": "We will {do} on {date} at {time} here: {place}", "say.ticket": "A ticket for {what} on {date} at {time} here: {place}",
     "f.date": "Day", "f.time": "Time", "f.more": "Anything else", "f.url": "https://", "f.why": "Why you picked it",
-    "f.pickPhoto": "Choose a photo, video or voice message", "f.pickTicket": "Add the ticket (PDF or picture)", "f.size": "Up to 10 MB",
+    "f.pickPhoto": "Choose a photo or video", "f.pickTicket": "Add the ticket (PDF or picture)", "f.size": "Up to 10 MB",
     "f.uploading": "Uploading… {n}%", "f.tooBig": "That file is over 10 MB. For a long video, add a link instead.", "f.badType": "Please pick a photo, video, sound file or PDF.", "f.heic": "This browser can't read that photo. Save it as JPEG first.",
     "b.removed": "Removed", "t.ticket": "A ticket for you", "t.plan": "We have a plan", "t.open": "Open ticket", "t.link": "Open link", "t.missing": "Couldn't load this file. Tap to try again.",
 
@@ -152,13 +152,13 @@ const DICT = {
     "month.opens": "Geht für {name} {when} auf", "month.isOpen": "{name} kann das schon öffnen. Änderungen sind sofort zu sehen.",
     "month.none": "Dieses Fenster ist noch leer. {name} ist vielleicht ein bisschen spät dran, schau bald wieder vorbei.", "month.next": "{month} geht {when} auf.", "month.goNext": "Weiter zum {month}", "month.full": "In einen Monat passen höchstens 30 Überraschungen.",
 
-    "k.note": "Brief", "k.poem": "Gedicht", "k.photo": "Foto", "k.ticket": "Ticket", "k.plan": "Plan", "k.link": "Link",
+    "k.note": "Brief", "k.poem": "Gedicht", "k.photo": "Foto", "k.sound": "Ton", "k.ticket": "Ticket", "k.plan": "Plan", "k.link": "Link",
     "f.title": "Titel", "f.text": "Schreib etwas…", "f.poem": "Das Gedicht", "f.by": "Geschrieben von", "f.caption": "Bildtext", "f.what": "was?", "f.do": "was machen?",
     "f.place": "Ort oder Karten-Link", "f.placeName": "Name des Ortes", "f.placeLook": "Name wird gesucht…", "f.mapped": "Mit Karte verknüpft", "t.map": "Auf der Karte ansehen",
     "move.to": "Auf einen Monat ziehen, um es dorthin zu verschieben", "move.now": "Verschiebe in den {month}…", "move.done": "In den {month} verschoben", "move.see": "Öffnen",
     "say.plan": "Wir werden {do} am {date} um {time} hier: {place}", "say.ticket": "Ein Ticket für {what} am {date} um {time} hier: {place}",
     "f.date": "Tag", "f.time": "Uhrzeit", "f.more": "Sonst noch etwas", "f.url": "https://", "f.why": "Warum gerade das",
-    "f.pickPhoto": "Foto, Video oder Sprachnachricht auswählen", "f.pickTicket": "Ticket hinzufügen (PDF oder Bild)", "f.size": "Bis 10 MB",
+    "f.pickPhoto": "Foto oder Video auswählen", "f.pickTicket": "Ticket hinzufügen (PDF oder Bild)", "f.size": "Bis 10 MB",
     "f.uploading": "Lädt hoch… {n} %", "f.tooBig": "Die Datei hat mehr als 10 MB. Nimm für ein langes Video lieber einen Link.", "f.badType": "Bitte wähle ein Foto, Video, eine Tondatei oder ein PDF.", "f.heic": "Dieser Browser kann das Foto nicht lesen. Speichere es zuerst als JPEG.",
     "b.removed": "Entfernt", "t.ticket": "Ein Ticket für dich", "t.plan": "Wir haben etwas vor", "t.open": "Ticket öffnen", "t.link": "Link öffnen", "t.missing": "Die Datei konnte nicht geladen werden. Tippe, um es nochmal zu versuchen.",
 

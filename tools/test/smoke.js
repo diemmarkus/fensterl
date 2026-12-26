@@ -21,12 +21,14 @@ const path = require("path"), fs = require("fs");
 
   const soon = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10);
   const add = async (kind, fill) => { await m.click("#fab"); if (kind === "note") await shot(m, "5-kinds"); await m.click(`[data-k=${kind}]`); await fill(); await m.click("#g-save"); await m.waitForSelector(".sheet-wrap", { state: "detached" }); };
+  const pick = async (sel, file) => { const [fc] = await Promise.all([m.waitForEvent("filechooser"), typeof sel === "string" ? m.click(sel) : sel.click()]); const a = await fc.element().getAttribute("accept"); await fc.setFiles(file); await m.waitForSelector("#g-status b"); return a; };
   const png = await m.screenshot(); const big = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(2.2e6, 65)]);
   await m.locator(".windows .win").first().click(); await m.waitForSelector("#headline");
   await m.fill("#headline", "The month of opera"); await m.locator("#headline").blur();
   await add("poem", async () => { await m.fill("#g-title", "Window"); await m.fill("#g-poem", "The house was quiet, yellow, tall,\nand blue the shutters on the wall.\nI hid a year behind each one\nand waited for the month to come."); await shot(m, "6-edit"); });
   await add("ticket", async () => { await m.fill("#g-what", "The Magic Flute"); await m.fill("#g-date", "2027-01-23"); await m.fill("#g-time", "19:00"); await m.fill("#g-place", "Volksoper"); await m.setInputFiles("#g-file", { name: "ticket.pdf", mimeType: "application/pdf", buffer: big }); await m.waitForSelector("#g-status b"); });
-  await add("photo", async () => { ok("a photo needs its file", await m.isDisabled("#g-save")); await m.setInputFiles("#g-file", { name: "us.png", mimeType: "image/png", buffer: png }); await m.waitForSelector("#g-status b"); await m.fill("#g-caption", "<img src=x onerror=alert(1)>"); });
+  await m.click("#fab"); ok("a photo is picked at once, from the gallery", await pick("[data-k=photo]", { name: "us.png", mimeType: "image/png", buffer: png }) === "image/*,video/*"); await shot(m, "22-photo");
+  await m.fill("#g-caption", "<img src=x onerror=alert(1)>"); await m.click("#g-save"); await m.waitForSelector(".sheet-wrap", { state: "detached" });
   await add("plan", async () => { await m.fill("#g-do", "Ice skating"); await m.fill("#g-place", "Rathausplatz"); });
   await add("link", async () => { await m.fill("#g-url", "javascript:alert(1)"); ok("unsafe links are refused", await m.isDisabled("#g-save")); await m.fill("#g-url", "example.com/song"); await m.fill("#g-title", "Our song"); });
   await add("note", async () => { await m.fill("#g-text", "See you tonight."); });
@@ -44,8 +46,8 @@ const path = require("path"), fs = require("fs");
   await m.click("[data-go]"); await m.waitForSelector(".windows"); await m.waitForTimeout(900); await shot(m, "4-maker");
   ok("the photo shows in its window", await m.locator(".windows li").first().locator('.pic img[src^="data:image/jpeg"]').count() === 1);
   // another photo for the window: tapped on the photo, or added by tapping the window
-  await m.locator(".windows .win").first().click(); await m.waitForSelector(".towin"); await m.locator(".lintel .frame").click();
-  await m.setInputFiles("#g-file", { name: "two.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") });
+  await m.locator(".windows .win").first().click(); await m.waitForSelector(".towin"); 
+  await pick(m.locator(".lintel .frame"), { name: "two.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") });
   await m.waitForSelector("#g-status b"); await m.click("#g-save"); await m.waitForFunction(() => document.querySelectorAll(".towin").length === 2);
   const chosen = () => m.locator(".towin").evaluateAll(l => l.map(x => x.ariaPressed).join()), pic = () => m.locator(".lintel .pic img").getAttribute("src");
   ok("a photo added through the window is shown in it", await chosen() === "false,true"); const p2 = await pic();
