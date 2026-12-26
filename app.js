@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=27";
-import * as store from "./store.js?v=27";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=27";
-import { scene, LOOKS } from "./scenes.js?v=27";
-import * as push from "./push.js?v=27";
-import { legalDoc } from "./legal.js?v=27";
+import { SERVICE } from "./firebase-config.js?v=28";
+import * as store from "./store.js?v=28";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=28";
+import { scene, LOOKS } from "./scenes.js?v=28";
+import * as push from "./push.js?v=28";
+import { legalDoc } from "./legal.js?v=28";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -435,6 +435,7 @@ const KINDS = {
 };
 const MAXB = 30, newId = () => Math.random().toString(36).slice(2, 12);
 // Android opens its gallery for pictures and videos only; one more type in the list and it shows a file chooser instead.
+const MENU = ["note", "photo", "sound", "poem", "ticket", "plan"]; // links only come in through the share menu
 const FILES = { photo: "image/*,video/*", sound: "audio/*" };
 /** Straight to the phone's gallery or files, from a tap. Nothing happens when they come back without one. */
 function pickFile(accept, then) {
@@ -509,7 +510,7 @@ function pageMonth(c, ym) {
   if (incoming?.key === view.key) setTimeout(() => incoming && putIncoming(c, ym), 0);
   fab(tl("month.hint", look), () => {
     if (m.blocks.length >= MAXB) return toast(tl("month.full", look));
-    sheet(`<div class="kinds">${[...Object.keys(KINDS), "sound"].map(k => `<button data-k="${k}">${ico(k)}${esc(t(`k.${k}`))}</button>`).join("")}</div>`, s =>
+    sheet(`<div class="kinds">${MENU.map(k => `<button data-k="${k}">${ico(k)}${esc(t(`k.${k}`))}</button>`).join("")}</div>`, s =>
       $$("[data-k]", s).forEach(({ dataset: { k } }, i, l) => l[i].onclick = () => FILES[k] ? pickFile(FILES[k], raw => editGift(c, ym, { id: newId(), type: "photo" }, true, raw)) : editGift(c, ym, { id: newId(), type: k }, true)));
   });
 }

@@ -30,7 +30,8 @@ const path = require("path"), fs = require("fs");
   await m.click("#fab"); ok("a photo is picked at once, from the gallery", await pick("[data-k=photo]", { name: "us.png", mimeType: "image/png", buffer: png }) === "image/*,video/*"); await shot(m, "22-photo");
   await m.fill("#g-caption", "<img src=x onerror=alert(1)>"); await m.click("#g-save"); await m.waitForSelector(".sheet-wrap", { state: "detached" });
   await add("plan", async () => { await m.fill("#g-do", "Ice skating"); await m.fill("#g-place", "Rathausplatz"); });
-  await add("link", async () => { await m.fill("#g-url", "javascript:alert(1)"); ok("unsafe links are refused", await m.isDisabled("#g-save")); await m.fill("#g-url", "example.com/song"); await m.fill("#g-title", "Our song"); });
+  await m.click("#fab"); ok("sound has its own button, a link has none", await pick("[data-k=sound]", { name: "hello.mp3", mimeType: "audio/mpeg", buffer: Buffer.alloc(900, 1) }) === "audio/*" && !(await m.locator("[data-k=link]").count()));
+  await m.click("#g-save"); await m.waitForSelector(".sheet-wrap", { state: "detached" });
   await add("note", async () => { await m.fill("#g-text", "See you tonight."); });
   await m.waitForTimeout(600); await m.evaluate(() => scrollTo(0, 0)); await shot(m, "7-month-maker");
   ok("all six kinds are there", await m.locator("[data-b]").count() === 6);
@@ -72,7 +73,8 @@ const path = require("path"), fs = require("fs");
     await c.put(at("list"), new Response(JSON.stringify({ title: "", text: "", url: "", files: files.map((_, i) => ({ name: `p${i}.png`, type: "image/png" })), ...d }))); location.hash = "shared";
   }, [d, files]); await m.waitForSelector(".pickm"); };
   await give({ text: "Our Song: https://open.spotify.com/track/abc" }); await shot(m, "16-shared"); await m.locator(".pickm .chip").nth(5).click(); await m.waitForSelector("#g-url");
-  ok("a shared song becomes a link", await m.inputValue("#g-url") === "https://open.spotify.com/track/abc" && await m.inputValue("#g-title") === "Our Song"); await m.click("#g-save"); await m.waitForSelector("[data-b]"); await m.waitForTimeout(700); // written to disk before the page goes
+  ok("a shared song becomes a link", await m.inputValue("#g-url") === "https://open.spotify.com/track/abc" && await m.inputValue("#g-title") === "Our Song");
+  await m.fill("#g-url", "javascript:alert(1)"); ok("unsafe links are refused", await m.isDisabled("#g-save")); await m.fill("#g-url", "https://open.spotify.com/track/abc"); await m.click("#g-save"); await m.waitForSelector("[data-b]"); await m.waitForTimeout(700); // written to disk before the page goes
   const px = png.toString("base64");
   await give({}, [px]); await m.locator(".pickm .chip").nth(5).click(); await m.waitForSelector("#g-status b"); await shot(m, "17-shared-photo"); await m.click("#g-save"); await m.waitForTimeout(900);
   await give({}, [px, px]); await m.locator(".pickm .chip").nth(5).click(); await m.waitForFunction(() => /2 surprises added/.test(document.querySelector("#toast").innerText), null, { timeout: 8000 }).catch(() => {});
