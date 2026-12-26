@@ -30,6 +30,7 @@ const STATIC_EXT = /\.(js|css|woff2|png|svg|ico)$/; // not the manifest: Android
 
 self.addEventListener("fetch", e => {
   const req = e.request;
+  if (req.method === "POST" && new URL(req.url).pathname === ROOT + "share") { e.respondWith(takeShare(req)); return; }
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
@@ -41,6 +42,19 @@ self.addEventListener("fetch", e => {
   if (url.searchParams.has("v") || url.pathname.includes("/fonts/")) e.respondWith(cacheFirst(req, true));
   else e.respondWith(staleWhileRevalidate(req));
 });
+
+// Shared into the installed app from another one (manifest "share_target"). It waits in a cache of its own
+// until the page has asked which month it goes into; app.js reads and empties it.
+async function takeShare(req) {
+  try {
+    const form = await req.formData(), files = form.getAll("files").filter(f => f.size);
+    await caches.delete("fl-shared");
+    const c = await caches.open("fl-shared"), text = k => String(form.get(k) || "");
+    await Promise.all(files.map((f, i) => c.put(`${ROOT}shared/${i}`, new Response(f))));
+    await c.put(`${ROOT}shared/list`, new Response(JSON.stringify({ title: text("title"), text: text("text"), url: text("url"), files: files.map(f => ({ name: f.name, type: f.type })) })));
+  } catch (x) { console.warn(x); }
+  return Response.redirect(ROOT + "#shared", 303);
+}
 
 async function pageCachedThenRefresh(e) {
   const cache = await caches.open(CACHE);

@@ -13,6 +13,8 @@ Sibling of Cartly (diemmarkus/cartly) with the same stack and taste: read its sk
 - After a refused read `watchMonth` reconnects once: Firestore can judge `request.time` by when the connection opened, so an app left open over midnight would stay locked out.
 - Makers edit a month as the recipient sees it: tap a surprise to change it, + to add one. Every sheet closes by swiping down, tapping outside or Esc; no titles, no ✕; buttons stay gray until something is typed.
 - Files: bytes in Firestore (`months/{ym}/parts`), listed in the month's `files` map so they can be deleted. Unused files go when the month is next opened for editing, at the earliest after a day.
+- Share target (Android, installed app): the manifest posts to `./share`, `sw.js` keeps it in the cache `fl-shared` and opens `#shared`, `pageShared` asks for the month. iPhones have no share target for web apps.
+- `#view-ID` is the maker's preview: the recipient's own pages with a pretended date (`pre` in app.js). It must never write (`seen`, `syncMe`).
 - Strings in both languages. Markus edits the German himself: keep his wording.
 
 Before every commit: `python3 tools/bump-version.py`, `sh tools/test/run.sh`. If `firestore.rules` changed, give Markus the full block to paste.
@@ -21,7 +23,7 @@ Before every commit: `python3 tools/bump-version.py`, `sh tools/test/run.sh`. If
 
 After Otto Wagner, at Markus's request (a first Secession version with the gold dome was not what Markus meant): the rose tiles, straight windows and lion cornice of the Majolikahaus, the green ironwork and gilded sunflowers of the Stadtbahn, the bolted slabs of the Postsparkasse. All drawn in `scenes.js`, one stylised plant per month behind the windows. Federo for headings. Green, ivory, gold; rose only in the ornament and on tickets.
 
-Since 2026-12-26 that is the first of six looks to choose per calendar (`style` field, `LOOKS` in `scenes.js`, daytime colours under `[data-look]` in `style.css`; night is mixed from them): Vienna, Alps, Aegean, Paris, Amsterdam, Bauhaus. Each is a house with its own roof, band, window trim, foot and shutter knob. A look colours only its calendar's pages.
+Six looks to choose from per calendar (`style` field, `LOOKS` in `scenes.js`, daytime colours under `[data-look]` in `style.css`; night is mixed from them): three for people (lovers, family & friends, rock 'n' roll) and three for places (Vienna, Paris, Amsterdam). The ones for people also have their own pictures behind the windows and their own words (`key.look` in `i18n.js`, read with `tl`). Alps, Aegean and Bauhaus are marked `old`: not offered any more, but calendars that have them keep them. A look colours only its calendar's pages.
 
 ## Shared domain
 

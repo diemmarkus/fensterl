@@ -55,6 +55,7 @@ export async function createCalendar({ to, style, months: ms, opens }) {
 }
 export const updateCalendar = async (id, p) => { Object.assign(cals.get(id), p); fire(); };
 export const saveMonth = async (id, ym, d) => { Object.assign(months.get(`${id}/${ym}`), copy({ headline: d.headline, blocks: d.blocks })); fire(); };
+export const addGift = (id, ym, m) => saveMonth(id, ym, m);
 export const readMonth = async (id, ym) => copy(months.get(`${id}/${ym}`));
 export const watchDates = (id, cb) => sub(() => cals.has(id) && cb(Object.fromEntries(Object.keys(cals.get(id).opens).map(m => [m, months.get(`${id}/${m}`).blocks.filter(b => b.date).map(({ id, date, time = "" }) => ({ id, date, time }))]))));
 export const syncDates = async () => {};

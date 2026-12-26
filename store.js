@@ -6,7 +6,7 @@
 // calendars/{id}/months/{ym}        headline, blocks[], files: {fileId: {n, at}}  (locked by firestore.rules)
 // calendars/{id}/dates/{ym}          events[] with only id, date and time. Members can read these at any time
 // calendars/{id}/months/{ym}/parts  the bytes of photos and tickets: Firebase's file storage needs the paid plan
-import { firebaseConfig, EMULATOR } from "./firebase-config.js?v=11";
+import { firebaseConfig, EMULATOR } from "./firebase-config.js?v=13";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const PART = 900 * 1024;               // a Firestore document holds up to 1 MB
@@ -119,6 +119,11 @@ export const updateCalendar = (id, patch) => F.updateDoc(doc("calendars", id), p
 export const saveMonth = (id, ym, { headline, blocks }) => {
   saveDates(id, ym, blocks);
   return F.updateDoc(doc("calendars", id, "months", ym), { headline, blocks });
+};
+/** Appends one surprise. Safe even if this phone has not yet heard of others added elsewhere. */
+export const addGift = (id, ym, month, gift) => {
+  saveDates(id, ym, month.blocks);
+  return F.updateDoc(doc("calendars", id, "months", ym), { blocks: F.arrayUnion(gift) });
 };
 export const readMonth = (id, ym) => F.getDoc(doc("calendars", id, "months", ym)).then(d => d.data());
 

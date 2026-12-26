@@ -1,7 +1,7 @@
-import * as store from "./store.js?v=11";
-import { t, lang, setLang, locale } from "./i18n.js?v=11";
-import { scene, LOOKS } from "./scenes.js?v=11";
-import { legalDoc } from "./legal.js?v=11";
+import * as store from "./store.js?v=13";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=13";
+import { scene, LOOKS } from "./scenes.js?v=13";
+import { legalDoc } from "./legal.js?v=13";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,8 +17,13 @@ let stopCals = null;
 let view = {};                 // what the open page listens to: { key, stop, months | month, denied }
 const calById = id => cals?.find(c => c.id === id);
 const mine = c => c.createdBy === store.me?.uid;
+// The preview (#view-ID): a maker sees the calendar as the loved one does, on a day of their choice. Nothing is written.
+let pre = null; // { id, at: the pretended time or null for now, seen }
+const now = () => pre?.at ?? store.now();
+const asLoved = c => ({ ...c, preview: true, seen: pre.seen });
+const path = c => `${c.preview ? "view" : "c"}-${c.id}`;
 const isAdmin = (c, u = store.me?.uid) => !!c.adminUids?.includes(u);
-const edits = c => mine(c) || isAdmin(c); // sees and fills every month
+const edits = c => !c.preview && (mine(c) || isAdmin(c)); // sees and fills every month
 const guests = c => c.memberUids.filter(u => u !== c.createdBy && !isAdmin(c, u));
 const maker = c => c.members?.[c.createdBy]?.name || "";
 
@@ -30,10 +35,10 @@ const monthName = ym => fmt(day(ym), { month: "long" });
 const monthYear = ym => fmt(day(ym), { month: "long", year: "numeric" });
 const ymOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 const addMonths = (ym, n) => { const [y, m] = parts(ym); return ymOf(new Date(y, m - 1 + n, 1)); };
-const isOpen = (c, ym) => c.opens[ym] <= store.now();
+const isOpen = (c, ym) => c.opens[ym] <= now();
 const monthsOf = c => Object.keys(c.opens).sort();
 function daysTo(ts) {
-  const a = new Date(store.now()), b = new Date(ts);
+  const a = new Date(now()), b = new Date(ts);
   return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
 }
 const when = ts => { const n = daysTo(ts); return n < 1 ? t("when.today") : t("when.days", { n }); };
@@ -44,6 +49,7 @@ const IC = {
   share: '<circle cx="18" cy="5.500" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.200 10.800l7.600-4.100M8.200 13.200l7.600 4.100"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   note: '<path d="M3 6h18v13H3zM3 7l9 7 9-7"/>', poem: '<path d="M20 4C10 4 6 10 5 20M5 20c6 0 12-3 15-16M8 14h6"/>',
+  eye: '<path d="M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>',
   pen: '<path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/>',
   photo: '<path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/><circle cx="16" cy="9" r="1.500"/>', ticket: '<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 6v12"/>',
   plan: '<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>', link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
@@ -68,9 +74,11 @@ function avatar(p, cls = "") {
 
 /* ---------- the house ---------- */
 const lookOf = c => LOOKS[c?.style] ? c.style : "wagner";
+/** The same words in the tone of a look, where it has its own. */
+const tl = (key, look, vars) => t(has(`${key}.${look}`) ? `${key}.${look}` : key, vars);
 const dress = look => look === "wagner" ? "" : `data-look="${look}"`; // the first look is the page's own colours
-const frame = (ym, look = "wagner", photo = "") => `<span class="frame"><span class="pic">${photo || scene(ym)}</span><span class="shut l"></span><span class="shut r"></span><span class="knob">${LOOKS[look].knob}</span></span>`;
-const house = (items, look = "wagner") => { const L = LOOKS[look], trim = (i, n) => `<span class="v${n} ${L.front ? "front" : ""}">${L.trim(Math.floor(i / n), i % n)}</span>`; return `<div class="street"><div class="house">${L.crown()}<div class="frieze"><span>${esc(t("house.motto"))}</span></div><div class="wall">${L.band()}<ul class="windows">${items.map((w, i) => `
+const frame = (ym, look = "wagner", photo = "") => `<span class="frame"><span class="pic">${photo || (LOOKS[look].scene || scene)(ym)}</span><span class="shut l"></span><span class="shut r"></span><span class="knob">${LOOKS[look].knob}</span></span>`;
+const house = (items, look = "wagner") => { const L = LOOKS[look], trim = (i, n) => `<span class="v${n} ${L.front ? "front" : ""}">${L.trim(Math.floor(i / n), i % n)}</span>`; return `<div class="street"><div class="house">${L.crown()}<div class="frieze"><span>${esc(tl("house.motto", look))}</span></div><div class="wall">${L.band()}<ul class="windows">${items.map((w, i) => `
   <li>${trim(i, 3)}${trim(i, 4)}<button class="win ${w.open ? "is-open" : ""} ${w.fresh ? "is-new" : ""}" data-ym="${w.ym}" aria-label="${esc(`${monthYear(w.ym)}. ${w.line || ""}`)}">${frame(w.ym, look, w.photo)}<span class="plate">${esc(monthName(w.ym))}<i>${esc(w.line || "")}</i></span></button></li>`).join("")}</ul>${L.rail}</div><div class="base"></div></div></div>`; };
 
 /** The first photo of a month, for its window. Photos carry a small copy; older ones are loaded whole. */
@@ -83,7 +91,7 @@ function fillWindows(c, months) {
 }
 
 /* ---------- pages ----------
-   #c-ID · #c-ID-2027-03 · #join-CODE · #admin-CODE · #imprint · #privacy */
+   #c-ID · #c-ID-2027-03 · #view-ID, #view-ID-2027-03 (preview) · #join-CODE · #admin-CODE · #shared · #imprint · #privacy */
 let lent = null; // the page being shown while the address is lent out, see learnIcon
 const hash = () => lent ? lent.hash : location.hash.slice(1);
 const go = (h, replace) => { giveBack(); if (hash() === h) return render(); if (replace || !h) { history[replace ? "replaceState" : "pushState"](null, "", h ? `#${h}` : location.pathname + location.search); render(true); } else location.hash = h; };
@@ -120,8 +128,11 @@ function render(moved) {
   if (loadFailed) return pageNote(t("err.generic"), t("err.load"));
   if (code) { pageNote("", t("loading")); return joinWith(code.toUpperCase()); }
   if (!cals) return pageNote("", t("loading"));
-  const [, id, ym] = h.match(/^c-([a-z0-9]+)(?:-(\d{4}-\d\d))?$/i) || [];
-  const c = calById(id);
+  if (h === "shared") return pageShared();
+  const [, kind, id, ym] = h.match(/^(c|view)-([a-z0-9]+)(?:-(\d{4}-\d\d))?$/i) || [];
+  let c = calById(id);
+  if (kind !== "view" || !c || !edits(c)) pre = null;
+  else { if (pre?.id !== id) pre = { id, at: null, seen: { ...c.seen } }; c = asLoved(c); }
   if (!c) return id ? go("", true) : pageHome();
   ls.set("fl-last", c.id); wear(lookOf(c));
   if (ym && c.opens[ym] && (edits(c) || isOpen(c, ym))) return pageMonth(c, ym);
@@ -131,9 +142,17 @@ addEventListener("hashchange", () => { lent = null; render(true); });
 addEventListener("popstate", () => { lent = null; render(true); });
 
 const head = (back, title, right = "") => `<header class="top">${back != null ? iconBtn("back", t("back"), `data-go="${back}"`) : ""}${title}${right}
-  <button class="me" id="me" aria-label="${esc(t("menu"))}" aria-haspopup="true">${avatar(store.me)}</button></header>`;
+  ${pre ? avatar({ name: calById(pre.id)?.to }) : `<button class="me" id="me" aria-label="${esc(t("menu"))}" aria-haspopup="true">${avatar(store.me)}</button>`}</header>`;
 const brand = '<span class="brand">Fensterl</span>';
-function draw(html) { app.innerHTML = html; $("#me")?.addEventListener("click", openMenu); }
+function previewBar() {
+  const c = calById(pre.id), later = monthsOf(c).filter(m => c.opens[m] > store.now());
+  return `<div class="pbar"><label for="p-at">${esc(t("pre.as", { name: c.to }))}</label><select id="p-at"><option value="">${esc(t("pre.today"))}</option>${later.map(m => `<option value="${c.opens[m]}" ${pre.at === c.opens[m] ? "selected" : ""}>${esc(fmt(new Date(c.opens[m]), { day: "numeric", month: "short", year: "numeric" }))}</option>`).join("")}</select><button class="btn" data-go="c-${c.id}">${esc(t("pre.done"))}</button></div>`;
+}
+function draw(html) {
+  app.innerHTML = (pre ? previewBar() : "") + html;
+  $("#p-at")?.addEventListener("change", e => { pre.at = Number(e.target.value) || null; e.target.blur(); go(`view-${pre.id}`, true); });
+  $("#me")?.addEventListener("click", openMenu);
+}
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-go]"); if (b) { e.preventDefault(); closeSheet(); go(b.dataset.go); } });
 
 function pageNote(title, text) {
@@ -200,7 +219,7 @@ function pageHome() {
 function fab(label, run) { const f = $("#fab"); f.hidden = false; f.setAttribute("aria-label", label); f.innerHTML = ico("plus"); f.onclick = run; }
 
 // Six small houses to choose from
-const looksPicker = now => `<div class="looks" role="radiogroup" aria-label="${esc(t("look"))}">${Object.entries(LOOKS).map(([l, L]) => `<button type="button" role="radio" data-l="${l}" aria-checked="${l === now}"><span class="street" ${dress(l)}><span class="house">${L.crown()}<span class="wall">${[7, 5].map((m, i) => `<span class="${i ? "is-open" : ""}">${frame(`2027-0${m}`, l)}</span>`).join("")}</span></span></span>${esc(t(`look.${l}`))}</button>`).join("")}</div>`;
+const looksPicker = now => `<div class="looks" role="radiogroup" aria-label="${esc(t("look"))}">${Object.entries(LOOKS).filter(([l, L]) => !L.old || l === now).map(([l, L]) => `<button type="button" role="radio" data-l="${l}" aria-checked="${l === now}"><span class="street" ${dress(l)}><span class="house">${L.crown()}<span class="wall">${[7, 5].map((m, i) => `<span class="${i ? "is-open" : ""}">${frame(`2027-0${m}`, l)}</span>`).join("")}</span></span></span>${esc(t(`look.${l}`))}</button>`).join("")}</div>`;
 const pickLook = (s, run) => $$("[data-l]", s).forEach(b => b.onclick = () => { $$("[data-l]", s).forEach(x => x.setAttribute("aria-checked", x === b)); run(b.dataset.l); });
 
 function newCalendar() {
@@ -220,7 +239,7 @@ function newCalendar() {
       try {
         const id = await store.createCalendar({ to, style, months, opens: Object.fromEntries(months.map(m => [m, day(m).getTime()])) });
         for (let i = 0; !calById(id) && i < 100; i++) await new Promise(r => setTimeout(r, 50));
-        go(`c-${id}`);
+        go(shared?.length ? "shared" : `c-${id}`);
       } catch (x) { $("button", f).disabled = false; sorry(x); }
     };
   });
@@ -236,14 +255,14 @@ function pageMaker(c) {
   if (!own) store.syncMe(c);
   const line = next ? t(count(next) || !v.months ? "cal.nextIn" : "cal.nextEmpty", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all");
   const title = `<h1>${esc(t("cal.for", { name: c.to }))}</h1>`;
-  draw(`${head("", own ? `<button class="name" id="set" aria-label="${esc(t("settings"))}">${title}</button>` : `<div class="name">${title}</div>`)}
+  draw(`${head("", own ? `<button class="name" id="set" aria-label="${esc(t("settings"))}">${title}</button>` : `<div class="name">${title}</div>`, iconBtn("eye", t("pre.show", { name: c.to }), `data-go="view-${c.id}"`))}
     <div class="col line"><p><b>${esc(line)}</b></p>${guests(c).length ? "" : `<p class="muted">${esc(t("cal.alone", { name: c.to }))}</p>`}
       <div class="shares"><button class="btn" id="share">${ico("share")}<span>${esc(t("share.to", { name: c.to }))}</span></button>${own ? `<button class="btn alt" id="shareadmin">${ico("pen")}<span>${esc(t("share.admin"))}</span></button>` : ""}</div></div>
     ${house(ms.map(m => ({ ym: m, open: count(m) > 0, photo: photoOf(data[m]), line: !v.months ? "" : c.seen[m] && count(m) ? t("cal.seen", { date: fmt(new Date(c.seen[m]), { day: "numeric", month: "short" }) }) : count(m) ? t("cal.n", { n: count(m) }) : t("cal.empty") })), look)}${own ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
   fillWindows(c, data);
   $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => store.leave(c).then(() => go("", true)).catch(sorry)));
   $$(".win").forEach(w => w.onclick = () => go(`c-${c.id}-${w.dataset.ym}`));
-  $("#share").onclick = () => share(inviteLink("join", c.code), t("share.text", { name: c.to }), "share.copied");
+  $("#share").onclick = () => share(inviteLink("join", c.code), tl("share.text", look, { name: c.to }), "share.copied");
   $("#shareadmin")?.addEventListener("click", () => store.adminCode(c).then(code => share(inviteLink("admin", code), t("share.adminText", { name: c.to }), "share.adminCopied"),
     e => e.code === "permission-denied" ? toast(t("err.rules"), "OK", () => {}) : sorry(e))); // the creator may always do this, unless Firebase still has older rules
   $("#set")?.addEventListener("click", () => settings(c, data));
@@ -290,24 +309,24 @@ function settings(c, data) {
 
 /* ---------- the loved one's house ---------- */
 function pageLoved(c) {
-  const v = listen(`house:${c.id}`, (v, again) => { v.months = {}; return store.watchDates(c.id, d => { v.dates = d; again(); }); });
+  const v = listen(`house:${path(c)}`, (v, again) => { v.months = {}; return store.watchDates(c.id, d => { v.dates = d; again(); }); });
   const load = monthsOf(c).filter(m => isOpen(c, m) && !(m in v.months));
   if (load.length) {
     load.forEach(m => { v.months[m] = null; });
     Promise.all(load.map(m => store.readMonth(c.id, m).then(d => { v.months[m] = d; }, () => {}))).then(() => { if (v === view) render(); });
   }
-  store.syncMe(c);
+  if (!c.preview) store.syncMe(c);
   const ms = monthsOf(c), next = ms.find(m => !isOpen(c, m)), fresh = ms.filter(m => isOpen(c, m) && !c.seen[m]);
   const line = fresh.length ? t("cal.waiting", { n: fresh.length, month: monthName(fresh[0]) }) : next ? t("cal.nextIn", { month: monthName(next), when: when(c.opens[next]) }) : t("cal.all");
-  draw(`${head("", `<h1 class="name">${esc(t("home.from", { name: maker(c) }))}</h1>`)}
+  draw(`${head(c.preview ? `c-${c.id}` : "", `<h1 class="name">${esc(t("home.from", { name: maker(c) }))}</h1>`)}
     <div class="col line">${c.message ? `<p>${esc(c.message)}</p>` : ""}<p><b>${esc(line)}</b></p>${coming(v).length ? `<div class="shares"><button class="btn alt" id="ics">${ico("plan")}<span>${esc(t("ics.add"))}</span></button></div>` : ""}</div>
     ${house(ms.map(m => {
       const o = isOpen(c, m), n = daysTo(c.opens[m]);
-      return { ym: m, photo: o ? photoOf(v.months[m]) : "", open: o && !!c.seen[m], fresh: o && !c.seen[m], line: o ? (c.seen[m] ? "" : t("cal.openMe")) : n > 0 && n <= 31 ? t("when.short", { n }) : "" };
-    }), look)}<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`);
+      return { ym: m, photo: o ? photoOf(v.months[m]) : "", open: o && !!c.seen[m], fresh: o && !c.seen[m], line: o ? (c.seen[m] ? "" : tl("cal.openMe", look)) : n > 0 && n <= 31 ? t("when.short", { n }) : "" };
+    }), look)}${c.preview ? "" : `<div class="col line"><button class="text" id="leave">${esc(t("set.leave"))}</button></div>`}`);
   fillWindows(c, v.months);
   $("#ics")?.addEventListener("click", () => importCalendar(c, v).catch(sorry));
-  $("#leave").onclick = () => ask(t("set.leaveAsk"), t("set.leave"), () => store.leave(c).then(() => go("", true)).catch(sorry));
+  $("#leave")?.addEventListener("click", () => ask(t("set.leaveAsk"), t("set.leave"), () => store.leave(c).then(() => go("", true)).catch(sorry)));
   $$(".win").forEach(w => w.onclick = async () => {
     const m = w.dataset.ym;
     if (!isOpen(c, m)) {
@@ -315,7 +334,7 @@ function pageLoved(c) {
       return toast(t("cal.notYet", { month: monthName(m), when: when(c.opens[m]) }));
     }
     if (!c.seen[m] && !w.classList.contains("is-open")) { w.classList.add("is-open"); await new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 800)); }
-    go(`c-${c.id}-${m}`);
+    go(`${path(c)}-${m}`);
   });
 }
 
@@ -358,25 +377,25 @@ const MAXB = 30;
 
 function pageMonth(c, ym) {
   const edit = edits(c);
-  const v = listen(`month:${c.id}:${ym}`, (v, again) => store.watchMonth(c.id, ym, m => {
+  const v = listen(`${c.preview ? "peek" : "month"}:${c.id}:${ym}`, (v, again) => store.watchMonth(c.id, ym, m => {
     v.month = m; again();
     if (edit && !v.tidied) { v.tidied = true; store.tidyFiles(c.id, ym, m).catch(() => {}); }
   }, () => { // the server says it is still shut (this phone's clock is ahead), or we are no longer invited
     if (v !== view) return;
-    toast(t("cal.notYet", { month: monthName(ym), when: when(c.opens[ym]) })); go(`c-${c.id}`, true);
+    toast(t("cal.notYet", { month: monthName(ym), when: when(c.opens[ym]) })); go(path(c), true);
   }));
   const m = v.month;
-  if (!m) return draw(`${head(`c-${c.id}`, "")}<div class="note"><p>${esc(t("loading"))}</p></div>`);
-  if (!edit && !c.seen[ym] && !v.marked) { v.marked = true; store.markSeen(c.id, ym).catch(() => {}); }
-  const ms = monthsOf(c), next = ms[ms.indexOf(ym) + 1], fallback = t("month.default", { month: monthName(ym) });
-  draw(`${head(`c-${c.id}`, `<p class="name">${esc(monthYear(ym))}</p>`)}
+  if (!m) return draw(`${head(path(c), "")}<div class="note"><p>${esc(t("loading"))}</p></div>`);
+  if (!edit && !c.seen[ym] && !v.marked) { v.marked = true; if (pre) pre.seen[ym] = now(); else store.markSeen(c.id, ym).catch(() => {}); }
+  const ms = monthsOf(c), next = ms[ms.indexOf(ym) + 1], fallback = tl("month.default", look, { month: monthName(ym) });
+  draw(`${head(path(c), `<p class="name">${esc(monthYear(ym))}</p>`)}
     <div class="lintel ${v.drawn ? "still" : ""}"><div class="col">${frame(ym, look)}${edit
       ? `<textarea id="headline" rows="1" maxlength="120" placeholder="${esc(fallback)}" aria-label="${esc(t("month.head", { month: monthName(ym) }))}">${esc(m.headline)}</textarea>`
       : `<h1>${esc(m.headline || fallback)}</h1>`}</div></div>
     <div class="col gifts">${edit ? `<p class="muted">${esc(isOpen(c, ym) ? t("month.isOpen", { name: c.to }) : t("month.opens", { name: c.to, when: when(c.opens[ym]) }))}</p>` : ""}
     ${m.blocks.map(b => edit ? `<div class="pick" role="button" tabindex="0" data-b="${esc(b.id)}" aria-label="${esc(t(`k.${b.type}`))}">${gift(b)}</div>` : gift(b)).join("")
       || `<p class="empty">${esc(edit ? t("month.hint") : t("month.none", { name: maker(c) }))}</p>`}
-    ${!edit && next ? (isOpen(c, next) ? `<button class="btn" data-go="c-${c.id}-${next}">${esc(t("month.goNext", { month: monthName(next) }))}</button>` : `<p><b>${esc(t("month.next", { month: monthName(next), when: when(c.opens[next]) }))}</b></p>`) : ""}</div>`);
+    ${!edit && next ? (isOpen(c, next) ? `<button class="btn" data-go="${path(c)}-${next}">${esc(t("month.goNext", { month: monthName(next) }))}</button>` : `<p><b>${esc(t("month.next", { month: monthName(next), when: when(c.opens[next]) }))}</b></p>`) : ""}</div>`);
   v.drawn = true;
   fillFiles(c, ym, m, app);
   if (!edit) return;
@@ -392,6 +411,7 @@ function pageMonth(c, ym) {
     el.addEventListener("click", open);
     el.onkeydown = e => { if (e.key === "Enter" && e.target === el) open(e); };
   });
+  if (incoming?.key === view.key) setTimeout(() => incoming && putIncoming(c, ym), 0);
   fab(t("month.hint"), () => {
     if (m.blocks.length >= MAXB) return toast(t("month.full"));
     sheet(`<div class="kinds">${Object.keys(KINDS).map(k => `<button data-k="${k}">${ico(k)}${esc(t(`k.${k}`))}</button>`).join("")}</div>`, s =>
@@ -432,7 +452,62 @@ function fileEl(f, url) {
 }
 
 /* ---------- adding and changing a surprise ---------- */
-function editGift(c, ym, block, isNew) {
+/* ---------- shared into Fensterl from another app (Android, installed) ----------
+   sw.js puts it into the cache "fl-shared" and opens #shared, where we ask which month it goes into. */
+let shared = null, incoming = null; // what was shared: [{ block, raw? }]; and where it was put: { key, items }
+async function readShared() {
+  const c = await caches.open("fl-shared"), get = k => c.match(new URL(`shared/${k}`, location.href.split(/[?#]/)[0]).href);
+  const d = await get("list").then(r => r?.json()); if (!d) return [];
+  const id = () => Math.random().toString(36).slice(2, 12), words = [d.title, d.text].map(s => s.trim()).filter((s, i, l) => s && l.indexOf(s) === i).join("\n");
+  if (d.files.length) return Promise.all(d.files.slice(0, 10).map(async (f, i) => {
+    const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name), say = d.files.length === 1 && d.text.trim();
+    return { block: { id: id(), type: pdf ? "ticket" : "photo", ...(say ? { [pdf ? "more" : "caption"]: say.slice(0, 160) } : {}) }, raw: new File([await (await get(i)).blob()], f.name, { type: f.type }) };
+  }));
+  const url = safeUrl(d.url) || (words.match(/https?:\/\/\S+/) || [])[0];
+  if (!url) return words ? [{ block: { id: id(), type: "note", text: words.slice(0, 8000) } }] : [];
+  const title = words.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").replace(/[\s:–-]+$/, "").trim();
+  return [{ block: { id: id(), type: "link", url, ...(title ? { title: title.slice(0, 160) } : {}) } }];
+}
+function pageShared() {
+  if (!shared) {
+    pageNote("", t("loading"));
+    return void readShared().catch(e => { console.warn(e); return []; }).then(l => { shared = l; render(); });
+  }
+  if (!shared.length) { shared = null; toast(t("shared.none")); return go("", true); }
+  const to = cals.filter(edits), one = shared[0], b = one.block;
+  const what = shared.length > 1 ? t("shared.files", { n: shared.length }) : one.raw?.name || b.title || b.text || b.url;
+  draw(`${head("", brand)}<div class="col shared"><p class="what">${ico(b.type)}<span>${esc(what)}</span></p>
+    ${to.length ? `<h1>${esc(t("shared.where"))}</h1>${to.map(c => `<section><h2>${esc(t("home.for", { name: c.to }))}</h2><div class="pickm">${monthsOf(c).map(m => `<button class="chip" data-c="${c.id}" data-m="${m}">${esc(monthName(m))}</button>`).join("")}</div></section>`).join("")}`
+      : `<p>${esc(t(store.me.guest ? "shared.guest" : "shared.first"))}</p>`}</div>`);
+  if (!to.length && !store.me.guest) fab(t("home.new"), newCalendar);
+  $$("[data-m]").forEach(x => x.onclick = () => {
+    incoming = { key: `month:${x.dataset.c}:${x.dataset.m}`, items: shared }; shared = null; caches.delete("fl-shared");
+    history.replaceState(null, "", `#c-${x.dataset.c}`); go(`c-${x.dataset.c}-${x.dataset.m}`);
+  });
+}
+/** Opens what was shared in the editor; several files go in one after the other. */
+async function putIncoming(c, ym) {
+  const { items, key } = incoming; incoming = null;
+  if (items.length === 1) return editGift(c, ym, items[0].block, true, items[0].raw);
+  let n = 0;
+  for (const { block, raw } of items) {
+    toast(t("shared.adding", { n: n + 1, all: items.length })); clearTimeout(toastT);
+    try {
+      block.file = await bring(c, ym, raw, block.type);
+      const m = view.key === key ? view.month : await store.readMonth(c.id, ym);
+      if (m.blocks.length >= MAXB) { toast(t("month.full")); return; }
+      m.blocks.push(block); await store.addGift(c.id, ym, m, block); n++;
+    } catch (e) { console.warn(e); }
+  }
+  toast(n === items.length ? t("shared.added", { n }) : t("shared.partly", { n, all: items.length }), "OK", () => {});
+}
+/** Prepares and uploads a file, and gives photos the small copy for their window. */
+async function bring(c, ym, raw, type, progress) {
+  const ready = await prepare(raw), thumb = type === "photo" && await small(ready), file = await store.upload(c.id, ym, ready, progress);
+  return thumb ? { ...file, thumb } : file;
+}
+
+function editGift(c, ym, block, isNew, given) {
   const b = structuredClone(block), key = `month:${c.id}:${ym}`;
   let file = b.file || null, busy = false;
   const label = k => t(`f.${k}`);
@@ -454,25 +529,26 @@ function editGift(c, ym, block, isNew) {
     s.addEventListener("input", check);
     if (isNew && !status) $("input,textarea", s).focus();
     const pick = $("#g-file", s);
-    if (pick) pick.onchange = async () => {
-      const raw = pick.files[0]; if (!raw) return;
+    const take = async raw => {
       busy = true; check();
       const progress = n => { status.textContent = t("f.uploading", { n: Math.round(n * 100) }); };
       progress(0);
-      try { const ready = await prepare(raw), thumb = b.type === "photo" && await small(ready); file = await store.upload(c.id, ym, ready, progress); if (thumb) file.thumb = thumb; }
+      try { file = await bring(c, ym, raw, b.type, progress); }
       catch (e) { e.known ? toast(e.message) : sorry(e); }
       busy = false; pick.value = ""; showFile(); check();
     };
+    if (pick) pick.onchange = () => pick.files[0] && take(pick.files[0]);
+    if (given) take(given);
     // Changes go into the latest version of the month, which may have moved on while the sheet was open.
-    const change = fn => {
+    const change = (fn, added) => {
       const m = view.key === key && view.month; if (!m) return closeSheet();
       const at = m.blocks.findIndex(x => x.id === b.id);
       fn(m.blocks, at); closeSheet(); render();
-      const save = () => store.saveMonth(c.id, ym, m).catch(() => toast(t("err.save"), t("retry"), save));
+      const save = () => (added ? store.addGift(c.id, ym, m, added) : store.saveMonth(c.id, ym, m)).catch(() => toast(t("err.save"), t("retry"), save));
       save();
     };
     const move = d => change((l, i) => { const j = i + d; if (i >= 0 && l[j]) { [l[i], l[j]] = [l[j], l[i]]; } });
-    $("#gift", s).onsubmit = e => { e.preventDefault(); check(); if (!btn.disabled) change((l, i) => i < 0 ? l.push(b) : l.splice(i, 1, b)); };
+    $("#gift", s).onsubmit = e => { e.preventDefault(); check(); if (!btn.disabled) isNew ? change(l => l.push(b), b) : change((l, i) => i < 0 ? l.push(b) : l.splice(i, 1, b)); };
     $("#g-up", s)?.addEventListener("click", () => move(-1));
     $("#g-down", s)?.addEventListener("click", () => move(1));
     $("#g-del", s)?.addEventListener("click", () => {
@@ -607,6 +683,7 @@ function tick() { const n = new Date(store.now()), k = n.toDateString() + n.getH
 setInterval(tick, 20000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 
+if (hash() !== "shared" && !store.demo) globalThis.caches?.delete("fl-shared").catch(() => {}); // something shared but never placed
 store.demo?.init({ render, go, onUser, toast });
 render();
 if (store.ready) store.start(onUser).catch(e => { console.warn(e); pageNote(t("err.generic"), t("err.offline")); });

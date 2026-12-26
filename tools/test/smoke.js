@@ -66,6 +66,27 @@ fs.mkdirSync(OUT, { recursive: true });
   await m.locator(".windows .win").nth(1).click(); await m.waitForSelector("#headline"); await add("note", async () => { await m.fill("#g-text", "TOP SECRET"); }); await add("ticket", async () => { await m.fill("#g-what", "SECRET opera"); await m.fill("#g-place", "SECRET hall"); await m.fill("#g-date", soon); await m.fill("#g-time", "19:30"); });
   await m.click("[data-go]"); await m.waitForSelector(".windows"); await m.waitForTimeout(900); await shot(m, "4-maker");
   ok("the photo shows in its window", await m.locator(".windows li").first().locator('.pic img[src^="data:image/jpeg"]').count() === 1);
+  // the preview
+  await m.locator('[data-go^="view-"]').click(); await m.waitForSelector(".pbar"); await m.waitForTimeout(700); await shot(m, "18-preview");
+  ok("the preview shows the recipient's side", (await text(m)).includes("From Jonas") && !(await m.locator("#share,#leave").count()) && !/surprise/.test(await text(m)));
+  await m.locator(".windows .win").nth(1).click(); await m.waitForTimeout(200); ok("shut months stay shut in it", (await m.locator("#toast").innerText()).startsWith("Not yet"));
+  await m.selectOption("#p-at", { index: 1 }); await m.waitForTimeout(500); await m.locator(".windows .win").nth(1).click(); await m.waitForSelector(".letter"); await shot(m, "19-preview-month");
+  ok("on a later date the month opens, without edit controls", (await text(m)).includes("TOP SECRET") && !(await m.locator("#headline").count()) && !(await m.locator("#fab").isVisible()));
+  await m.click(".pbar .btn"); await m.waitForSelector("#share"); await m.waitForTimeout(400); ok("and nothing counts as seen", !/Seen/.test(await text(m)) && m.url().endsWith(`#c-${id}`));
+
+  // shared into the app: what sw.js leaves behind (tools/test/share.js tests that half)
+  const give = async (d, files = []) => { await m.goto("about:blank"); await m.goto(URL0 + "#imprint"); await m.waitForTimeout(300); await m.evaluate(async ([d, files]) => {
+    await caches.delete("fl-shared"); const c = await caches.open("fl-shared"), at = k => new URL("shared/" + k, location.href.split("#")[0]).href;
+    for (const [i, f] of files.entries()) await c.put(at(i), new Response(Uint8Array.from(atob(f), x => x.charCodeAt(0))));
+    await c.put(at("list"), new Response(JSON.stringify({ title: "", text: "", url: "", files: files.map((_, i) => ({ name: `p${i}.png`, type: "image/png" })), ...d }))); location.hash = "shared";
+  }, [d, files]); await m.waitForSelector(".pickm"); };
+  await give({ text: "Our Song: https://open.spotify.com/track/abc" }); await shot(m, "16-shared"); await m.locator(".pickm .chip").nth(5).click(); await m.waitForSelector("#g-url");
+  ok("a shared song becomes a link", await m.inputValue("#g-url") === "https://open.spotify.com/track/abc" && await m.inputValue("#g-title") === "Our Song"); await m.click("#g-save"); await m.waitForSelector("[data-b]"); await m.waitForTimeout(700); // written to disk before the page goes
+  const px = png.toString("base64");
+  await give({}, [px]); await m.locator(".pickm .chip").nth(5).click(); await m.waitForSelector("#g-status b"); await shot(m, "17-shared-photo"); await m.click("#g-save"); await m.waitForTimeout(900);
+  await give({}, [px, px]); await m.locator(".pickm .chip").nth(5).click(); await m.waitForFunction(() => /2 surprises added/.test(document.querySelector("#toast").innerText), null, { timeout: 8000 }).catch(() => {});
+  ok("shared photos arrive, one or several", await m.locator("[data-b]").count() === 4);
+  await m.evaluate(() => history.back()); await m.waitForSelector("#share"); ok("back leads to the calendar", m.url().endsWith(`#c-${id}`));
   await m.click("#share"); await m.waitForTimeout(200); const link = await m.evaluate(() => navigator.clipboard.readText());
   ok("share copies an invite link", /#join-[A-Z2-9]{10}$/.test(link));
   const before = m.url();

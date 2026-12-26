@@ -13,6 +13,11 @@ const DICT = {
     "setup.title": "Almost there", "setup.text": "Firebase isn't connected yet. Follow the setup steps in the README.",
 
     "house.motto": "To every month its window",
+    "house.motto.lovers": "Twelve times I love you", "house.motto.family": "So good to have you", "house.motto.rock": "A year on tour",
+    "month.default.lovers": "Our {month}", "month.default.family": "Your {month} with us", "month.default.rock": "{month}, live", "cal.openMe.rock": "Showtime",
+    "share.text.lovers": "{name}, I made you something, with all my love. A new window opens on the first of every month.",
+    "share.text.family": "{name}, here is something to look forward to all year. A new window opens on the first of every month.",
+    "share.text.rock": "{name}, you're on the guest list. A new show opens on the first of every month.",
     "sign.head": "A year of surprises for someone you love",
     "sign.text": "Fill twelve windows with poems, photos, tickets and plans. On the first of each month, the next one opens.",
     "sign.google": "Sign in with Google", "sign.invHead": "Someone made you a calendar",
@@ -25,7 +30,11 @@ const DICT = {
     "menu.kept": "Saved. You can now sign in with Google anywhere.", "menu.inUse": "That Google account already uses Fensterl. Sign out and sign in with Google instead.",
     "theme.dark": "Dark mode", "theme.light": "Light mode",
     "ics.add": "Add to my calendar", "ics.surprise": "Surprise", "ics.hidden": "What it is stays secret until {when}.", "ics.done": "Open the downloaded file to add the dates. After the 1st, do it again and the surprises get their names.",
-    look: "Style", "look.wagner": "Vienna", "look.alm": "Alps", "look.aegean": "Aegean", "look.paris": "Paris", "look.amsterdam": "Amsterdam", "look.bauhaus": "Bauhaus",
+    "shared.where": "Which month is it for?", "shared.files": "{n} files", "shared.none": "Nothing arrived. Please share it again.",
+    "shared.first": "You have no calendar yet. Tap + to make one, then choose the month.", "shared.guest": "You can only add to calendars you make or help fill.",
+    "shared.adding": "Adding {n} of {all}…", "shared.added": "{n} surprises added", "shared.partly": "Only {n} of {all} could be added. Files can be up to 10 MB.",
+    "pre.show": "See it as {name} does", "pre.as": "What {name} sees", "pre.today": "Today", "pre.done": "Done",
+    look: "Style", "look.lovers": "Lovers", "look.family": "Family & friends", "look.rock": "Rock ’n’ roll", "look.wagner": "Vienna", "look.alm": "Alps", "look.aegean": "Aegean", "look.paris": "Paris", "look.amsterdam": "Amsterdam", "look.bauhaus": "Bauhaus",
     "install.offer": "Put Fensterl on your home screen", "install.why": "It opens like an app, so the next window is one tap away.", "install.do": "Install", "install.later": "Not now", "install.ok": "OK",
     "install.android": "In Chrome, tap ⋮, then “Add to Home screen”.",
     "install.menu": "Install app", "install.ios": "In Safari, tap Share, then “Add to Home Screen”.",
@@ -70,6 +79,11 @@ const DICT = {
     "setup.title": "Fast fertig", "setup.text": "Firebase ist noch nicht verbunden. Die Schritte stehen im README.",
 
     "house.motto": "Jedem Monat sein Fenster",
+    "house.motto.lovers": "Zwölfmal ich liebe dich", "house.motto.family": "Schön, dass es dich gibt", "house.motto.rock": "Ein Jahr auf Tour",
+    "month.default.lovers": "Unser {month}", "month.default.family": "Dein {month} mit uns", "month.default.rock": "{month}, live", "cal.openMe.rock": "Showtime",
+    "share.text.lovers": "{name}, ich hab dir etwas gemacht, mit ganz viel Liebe. Am Ersten jedes Monats geht ein neues Fenster auf.",
+    "share.text.family": "{name}, hier ist etwas zum Freuen fürs ganze Jahr. Am Ersten jedes Monats geht ein neues Fenster auf.",
+    "share.text.rock": "{name}, du stehst auf der Gästeliste. Am Ersten jedes Monats beginnt eine neue Show.",
     "sign.head": "Ein Jahr voller Überraschungen für einen lieben Menschen",
     "sign.text": "Fülle zwölf Fenster mit Gedichten, Fotos, Tickets und Plänen. Am Ersten jedes Monats geht das nächste auf.",
     "sign.google": "Mit Google anmelden", "sign.invHead": "Jemand hat dir einen Kalender gemacht",
@@ -82,7 +96,11 @@ const DICT = {
     "menu.kept": "Gesichert. Du kannst dich jetzt überall mit Google anmelden.", "menu.inUse": "Dieses Google-Konto nutzt Fensterl schon. Melde dich ab und dann mit Google an.",
     "theme.dark": "Dunkel", "theme.light": "Hell",
     "ics.add": "In meinen Kalender", "ics.surprise": "Überraschung", "ics.hidden": "Was es ist, bleibt bis {when} geheim.", "ics.done": "Öffne die geladene Datei, um die Termine einzutragen. Nach dem Ersten nochmal, dann bekommen die Überraschungen ihren Namen.",
-    look: "Stil", "look.wagner": "Wien", "look.alm": "Alm", "look.aegean": "Ägäis", "look.paris": "Paris", "look.amsterdam": "Amsterdam", "look.bauhaus": "Bauhaus",
+    "shared.where": "In welchen Monat kommt es?", "shared.files": "{n} Dateien", "shared.none": "Es ist nichts angekommen. Bitte teile es nochmal.",
+    "shared.first": "Du hast noch keinen Kalender. Tippe auf +, leg einen an und wähle dann den Monat.", "shared.guest": "Hinzufügen kannst du nur bei Kalendern, die du machst oder mit füllst.",
+    "shared.adding": "Füge {n} von {all} hinzu…", "shared.added": "{n} Überraschungen hinzugefügt", "shared.partly": "Nur {n} von {all} konnten hinzugefügt werden. Dateien dürfen bis 10 MB groß sein.",
+    "pre.show": "Ansehen wie {name}", "pre.as": "Das sieht {name}", "pre.today": "Heute", "pre.done": "Fertig",
+    look: "Stil", "look.lovers": "Verliebte", "look.family": "Familie & Freunde", "look.rock": "Rock ’n’ Roll", "look.wagner": "Wien", "look.alm": "Alm", "look.aegean": "Ägäis", "look.paris": "Paris", "look.amsterdam": "Amsterdam", "look.bauhaus": "Bauhaus",
     "install.offer": "Hol dir Fensterl auf den Startbildschirm", "install.why": "Es öffnet sich wie eine App, und das nächste Fenster ist nur einen Tipp entfernt.", "install.do": "Installieren", "install.later": "Nicht jetzt", "install.ok": "OK",
     "install.android": "In Chrome auf ⋮ tippen, dann „Zum Startbildschirm hinzufügen“.",
     "install.menu": "App installieren", "install.ios": "In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.",
@@ -135,4 +153,5 @@ export function t(key, vars = {}) {
   if (typeof v === "object") v = v[vars.n === 1 ? "one" : "other"];
   return v.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 }
+export const has = key => key in DICT.en;
 export const keysOf = l => Object.keys(DICT[l]);

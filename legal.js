@@ -30,6 +30,7 @@ const STORAGE = [
   ["Service worker cache", "the app's own files, so it also opens offline", "die Dateien der App selbst, damit sie auch offline startet"],
   ["fl-lang", "your language choice", "deine Sprachwahl"],
   ["fl-theme", "your light/dark choice", "deine Wahl zwischen hell und dunkel"],
+  ["fl-shared", "what you shared into the app from another one, until you pick its month", "was du aus einer anderen App hierher geteilt hast, bis du den Monat dafür wählst"],
   ["fl-install", "that the app has already offered to be installed, so it doesn't ask again", "dass die App das Installieren schon angeboten hat, damit sie nicht nochmal fragt"],
   ["fl-last", "which calendar you opened last, so the app starts there", "welchen Kalender du zuletzt geöffnet hast, damit die App dort startet"],
 ];
