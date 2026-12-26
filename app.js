@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=33";
-import * as store from "./store.js?v=33";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=33";
-import { scene, LOOKS } from "./scenes.js?v=33";
-import * as push from "./push.js?v=33";
-import { legalDoc } from "./legal.js?v=33";
+import { SERVICE } from "./firebase-config.js?v=35";
+import * as store from "./store.js?v=35";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=35";
+import { scene, LOOKS } from "./scenes.js?v=35";
+import * as push from "./push.js?v=35";
+import { legalDoc } from "./legal.js?v=35";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -528,8 +528,8 @@ function holdToMove(el, c, ym) {
   const down = (x, y, touch) => { off(); if (drag) return; x0 = x; y0 = y; timer = setTimeout(() => { timer = 0; startMove(el, c, ym, x0, y0, touch); }, 420); };
   el.addEventListener("touchstart", e => e.touches.length > 1 || e.target.closest("audio,video") ? off() : down(e.touches[0].clientX, e.touches[0].clientY, true), { passive: true });
   // Not passive, and there before the finger is: Android decides at the first touch whether a page may keep it from scrolling.
-  el.addEventListener("touchmove", e => { if (drag) { if (e.cancelable) e.preventDefault(); } else if (timer && Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 9) off(); }, { passive: false });
-  el.addEventListener("touchend", e => { if (drag && e.cancelable) e.preventDefault(); }, { passive: false });
+  el.addEventListener("touchmove", e => { if (drag?.live) { if (e.cancelable) e.preventDefault(); } else if (timer && Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 9) off(); }, { passive: false });
+  el.addEventListener("touchend", e => { if (drag?.live && e.cancelable) e.preventDefault(); }, { passive: false });
   for (const n of ["touchend", "touchcancel"]) el.addEventListener(n, off);
   el.addEventListener("mousedown", e => { if (e.button === 0 && !e.target.closest("audio,video")) down(e.clientX, e.clientY, false); });
   el.addEventListener("mousemove", e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) off(); });
@@ -541,7 +541,7 @@ function startMove(el, c, ym, x, y, touch) {
   const box = el.parentElement, id = el.dataset.b, others = monthsOf(c).filter(m => m !== ym);
   const tray = document.createElement("div"); tray.className = isAdvent(c) ? "tray many" : "tray"; if (look !== "wagner") tray.dataset.look = look;
   tray.innerHTML = `<p>${esc(tl("move.to", look))}</p><div>${others.map(m => `<span data-to="${m}">${esc(shortName(m))}</span>`).join("")}</div>`;
-  let over = null, raf = 0, shift = 0;
+  const x1 = x, y1 = y, was = el.nextElementSibling; let over = null, raf = 0, shift = 0, moved = false;
   box.classList.add("sorting"); el.classList.add("held"); document.body.append(tray); $("#fab").hidden = true;
   navigator.vibrate?.(15);
   // the cards shrink to rows: scroll so that the held one stays under the finger
@@ -550,7 +550,7 @@ function startMove(el, c, ym, x, y, touch) {
   const place = () => {
     over = document.elementsFromPoint(x, y).find(n => n.dataset?.to) || null;
     $$("[data-to]", tray).forEach(n => n.classList.toggle("on", n === over));
-    if (!over) for (;;) {
+    if (!over && moved) for (;;) {
       const p = el.previousElementSibling, n = el.nextElementSibling;
       const pr = p?.dataset.b && p.getBoundingClientRect(), nr = n?.dataset.b && n.getBoundingClientRect();
       if (pr && y < pr.top + pr.height / 2) el.after(p); else if (nr && y > nr.top + nr.height / 2) el.before(n); else break;
@@ -558,20 +558,26 @@ function startMove(el, c, ym, x, y, touch) {
     shift = y - mid(); el.style.transform = `translateY(${over ? shift - 52 : shift}px) scale(${over ? .45 : 1.02})`; // small and above the finger, so the month stays in sight
   };
   const roll = () => { const edge = 90, top = innerHeight - tray.offsetHeight; const v = y < edge ? -8 : y > top - 50 && y < top ? 8 : 0; if (v) { scrollBy(0, v); place(); } raf = requestAnimationFrame(roll); };
-  const move = e => { const p = e.touches ? e.touches[0] : e; if (e.cancelable) e.preventDefault(); x = p.clientX; y = p.clientY; place(); };
-  const drop = e => { if (e.cancelable) e.preventDefault(); end(true); };
+  const move = e => { const p = e.touches ? e.touches[0] : e; if (e.cancelable) e.preventDefault(); x = p.clientX; y = p.clientY; moved ||= Math.hypot(x - x1, y - y1) > 12; place(); };
+  const drop = e => { if (e.cancelable) e.preventDefault(); touch && !moved ? rest() : end(true); };
+  // Let go without moving, or the phone took the finger away: the months stay, and a tap picks one.
+  const rest = () => {
+    if (!drag?.live) return;
+    drag.live = false; el.parentElement?.insertBefore(el, was); cancelAnimationFrame(raf); el.style.transform = ""; on.slice(0, 4).forEach(([n, f]) => removeEventListener(n, f)); addEventListener("click", pick, true);
+  };
+  const pick = e => { mute(e); over = e.target.closest?.("[data-to]"); end(!!over); };
   const cancel = () => end(false), hide = () => { if (document.hidden) end(false); };
-  const on = [[touch ? "touchmove" : "mousemove", move], [touch ? "touchend" : "mouseup", drop], ["touchcancel", cancel], ["touchstart", cancel], ["blur", cancel], ["pagehide", cancel]];
+  const on = [[touch ? "touchmove" : "mousemove", move], [touch ? "touchend" : "mouseup", drop], ["touchcancel", rest], ["touchstart", cancel], ["blur", cancel], ["pagehide", cancel]];
   on.forEach(([n, f]) => addEventListener(n, f, { passive: false })); document.addEventListener("visibilitychange", hide);
   const mute = e => { e.stopPropagation(); e.preventDefault(); };
   // The phone's own long press comes a moment after ours and hits whatever lies under the held card: no menu, no marked text, no dragged picture.
   const own = ["contextmenu", "selectstart", "dragstart"]; own.forEach(n => addEventListener(n, mute, true)); getSelection()?.removeAllRanges(); document.documentElement.classList.add("moving");
   if (!touch) addEventListener("click", mute, true); // letting go of the mouse is no click
-  drag = { again: false, stop: cancel }; place(); roll();
+  drag = { live: true, again: false, stop: cancel }; place(); roll();
   function end(ok) {
     if (!drag) return;
     const to = ok && over?.dataset.to, order = $$("[data-b]", box).map(n => n.dataset.b);
-    drag = null; setTimeout(() => { removeEventListener("click", mute, true); own.forEach(n => removeEventListener(n, mute, true)); document.documentElement.classList.remove("moving"); }, 50); cancelAnimationFrame(raf); on.forEach(([n, f]) => removeEventListener(n, f)); document.removeEventListener("visibilitychange", hide);
+    drag = null; removeEventListener("click", pick, true); setTimeout(() => { removeEventListener("click", mute, true); own.forEach(n => removeEventListener(n, mute, true)); document.documentElement.classList.remove("moving"); }, 50); cancelAnimationFrame(raf); on.forEach(([n, f]) => removeEventListener(n, f)); document.removeEventListener("visibilitychange", hide);
     tray.remove(); box.classList.remove("sorting"); el.classList.remove("held"); el.style.transform = "";
     const m = view.key === `month:${c.id}:${ym}` && view.month;
     if (ok && m) {
@@ -704,7 +710,7 @@ async function bring(c, ym, raw, type, progress) {
 
 function editGift(c, ym, block, isNew, given) {
   const b = structuredClone(block), key = `month:${c.id}:${ym}`;
-  let file = b.file || null, busy = false, map = "";
+  let file = b.file || null, busy = false, map = "", badMap = false;
   if ("place" in b || b.map) { const w = placeOf(b); map = w.url; b.place = w.name; }
   const label = k => t(`f.${k}`);
   const field = (k, pill) => {
@@ -718,7 +724,7 @@ function editGift(c, ym, block, isNew, given) {
   };
   // What, when and where are one sentence; its wording is in i18n.js
   const sentence = names => `<p class="sentence">${t(`say.${b.type}`).split(/(\{\w+\})/).filter(x => x.trim()).map(x => names.includes(x.slice(1, -1)) ? field(x.slice(1, -1), true) : `<span>${esc(x.trim())}</span>`).join("")}</p>
-      <p class="mapped" id="g-map" hidden>${ico("link")}<span class="grow">${esc(t("f.mapped"))}</span>${iconBtn("close", t("remove"), 'type="button" id="g-unmap"')}</p>`;
+      <p class="mapped" id="g-map" hidden>${ico("link")}<input id="g-link" type="url" inputmode="url" maxlength="2000" autocomplete="off" aria-label="${esc(t("f.mapped"))}" placeholder="${esc(t("f.mapped"))}">${iconBtn("close", t("remove"), 'type="button" id="g-unmap"')}</p>`;
   sheet(`<form class="fields" id="gift" novalidate>${KINDS[b.type].map(k => k.includes(",") ? sentence(k.split(",")) : field(k)).join("")}
     <div class="acts">${isNew ? "" : iconBtn("bin", t("remove"), 'type="button" id="g-del"') + iconBtn("up", t("up"), 'type="button" id="g-up"') + iconBtn("down", t("down"), 'type="button" id="g-down"') + iconBtn("move", tl("move.other", look), 'type="button" id="g-move" aria-expanded="false" aria-controls="g-to"')}<button class="btn" id="g-save">${esc(t("save"))}</button></div>
     ${isNew ? "" : `<div id="g-to" class="pickm ${isAdvent(c) ? "many" : ""}" hidden>${monthsOf(c).filter(m => m !== ym).map(m => `<button type="button" class="chip" data-m="${m}" aria-label="${esc(monthName(m))}">${esc(isDoor(m) ? shortName(m) : monthName(m))}</button>`).join("")}</div>`}</form>`, s => {
@@ -726,16 +732,18 @@ function editGift(c, ym, block, isNew, given) {
     const read = () => { $$("[data-k]", s).forEach(i => { const x = i.value.trim(); if (x) b[i.dataset.k] = x; else delete b[i.dataset.k]; }); if (file) b.file = file; if (map) b.map = map; else delete b.map; return b; };
     const whens = $$(".when", s), when = () => whens.forEach(l => { const i = $("input", l), v = i.value; l.classList.toggle("none", !v); $("span", l).textContent = !v ? label(i.dataset.k) : i.type === "date" ? fmt(day(v), { weekday: "short", day: "numeric", month: "long" }) : v; });
     whens.forEach(l => { const i = $("input", l); i.onclick = () => { try { i.showPicker(); } catch { /* then it is typed */ } }; });
-    const check = () => { read(); when(); btn.disabled = busy || !Object.keys(b).some(k => !["id", "type", "win"].includes(k)) || (b.type === "link" && !safeUrl(b.url)) || (b.type === "photo" && !file); };
+    const check = () => { read(); when(); btn.disabled = busy || badMap || !Object.keys(b).some(k => !["id", "type", "win"].includes(k)) || (b.type === "link" && !safeUrl(b.url)) || (b.type === "photo" && !file); };
     const showFile = () => { if (status) status.innerHTML = file ? `${/^data:image\/jpeg;base64,/.test(file.thumb) ? `<img src="${esc(file.thumb)}" alt="">` : ""}<b>${esc(file.name)}</b>` : `${ico(b.type)}${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}<small>${esc(t("f.size"))}</small>`; };
     showFile(); check();
     s.addEventListener("input", check);
     const place = $("#g-place", s);
     if (place) { // a pasted map link turns into the name of the place, linked
-      const show = () => { $("#g-map", s).hidden = !map; place.placeholder = t(map ? "f.placeName" : "f.place"); };
+      const link = $("#g-link", s), show = () => { $("#g-map", s).hidden = !map; link.value = map; badMap = false; place.placeholder = t(map ? "f.placeName" : "f.place"); };
       const resolve = async () => { if (place.value || !map) return; const url = map; place.placeholder = t("f.placeLook"); const name = await lookUp(url); if (!place.isConnected || map !== url) return; if (name && !place.value) place.value = name; show(); check(); };
       const take = () => { if (!/https?:\/\//.test(place.value)) return; const w = placeOf({ place: place.value }); if (!w.url) return; map = w.url; place.value = w.name; show(); check(); resolve(); };
       place.addEventListener("input", take); show(); resolve();
+      link.addEventListener("input", () => { map = /^\S+\.\S+$/.test(link.value.trim()) ? safeUrl(link.value) : ""; badMap = !map && !!link.value.trim(); });
+      link.addEventListener("change", () => { if (!badMap) { show(); check(); resolve(); } });
       $("#g-unmap", s).onclick = () => { map = ""; show(); check(); };
     }
     if (isNew && !status) $("input,textarea", s).focus();

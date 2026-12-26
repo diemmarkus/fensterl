@@ -261,7 +261,7 @@ textarea{resize:none;field-sizing:content;display:block;line-height:1.5;max-heig
 .tray p{text-align:center;color:var(--muted);font-size:14px;margin-bottom:6px}.tray div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:640px;margin:auto}
 .tray span{min-height:42px;display:grid;place-items:center;border-radius:10px;background:var(--soft);font-weight:600}.tray .on{background:var(--act);color:var(--on-act)}
 .facts a{color:inherit;text-underline-offset:3px}
-.mapped{display:flex;gap:8px;align-items:center;margin-top:4px;padding-left:12px;color:var(--accent-text);font-weight:600;font-size:15px}.mapped .ico{width:18px;height:18px}
+.mapped{display:flex;gap:8px;align-items:center;margin-top:4px;padding-left:12px;color:var(--accent-text);font-weight:600;font-size:15px}.mapped .ico{width:18px;height:18px;flex:none}.mapped input{flex:1;min-width:0;padding:10px 12px;font-size:15px;text-overflow:ellipsis}
 .body{white-space:pre-wrap;overflow-wrap:break-word}
 .letter{justify-items:start}.letter .body{font-size:18px;line-height:1.6}
 .poem{justify-items:center;padding-block:10px}.poem h2{font-size:26px;text-align:center}.poem .body{font:400 clamp(18px,4.800vw,22px)/1.6 var(--display)}

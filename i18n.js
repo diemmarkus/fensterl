@@ -67,8 +67,8 @@ const DICT = {
 
     "k.note": "Letter", "k.poem": "Poem", "k.photo": "Photo", "k.sound": "Sound", "k.ticket": "Ticket", "k.plan": "Plan", "k.link": "Link",
     "f.title": "Title", "f.text": "Write something…", "f.poem": "The poem", "f.by": "Written by", "f.caption": "Caption", "f.what": "what?", "f.do": "do what?",
-    "f.place": "place or map link", "f.placeName": "Name of the place", "f.placeLook": "Looking up the name…", "f.mapped": "Map linked", "t.map": "See on the map",
-    "move.other": "Move to another month", "move.to": "Drop it on a month to move it there", "move.now": "Moving to {month}…", "move.done": "Moved to {month}", "move.see": "Open",
+    "f.place": "place or map link", "f.placeName": "Name of the place", "f.placeLook": "Looking up the name…", "f.mapped": "Map link", "t.map": "See on the map",
+    "move.other": "Move to another month", "move.to": "Drag it to a month, or tap one", "move.now": "Moving to {month}…", "move.done": "Moved to {month}", "move.see": "Open",
     "say.plan": "We will {do} on {date} at {time} here: {place}", "say.ticket": "A ticket for {what} on {date} at {time} here: {place}",
     "f.date": "Day", "f.time": "Time", "f.more": "Anything else", "f.url": "https://", "f.why": "Why you picked it",
     "f.pickPhoto": "Choose a photo or video", "f.pickTicket": "Add the ticket (PDF or picture)", "f.size": "Up to 10 MB",
@@ -84,7 +84,7 @@ const DICT = {
     "sign.invHead.advent": "Someone made you an Advent calendar", "sign.invText.advent": "24 doors, one for every day until Christmas Eve.",
     "sign.admHead.advent": "Help fill an Advent calendar", "sign.admText.advent": "You were invited as an admin: you see behind every door, even the ones still shut, and can add surprises.",
     "month.default.advent": "{date}", "month.hint.advent": "Tap + to put something behind this door.", "month.none.advent": "Nothing behind this door yet. {name} may be a little late, so look again soon.", "month.full.advent": "A door holds 30 surprises at most.",
-    "move.other.advent": "Move behind another door", "move.to.advent": "Drop it on a day to move it there", "move.now.advent": "Moving it…", "move.done.advent": "Moved to {month}",
+    "move.other.advent": "Move behind another door", "move.to.advent": "Drag it to a day, or tap one", "move.now.advent": "Moving it…", "move.done.advent": "Moved to {month}",
     "ics.done.advent": "Open the downloaded file to add the dates. Once a door has opened, do it again and the surprise gets its name.",
 
     "notify.offer": "Shall Fensterl let you know?", "notify.gets": "When a new window opens for you.", "notify.makes": "When a window opens soon and is still empty.", "notify.do": "Yes, please",
@@ -154,8 +154,8 @@ const DICT = {
 
     "k.note": "Brief", "k.poem": "Gedicht", "k.photo": "Foto", "k.sound": "Ton", "k.ticket": "Ticket", "k.plan": "Plan", "k.link": "Link",
     "f.title": "Titel", "f.text": "Schreib etwas…", "f.poem": "Das Gedicht", "f.by": "Geschrieben von", "f.caption": "Bildtext", "f.what": "was?", "f.do": "was machen?",
-    "f.place": "Ort oder Karten-Link", "f.placeName": "Name des Ortes", "f.placeLook": "Name wird gesucht…", "f.mapped": "Mit Karte verknüpft", "t.map": "Auf der Karte ansehen",
-    "move.other": "In einen anderen Monat verschieben", "move.to": "Auf einen Monat ziehen, um es dorthin zu verschieben", "move.now": "Verschiebe in den {month}…", "move.done": "In den {month} verschoben", "move.see": "Öffnen",
+    "f.place": "Ort oder Karten-Link", "f.placeName": "Name des Ortes", "f.placeLook": "Name wird gesucht…", "f.mapped": "Karten-Link", "t.map": "Auf der Karte ansehen",
+    "move.other": "In einen anderen Monat verschieben", "move.to": "Auf einen Monat ziehen oder einen antippen", "move.now": "Verschiebe in den {month}…", "move.done": "In den {month} verschoben", "move.see": "Öffnen",
     "say.plan": "Wir werden {do} am {date} um {time} hier: {place}", "say.ticket": "Ein Ticket für {what} am {date} um {time} hier: {place}",
     "f.date": "Tag", "f.time": "Uhrzeit", "f.more": "Sonst noch etwas", "f.url": "https://", "f.why": "Warum gerade das",
     "f.pickPhoto": "Foto oder Video auswählen", "f.pickTicket": "Ticket hinzufügen (PDF oder Bild)", "f.size": "Bis 10 MB",
@@ -171,7 +171,7 @@ const DICT = {
     "sign.invHead.advent": "Jemand hat dir einen Adventkalender gemacht", "sign.invText.advent": "24 Türchen, eines für jeden Tag bis zum Heiligen Abend.",
     "sign.admHead.advent": "Hilf mit bei einem Adventkalender", "sign.admText.advent": "Du bist als Admin eingeladen: Du siehst hinter alle Türchen, auch die noch geschlossenen, und kannst Überraschungen hineinlegen.",
     "month.default.advent": "{date}", "month.hint.advent": "Tippe auf +, um etwas hinter dieses Türchen zu legen.", "month.none.advent": "Hinter diesem Türchen ist noch nichts. {name} ist vielleicht ein bisschen spät dran, schau bald wieder vorbei.", "month.full.advent": "Hinter ein Türchen passen höchstens 30 Überraschungen.",
-    "move.other.advent": "Hinter ein anderes Türchen legen", "move.to.advent": "Auf einen Tag ziehen, um es dorthin zu verschieben", "move.now.advent": "Wird verschoben…", "move.done.advent": "Hinter {month} gelegt",
+    "move.other.advent": "Hinter ein anderes Türchen legen", "move.to.advent": "Auf einen Tag ziehen oder einen antippen", "move.now.advent": "Wird verschoben…", "move.done.advent": "Hinter {month} gelegt",
     "ics.done.advent": "Öffne die geladene Datei, um die Termine einzutragen. Sobald ein Türchen offen ist, nochmal, dann bekommt die Überraschung ihren Namen.",
 
     "notify.offer": "Soll Fensterl dir Bescheid sagen?", "notify.gets": "Wenn für dich ein neues Fenster aufgeht.", "notify.makes": "Wenn ein Fenster bald aufgeht und noch leer ist.", "notify.do": "Ja, bitte",
