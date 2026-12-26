@@ -35,6 +35,10 @@ Every look but Vienna has its own twelve pictures behind the windows (`MOTIFS_*`
 
 Every app on `diemmarkus.github.io` shares one host. Chrome's Android share sheet shows its stored icon for the exact shared address, else that of any page on the host, so `learnIcon` in `app.js` holds the invite address for a moment before sharing. Don't remove it as dead code.
 
+## The share menu
+
+A `share_target` that takes files is offered by Android only for the types it accepts, so `text/plain` has to be in the list or links and text never show Fensterl (Chromium's WebAPK `AndroidManifest.xml`). An installed app learns of manifest changes late; reinstalling is the quick way.
+
 ## The Advent calendar
 A second kind, chosen in the "new calendar" sheet: `style: "advent"` and 24 keys like `2027-12-05` in `opens` and `months/` instead of month keys. The rules treat both alike, so there are no rules of its own. In `app.js`, `isDoor(key)` and `isAdvent(c)` tell them apart; wording goes through `tl("key", look)` with `key.advent`. The look `advent` is never offered as a style for a year. Invite links end in `-advent` only so that the sign-in page looks the part. Test: `tools/test/advent.js`.
 

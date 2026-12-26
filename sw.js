@@ -60,13 +60,15 @@ self.addEventListener("notificationclick", e => {
 
 // Shared into the installed app from another one (manifest "share_target"). It waits in a cache of its own
 // until the page has asked which month it goes into; app.js reads and empties it.
+// "text/plain" must stay in the manifest's accepted files: Android offers Fensterl for links only because of it.
 async function takeShare(req) {
   try {
-    const form = await req.formData(), files = form.getAll("files").filter(f => f.size);
+    const form = await req.formData(), sent = form.getAll("files").filter(f => f.size), plain = f => f.type.startsWith("text/"), files = sent.filter(f => !plain(f));
+    const typed = (await Promise.all(sent.filter(plain).map(f => f.text()))).join("\n");
     await caches.delete("fl-shared");
     const c = await caches.open("fl-shared"), text = k => String(form.get(k) || "");
     await Promise.all(files.map((f, i) => c.put(`${ROOT}shared/${i}`, new Response(f))));
-    await c.put(`${ROOT}shared/list`, new Response(JSON.stringify({ title: text("title"), text: text("text"), url: text("url"), files: files.map(f => ({ name: f.name, type: f.type })) })));
+    await c.put(`${ROOT}shared/list`, new Response(JSON.stringify({ title: text("title"), text: text("text") || typed, url: text("url"), files: files.map(f => ({ name: f.name, type: f.type })) })));
   } catch (x) { console.warn(x); }
   return Response.redirect(ROOT + "#shared", 303);
 }

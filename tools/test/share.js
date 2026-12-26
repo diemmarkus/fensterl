@@ -10,6 +10,7 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM }), p = await b.newPage();
   await p.goto("http://127.0.0.1:5998/calendar-/"); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller);
   const target = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"))).share_target;
+  if (!target.params.files[0].accept.includes("text/plain")) { console.log("FAIL Android would not offer Fensterl for links"); process.exitCode = 1; }
   await p.evaluate(t => {
     const f = Object.assign(document.createElement("form"), { method: t.method, enctype: t.enctype, action: t.action }), d = new DataTransfer();
     d.items.add(new File(["hello"], "Zug \u{1F682}.jpg", { type: "image/jpeg" }));

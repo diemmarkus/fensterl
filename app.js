@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=22";
-import * as store from "./store.js?v=22";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=22";
-import { scene, LOOKS } from "./scenes.js?v=22";
-import * as push from "./push.js?v=22";
-import { legalDoc } from "./legal.js?v=22";
+import { SERVICE } from "./firebase-config.js?v=23";
+import * as store from "./store.js?v=23";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=23";
+import { scene, LOOKS } from "./scenes.js?v=23";
+import * as push from "./push.js?v=23";
+import { legalDoc } from "./legal.js?v=23";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -422,7 +422,7 @@ function icsOf(events) {
 /* ---------- one month: the maker edits exactly what the loved one will see ---------- */
 const KINDS = {
   note: ["title", "text*"], poem: ["title", "poem*", "by"], photo: ["file", "caption"],
-  ticket: ["file", "what", "date,time", "place", "more*"], plan: ["do", "date,time", "place", "more*"], link: ["url", "title", "why*"],
+  ticket: ["file", "what,date,time,place", "more*"], plan: ["do,date,time,place", "more*"], link: ["url", "title", "why*"],
 };
 const MAXB = 30;
 
@@ -655,19 +655,25 @@ function editGift(c, ym, block, isNew, given) {
   let file = b.file || null, busy = false, map = "";
   if ("place" in b || b.map) { const w = placeOf(b); map = w.url; b.place = w.name; }
   const label = k => t(`f.${k}`);
-  const field = k => {
+  const field = (k, pill) => {
     const area = k.endsWith("*"); if (area) k = k.slice(0, -1);
-    const a = `id="g-${k}" data-k="${k}" placeholder="${esc(label(k))}" aria-label="${esc(label(k))}"`;
+    const a = `id="g-${k}" data-k="${k}" placeholder="${esc(label(k))}" aria-label="${esc(label(k))}"${pill ? ' class="pill" autocomplete="off"' : ""}`;
     if (k === "file") return `<div class="drop"><span id="g-status"></span><input id="g-file" type="file" aria-label="${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}" accept="${b.type === "photo" ? "image/*,video/*,audio/*" : "application/pdf,image/*"}"></div>`;
     if (area) return `<textarea ${a} rows="${/poem|text/.test(k) ? 6 : 2}" maxlength="8000">${esc(b[k])}</textarea>`;
-    const type = { date: "date", time: "time", url: "url" }[k] || "text";
-    return `<input ${a} type="${type}" maxlength="${/^(url|place)$/.test(k) ? 2000 : 160}" value="${esc(b[k])}">${k === "place" ? `<p class="mapped" id="g-map" hidden>${ico("link")}<span class="grow">${esc(t("f.mapped"))}</span>${iconBtn("close", t("remove"), 'type="button" id="g-unmap"')}</p>` : ""}`;
+    if (/date|time/.test(k)) return `<label class="pill when"><span></span><input ${a} type="${k}" ${k === "date" ? `min="${ym.slice(0, 7)}-01"` : ""} value="${esc(b[k])}"></label>`; // the browser would write it its own way
+    const type = k === "url" ? "url" : "text";
+    return `<input ${a} type="${type}" maxlength="${/^(url|place)$/.test(k) ? 2000 : 160}" value="${esc(b[k])}">`;
   };
-  sheet(`<form class="fields" id="gift" novalidate>${KINDS[b.type].map(k => k.includes(",") ? `<div class="two">${k.split(",").map(field).join("")}</div>` : field(k)).join("")}
+  // What, when and where are one sentence; its wording is in i18n.js
+  const sentence = names => `<p class="sentence">${t(`say.${b.type}`).split(/(\{\w+\})/).filter(x => x.trim()).map(x => names.includes(x.slice(1, -1)) ? field(x.slice(1, -1), true) : `<span>${esc(x.trim())}</span>`).join("")}</p>
+      <p class="mapped" id="g-map" hidden>${ico("link")}<span class="grow">${esc(t("f.mapped"))}</span>${iconBtn("close", t("remove"), 'type="button" id="g-unmap"')}</p>`;
+  sheet(`<form class="fields" id="gift" novalidate>${KINDS[b.type].map(k => k.includes(",") ? sentence(k.split(",")) : field(k)).join("")}
     <div class="acts">${isNew ? "" : iconBtn("bin", t("remove"), 'type="button" id="g-del"') + iconBtn("up", t("up"), 'type="button" id="g-up"') + iconBtn("down", t("down"), 'type="button" id="g-down"')}<button class="btn" id="g-save">${esc(t("save"))}</button></div></form>`, s => {
     const btn = $("#g-save", s), status = $("#g-status", s);
     const read = () => { $$("[data-k]", s).forEach(i => { const x = i.value.trim(); if (x) b[i.dataset.k] = x; else delete b[i.dataset.k]; }); if (file) b.file = file; if (map) b.map = map; else delete b.map; return b; };
-    const check = () => { read(); btn.disabled = busy || !Object.keys(b).some(k => !["id", "type"].includes(k)) || (b.type === "link" && !safeUrl(b.url)) || (b.type === "photo" && !file); };
+    const whens = $$(".when", s), when = () => whens.forEach(l => { const i = $("input", l), v = i.value; l.classList.toggle("none", !v); $("span", l).textContent = !v ? label(i.dataset.k) : i.type === "date" ? fmt(day(v), { weekday: "short", day: "numeric", month: "long" }) : v; });
+    whens.forEach(l => { const i = $("input", l); i.onclick = () => { try { i.showPicker(); } catch { /* then it is typed */ } }; });
+    const check = () => { read(); when(); btn.disabled = busy || !Object.keys(b).some(k => !["id", "type"].includes(k)) || (b.type === "link" && !safeUrl(b.url)) || (b.type === "photo" && !file); };
     const showFile = () => { if (status) status.innerHTML = file ? `<b>${esc(file.name)}</b>` : `${ico(b.type)}${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}<small>${esc(t("f.size"))}</small>`; };
     showFile(); check();
     s.addEventListener("input", check);
