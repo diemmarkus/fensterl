@@ -223,6 +223,20 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .people i{display:block;font-style:normal;color:var(--muted);font-size:14px}
 
 .pic img{display:block;width:100%;height:100%;object-fit:cover}
+/* A photo in a window takes on the tones of its style: a filter (--pf) and a tint (--po, blended by --pb). Inside the month it keeps its own colours. */
+.pic{isolation:isolate}.pic img{filter:var(--pf,grayscale(.25) sepia(.5) saturate(1.05) contrast(1.03))}
+.pic:has(img)::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--po,linear-gradient(#c9a24b,#4d6142));mix-blend-mode:var(--pb,soft-light);opacity:var(--pa,.85)}
+[data-look=paris]{--pf:grayscale(.5) sepia(.12) contrast(.94) brightness(1.08);--po:linear-gradient(#9fb6cc,#d9a0a0);--pa:.7}
+[data-look=amsterdam]{--pf:sepia(.28) saturate(1.25) contrast(1.14) brightness(.95);--po:radial-gradient(circle at 35% 25%,#f0c070,#3a2214 95%);--pa:.75}
+[data-look=newyork]{--pf:grayscale(.75) contrast(1.25) brightness(1.02);--po:linear-gradient(#24405f,#f2905c);--pa:.8}
+[data-look=lovers]{--pf:grayscale(.3) sepia(.3) saturate(1.05) contrast(.95) brightness(1.08);--po:linear-gradient(#f58fa0,#c23a5c);--pa:.8}
+[data-look=family]{--pf:saturate(1.3) contrast(1.04) brightness(1.06);--po:linear-gradient(#ffe08a,#f2b233);--pa:.45}
+[data-look=pure]{--pf:grayscale(1) contrast(1.18);--pa:0}
+[data-look=rock]{--pf:grayscale(1) contrast(1.4);--po:linear-gradient(#ff3d8b,#35206e);--pb:color;--pa:.55}
+[data-look=alm]{--pf:sepia(.3) saturate(1.1);--po:linear-gradient(#f0c98a,#5b3a21);--pa:.6}
+[data-look=aegean]{--pf:saturate(1.15) brightness(1.08) contrast(.98);--po:linear-gradient(#58a6d6,#fff1c9);--pa:.5}
+[data-look=bauhaus]{--pf:grayscale(.85) contrast(1.2);--po:linear-gradient(#e8b62c,#cc3a2b);--pa:.5}
+[data-look=advent]{--pf:sepia(.35) saturate(1.1) brightness(.98);--po:radial-gradient(circle at 50% 40%,#ffcf5a,#5b1d24);--pa:.7}
 
 .sign{min-height:100dvh;background:linear-gradient(var(--sky1),color-mix(in srgb,var(--sky1),var(--sky2) 45%));display:grid;align-content:space-between}
 .sign .copy{padding:26px 22px 24px;display:grid;gap:14px;justify-items:start;align-content:center;max-width:560px}

@@ -48,6 +48,7 @@ const path = require("path"), fs = require("fs");
   await m.evaluate(() => history.back()); await m.waitForSelector(".windows");
   await m.locator(".windows .win").nth(1).click(); await m.waitForSelector("#headline"); await add("note", async () => { await m.fill("#g-text", "TOP SECRET"); }); await add("ticket", async () => { await m.fill("#g-what", "SECRET opera"); await m.fill("#g-place", "SECRET hall"); await m.fill("#g-date", soon); await m.fill("#g-time", "19:30"); });
   await m.click("[data-go]"); await m.waitForSelector(".windows"); await m.waitForTimeout(900); await shot(m, "4-maker");
+  ok("it takes on the tones of the style there", await m.locator(".windows .pic img").first().evaluate(e => getComputedStyle(e).filter !== "none"));
   ok("the photo shows in its window", await m.locator(".windows li").first().locator('.pic img[src^="data:image/jpeg"]').count() === 1);
   // another photo for the window: tapped on the photo, or added by tapping the window
   await m.locator(".windows .win").first().click(); await m.waitForSelector(".towin"); 
