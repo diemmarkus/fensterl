@@ -10,3 +10,6 @@ export const firebaseConfig = {
 };
 
 export const EMULATOR = false; // true only in tools/test (local fake Firebase)
+
+// Address of the helper script (tools/helper), or "" while it is not set up.
+export const SERVICE = "";

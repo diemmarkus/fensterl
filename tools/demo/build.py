@@ -8,6 +8,7 @@ shutil.rmtree(out, ignore_errors=True)
 unversion = lambda s: re.sub(r"\?v=\d+", "", s)
 for f in ["app.js", "i18n.js", "scenes.js", "legal.js"]:
     (out / f).write_text(unversion((root / f).read_text()))
+(out / "firebase-config.js").write_text('export const SERVICE = "";\n')
 (out / "store.js").write_text((root / "tools/demo/store.js").read_text())
 css = """
 #demo{background:#23291d;color:#fff;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:10px 14px;font-size:14px}

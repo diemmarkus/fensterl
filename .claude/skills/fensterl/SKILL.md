@@ -15,6 +15,8 @@ Sibling of Cartly (diemmarkus/cartly) with the same stack and taste: read its sk
 - Files: bytes in Firestore (`months/{ym}/parts`), listed in the month's `files` map so they can be deleted. Unused files go when the month is next opened for editing, at the earliest after a day.
 - Share target (Android, installed app): the manifest posts to `./share`, `sw.js` keeps it in the cache `fl-shared` and opens `#shared`, `pageShared` asks for the month. iPhones have no share target for web apps.
 - `#view-ID` is the maker's preview: the recipient's own pages with a pretended date (`pre` in app.js). It must never write (`seen`, `syncMe`).
+- Holding a card moves it (`startMove`): while held, `render` waits and the card itself never leaves the DOM. Every way a finger can get lost must end the move; keep that when changing it. Files move with a card, because a month's files are locked with that month.
+- A place is `place` (name) and `map` (link). Never show a bare map address: `placeOf` finds the name, `SERVICE` in `firebase-config.js` can look up short links.
 - Strings in both languages. Markus edits the German himself: keep his wording.
 
 Before every commit: `python3 tools/bump-version.py`, `sh tools/test/run.sh`. If `firestore.rules` changed, give Markus the full block to paste.

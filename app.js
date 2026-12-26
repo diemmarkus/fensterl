@@ -1,7 +1,8 @@
-import * as store from "./store.js?v=13";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=13";
-import { scene, LOOKS } from "./scenes.js?v=13";
-import { legalDoc } from "./legal.js?v=13";
+import { SERVICE } from "./firebase-config.js?v=14";
+import * as store from "./store.js?v=14";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=14";
+import { scene, LOOKS } from "./scenes.js?v=14";
+import { legalDoc } from "./legal.js?v=14";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -115,6 +116,7 @@ function wear(l) {
 
 let lastPage = null;
 function render(moved) {
+  if (drag) { if (!moved) { drag.again = true; return; } drag.stop(); } // never rebuild the page under a finger
   // Live updates must not pull the text field from under someone's fingers.
   if (!moved && app.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { document.activeElement.addEventListener("blur", () => setTimeout(render, 50), { once: true }); return; }
   const h = hash(), legal = /^(imprint|privacy)$/.test(h);
@@ -346,8 +348,8 @@ async function importCalendar(c, v) {
   await Promise.all([...new Set(list.map(e => e.ym))].filter(m => isOpen(c, m)).map(m => store.readMonth(c.id, m).then(d => { months[m] = d; }, () => {})));
   const text = icsOf(list.map(e => {
     const b = months[e.ym]?.blocks.find(x => x.id === e.id), link = `${location.origin}${location.pathname}#c-${c.id}-${e.ym}`;
-    return { uid: `${c.id}-${e.id}@fensterl`, date: e.date, time: e.time, link, known: !!b, title: b ? b.what || b.do || t(`k.${b.type}`) : t("ics.surprise"), place: b?.place || "",
-      text: [b ? b.more : t("ics.hidden", { month: monthName(e.ym), when: fmt(new Date(c.opens[e.ym]), { day: "numeric", month: "long" }) }), link].filter(Boolean).join("\n\n") };
+    return { uid: `${c.id}-${e.id}@fensterl`, date: e.date, time: e.time, link, known: !!b, title: b ? b.what || b.do || t(`k.${b.type}`) : t("ics.surprise"), place: b ? placeOf(b).name : "",
+      text: [b ? [b.more, placeOf(b).url].filter(Boolean).join("\n\n") : t("ics.hidden", { month: monthName(e.ym), when: fmt(new Date(c.opens[e.ym]), { day: "numeric", month: "long" }) }), link].filter(Boolean).join("\n\n") };
   }));
   const url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
   Object.assign(document.createElement("a"), { href: url, download: "fensterl.ics" }).click();
@@ -407,10 +409,11 @@ function pageMonth(c, ym) {
   hl.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); hl.blur(); } };
   hl.onblur = () => { if (ht) commit(); };
   $$("[data-b]").forEach(el => {
-    const open = e => { if (e.target.closest("audio,video")) return; e.preventDefault(); editGift(c, ym, m.blocks.find(b => b.id === el.dataset.b)); };
+    const open = e => { if (e.target.closest("audio,video,.facts a")) return; e.preventDefault(); editGift(c, ym, m.blocks.find(b => b.id === el.dataset.b)); };
     el.addEventListener("click", open);
     el.onkeydown = e => { if (e.key === "Enter" && e.target === el) open(e); };
   });
+  $$("[data-b]").forEach(el => holdToMove(el, c, ym));
   if (incoming?.key === view.key) setTimeout(() => incoming && putIncoming(c, ym), 0);
   fab(t("month.hint"), () => {
     if (m.blocks.length >= MAXB) return toast(t("month.full"));
@@ -419,11 +422,99 @@ function pageMonth(c, ym) {
   });
 }
 
+/* ---------- hold a surprise to move it: up, down, or onto another month ----------
+   While it is held, the page is not redrawn (render waits) and the held card itself never leaves the page, because
+   its touch events would end with it: the others make room around it. Anything that could swallow the finger's
+   end (a second touch, a call, switching apps) also ends the move, so the page can't get stuck. */
+let drag = null;
+function holdToMove(el, c, ym) {
+  let timer = 0, x0 = 0, y0 = 0;
+  const off = () => { clearTimeout(timer); timer = 0; };
+  const down = (x, y, touch) => { off(); if (drag) return; x0 = x; y0 = y; timer = setTimeout(() => { timer = 0; startMove(el, c, ym, x0, y0, touch); }, 420); };
+  el.addEventListener("touchstart", e => e.touches.length > 1 || e.target.closest("audio,video") ? off() : down(e.touches[0].clientX, e.touches[0].clientY, true), { passive: true });
+  el.addEventListener("touchmove", e => { if (timer && Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 9) off(); }, { passive: true });
+  for (const n of ["touchend", "touchcancel"]) el.addEventListener(n, off);
+  el.addEventListener("mousedown", e => { if (e.button === 0 && !e.target.closest("audio,video")) down(e.clientX, e.clientY, false); });
+  el.addEventListener("mousemove", e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 9) off(); });
+  el.addEventListener("mouseup", off);
+  el.addEventListener("contextmenu", e => e.preventDefault()); el.addEventListener("dragstart", e => e.preventDefault());
+}
+function startMove(el, c, ym, x, y, touch) {
+  if (!el.isConnected || sheetEl) return;
+  const box = el.parentElement, id = el.dataset.b, others = monthsOf(c).filter(m => m !== ym);
+  const tray = document.createElement("div"); tray.className = "tray"; if (look !== "wagner") tray.dataset.look = look;
+  tray.innerHTML = `<p>${esc(t("move.to"))}</p><div>${others.map(m => `<span data-to="${m}">${esc(fmt(day(m), { month: "short" }))}</span>`).join("")}</div>`;
+  let over = null, raf = 0, shift = 0;
+  box.classList.add("sorting"); el.classList.add("held"); document.body.append(tray); $("#fab").hidden = true;
+  navigator.vibrate?.(15);
+  // the cards shrink to rows: scroll so that the held one stays under the finger
+  const mid = () => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - shift; };
+  scrollBy(0, mid() - y);
+  const place = () => {
+    over = document.elementsFromPoint(x, y).find(n => n.dataset?.to) || null;
+    $$("[data-to]", tray).forEach(n => n.classList.toggle("on", n === over));
+    if (!over) for (;;) {
+      const p = el.previousElementSibling, n = el.nextElementSibling;
+      const pr = p?.dataset.b && p.getBoundingClientRect(), nr = n?.dataset.b && n.getBoundingClientRect();
+      if (pr && y < pr.top + pr.height / 2) el.after(p); else if (nr && y > nr.top + nr.height / 2) el.before(n); else break;
+    }
+    shift = y - mid(); el.style.transform = `translateY(${over ? shift - 52 : shift}px) scale(${over ? .45 : 1.02})`; // small and above the finger, so the month stays in sight
+  };
+  const roll = () => { const edge = 90, top = innerHeight - tray.offsetHeight; const v = y < edge ? -8 : y > top - 50 && y < top ? 8 : 0; if (v) { scrollBy(0, v); place(); } raf = requestAnimationFrame(roll); };
+  const move = e => { const p = e.touches ? e.touches[0] : e; if (e.cancelable) e.preventDefault(); x = p.clientX; y = p.clientY; place(); };
+  const drop = e => { if (e.cancelable) e.preventDefault(); end(true); };
+  const cancel = () => end(false), hide = () => { if (document.hidden) end(false); };
+  const on = [[touch ? "touchmove" : "mousemove", move], [touch ? "touchend" : "mouseup", drop], ["touchcancel", cancel], ["touchstart", cancel], ["blur", cancel], ["pagehide", cancel]];
+  on.forEach(([n, f]) => addEventListener(n, f, { passive: false })); document.addEventListener("visibilitychange", hide);
+  if (!touch) addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true });
+  drag = { again: false, stop: cancel }; place(); roll();
+  function end(ok) {
+    if (!drag) return;
+    const to = ok && over?.dataset.to, order = $$("[data-b]", box).map(n => n.dataset.b);
+    drag = null; cancelAnimationFrame(raf); on.forEach(([n, f]) => removeEventListener(n, f)); document.removeEventListener("visibilitychange", hide);
+    tray.remove(); box.classList.remove("sorting"); el.classList.remove("held"); el.style.transform = "";
+    const m = view.key === `month:${c.id}:${ym}` && view.month;
+    if (ok && m) {
+      if (to) moveTo(c, ym, to, m, id);
+      else { const was = m.blocks.map(b => b.id).join(), at = b => { const i = order.indexOf(b.id); return i < 0 ? 1e3 : i; }; m.blocks.sort((a, b) => at(a) - at(b)); if (m.blocks.map(b => b.id).join() !== was) store.saveMonth(c.id, ym, m).catch(sorry); }
+    }
+    render();
+    $(`[data-b="${id}"]`)?.scrollIntoView({ block: "nearest" });
+  }
+}
+async function moveTo(c, from, to, m, id) {
+  const b = m.blocks.find(x => x.id === id), name = monthName(to); if (!b) return;
+  if (b.file) { toast(t("move.now", { month: name })); clearTimeout(toastT); }
+  try {
+    const target = await store.readMonth(c.id, to);
+    if (target.blocks.length >= MAXB) return toast(t("month.full"));
+    await store.moveGift(c.id, from, to, target, b);
+    toast(t("move.done", { month: name }), t("move.see"), () => go(`c-${c.id}-${to}`));
+  } catch (e) { sorry(e); }
+}
+
 /* what a surprise looks like */
 const safeUrl = u => { u = (u || "").trim(); if (!u) return ""; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = `https://${u}`; try { const p = new URL(u); return /^https?:$/.test(p.protocol) ? p.href : ""; } catch { return ""; } };
 const p = (s, cls = "") => s ? `<p class="${cls}">${esc(s)}</p>` : "";
 const h = s => s ? `<h2>${esc(s)}</h2>` : "";
-const facts = b => { const d = [b.date && fmt(day(b.date), { weekday: "long", day: "numeric", month: "long" }), b.time, b.place].filter(Boolean); return d.length ? `<p class="facts">${d.map(x => `<span>${esc(x)}</span>`).join("")}</p>` : ""; };
+/** Where something is: { name, url }. A map link may sit in its own field or, in older entries, in the text. */
+function placeOf(b) {
+  const raw = b.place || "", found = raw.match(/https?:\/\/\S+/)?.[0], url = safeUrl(b.map || found);
+  return { url, name: (found ? raw.replace(found, " ") : raw).replace(/\s+/g, " ").replace(/^[\s,;:–-]+|[\s,;:–-]+$/g, "") || (url ? placeName(url) : "") };
+}
+const isMap = u => /^https:\/\/((www\.)?google\.[a-z.]+\/maps|maps\.google\.|maps\.app\.goo\.gl\/|goo\.gl\/maps|g\.co\/kgs|maps\.apple\.com|(www\.)?openstreetmap\.org)/i.test(u);
+/** The name a long map address carries, or "" (short links carry none). */
+function placeName(url) {
+  try {
+    const u = new URL(url), q = k => u.searchParams.get(k);
+    const s = decodeURIComponent((u.pathname.match(/\/maps\/(?:place|search)\/([^/@]+)/) || [])[1] || "").replace(/\+/g, " ") || q("query") || q("name") || q("q") || q("destination") || q("daddr") || "";
+    return /[a-zà-ž]{3}/i.test(s) && !/^https?:/.test(s) ? s.trim().slice(0, 160) : ""; // coordinates are no name
+  } catch { return ""; }
+}
+/** Short links only tell Fensterl's helper where they lead (tools/helper). */
+const lookUp = url => SERVICE ? fetch(`${SERVICE}?place=${encodeURIComponent(url)}`).then(r => r.json()).then(d => String(d.name || "").slice(0, 160)).catch(() => "") : Promise.resolve("");
+const placeLine = b => { const { name, url } = placeOf(b); return url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name || t("t.map"))}</a>` : esc(name); };
+const facts = b => { const d = [b.date && fmt(day(b.date), { weekday: "long", day: "numeric", month: "long" }), b.time].filter(Boolean).map(esc), w = placeLine(b); if (w) d.push(w); return d.length ? `<p class="facts">${d.map(x => `<span>${x}</span>`).join("")}</p>` : ""; };
 const slot = f => f ? `<div class="slot" data-f="${esc(f.id)}"></div>` : "";
 const gift = b => ({
   note: () => `<article class="letter">${h(b.title)}${p(b.text, "body")}</article>`,
@@ -465,6 +556,7 @@ async function readShared() {
   }));
   const url = safeUrl(d.url) || (words.match(/https?:\/\/\S+/) || [])[0];
   if (!url) return words ? [{ block: { id: id(), type: "note", text: words.slice(0, 8000) } }] : [];
+  if (isMap(url)) { const w = placeOf({ place: words.replace(/https?:\/\/\S+/g, "").trim().split("\n")[0], map: url }); return [{ block: { id: id(), type: "plan", map: url, place: w.name } }]; }
   const title = words.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").replace(/[\s:–-]+$/, "").trim();
   return [{ block: { id: id(), type: "link", url, ...(title ? { title: title.slice(0, 160) } : {}) } }];
 }
@@ -475,7 +567,7 @@ function pageShared() {
   }
   if (!shared.length) { shared = null; toast(t("shared.none")); return go("", true); }
   const to = cals.filter(edits), one = shared[0], b = one.block;
-  const what = shared.length > 1 ? t("shared.files", { n: shared.length }) : one.raw?.name || b.title || b.text || b.url;
+  const what = shared.length > 1 ? t("shared.files", { n: shared.length }) : one.raw?.name || b.title || b.text || b.place || b.url || b.map;
   draw(`${head("", brand)}<div class="col shared"><p class="what">${ico(b.type)}<span>${esc(what)}</span></p>
     ${to.length ? `<h1>${esc(t("shared.where"))}</h1>${to.map(c => `<section><h2>${esc(t("home.for", { name: c.to }))}</h2><div class="pickm">${monthsOf(c).map(m => `<button class="chip" data-c="${c.id}" data-m="${m}">${esc(monthName(m))}</button>`).join("")}</div></section>`).join("")}`
       : `<p>${esc(t(store.me.guest ? "shared.guest" : "shared.first"))}</p>`}</div>`);
@@ -509,7 +601,8 @@ async function bring(c, ym, raw, type, progress) {
 
 function editGift(c, ym, block, isNew, given) {
   const b = structuredClone(block), key = `month:${c.id}:${ym}`;
-  let file = b.file || null, busy = false;
+  let file = b.file || null, busy = false, map = "";
+  if ("place" in b || b.map) { const w = placeOf(b); map = w.url; b.place = w.name; }
   const label = k => t(`f.${k}`);
   const field = k => {
     const area = k.endsWith("*"); if (area) k = k.slice(0, -1);
@@ -517,16 +610,24 @@ function editGift(c, ym, block, isNew, given) {
     if (k === "file") return `<div class="drop"><span id="g-status"></span><input id="g-file" type="file" aria-label="${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}" accept="${b.type === "photo" ? "image/*,video/*,audio/*" : "application/pdf,image/*"}"></div>`;
     if (area) return `<textarea ${a} rows="${/poem|text/.test(k) ? 6 : 2}" maxlength="8000">${esc(b[k])}</textarea>`;
     const type = { date: "date", time: "time", url: "url" }[k] || "text";
-    return `<input ${a} type="${type}" maxlength="${k === "url" ? 2000 : 160}" value="${esc(b[k])}">`;
+    return `<input ${a} type="${type}" maxlength="${/^(url|place)$/.test(k) ? 2000 : 160}" value="${esc(b[k])}">${k === "place" ? `<p class="mapped" id="g-map" hidden>${ico("link")}<span class="grow">${esc(t("f.mapped"))}</span>${iconBtn("close", t("remove"), 'type="button" id="g-unmap"')}</p>` : ""}`;
   };
   sheet(`<form class="fields" id="gift" novalidate>${KINDS[b.type].map(k => k.includes(",") ? `<div class="two">${k.split(",").map(field).join("")}</div>` : field(k)).join("")}
     <div class="acts">${isNew ? "" : iconBtn("bin", t("remove"), 'type="button" id="g-del"') + iconBtn("up", t("up"), 'type="button" id="g-up"') + iconBtn("down", t("down"), 'type="button" id="g-down"')}<button class="btn" id="g-save">${esc(t("save"))}</button></div></form>`, s => {
     const btn = $("#g-save", s), status = $("#g-status", s);
-    const read = () => { $$("[data-k]", s).forEach(i => { const x = i.value.trim(); if (x) b[i.dataset.k] = x; else delete b[i.dataset.k]; }); if (file) b.file = file; return b; };
+    const read = () => { $$("[data-k]", s).forEach(i => { const x = i.value.trim(); if (x) b[i.dataset.k] = x; else delete b[i.dataset.k]; }); if (file) b.file = file; if (map) b.map = map; else delete b.map; return b; };
     const check = () => { read(); btn.disabled = busy || !Object.keys(b).some(k => !["id", "type"].includes(k)) || (b.type === "link" && !safeUrl(b.url)) || (b.type === "photo" && !file); };
     const showFile = () => { if (status) status.innerHTML = file ? `<b>${esc(file.name)}</b>` : `${ico(b.type)}${esc(t(b.type === "photo" ? "f.pickPhoto" : "f.pickTicket"))}<small>${esc(t("f.size"))}</small>`; };
     showFile(); check();
     s.addEventListener("input", check);
+    const place = $("#g-place", s);
+    if (place) { // a pasted map link turns into the name of the place, linked
+      const show = () => { $("#g-map", s).hidden = !map; place.placeholder = t(map ? "f.placeName" : "f.place"); };
+      const resolve = async () => { if (place.value || !map) return; const url = map; place.placeholder = t("f.placeLook"); const name = await lookUp(url); if (!place.isConnected || map !== url) return; if (name && !place.value) place.value = name; show(); check(); };
+      const take = () => { if (!/https?:\/\//.test(place.value)) return; const w = placeOf({ place: place.value }); if (!w.url) return; map = w.url; place.value = w.name; show(); check(); resolve(); };
+      place.addEventListener("input", take); show(); resolve();
+      $("#g-unmap", s).onclick = () => { map = ""; show(); check(); };
+    }
     if (isNew && !status) $("input,textarea", s).focus();
     const pick = $("#g-file", s);
     const take = async raw => {

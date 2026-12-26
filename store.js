@@ -6,7 +6,7 @@
 // calendars/{id}/months/{ym}        headline, blocks[], files: {fileId: {n, at}}  (locked by firestore.rules)
 // calendars/{id}/dates/{ym}          events[] with only id, date and time. Members can read these at any time
 // calendars/{id}/months/{ym}/parts  the bytes of photos and tickets: Firebase's file storage needs the paid plan
-import { firebaseConfig, EMULATOR } from "./firebase-config.js?v=13";
+import { firebaseConfig, EMULATOR } from "./firebase-config.js?v=14";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const PART = 900 * 1024;               // a Firestore document holds up to 1 MB
@@ -125,6 +125,17 @@ export const addGift = (id, ym, month, gift) => {
   saveDates(id, ym, month.blocks);
   return F.updateDoc(doc("calendars", id, "months", ym), { blocks: F.arrayUnion(gift) });
 };
+/** Puts a surprise into another month. Its file moves along, since each month's files are locked with it. */
+export async function moveGift(id, from, to, target, gift) {
+  const f = gift.file;
+  if (f) {
+    await F.updateDoc(doc("calendars", id, "months", to), { [`files.${f.id}`]: { n: f.n, at: Date.now() } });
+    for (let i = 0; i < f.n; i++) await F.setDoc(doc("calendars", id, "months", to, "parts", `${f.id}_${i}`), (await F.getDoc(doc("calendars", id, "months", from, "parts", `${f.id}_${i}`))).data());
+  }
+  target.blocks.push(gift); await addGift(id, to, target, gift);
+  const src = await readMonth(id, from); src.blocks = src.blocks.filter(b => b.id !== gift.id); // the old copy of a file is tidied up later
+  await saveMonth(id, from, src);
+}
 export const readMonth = (id, ym) => F.getDoc(doc("calendars", id, "months", ym)).then(d => d.data());
 
 const eventsOf = blocks => blocks.filter(b => b.date).map(b => ({ id: b.id, date: b.date, time: b.time || "" }));

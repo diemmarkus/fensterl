@@ -180,6 +180,14 @@ textarea{resize:none;field-sizing:content;display:block;line-height:1.5;max-heig
 .gifts>.btn{justify-self:start}
 .gifts article{display:grid;gap:10px}
 .pick{cursor:pointer;border-radius:12px}.pick:hover{outline:2px dashed var(--line);outline-offset:8px}
+.pick{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sorting{gap:10px}.sorting .pick{height:76px;overflow:hidden;background:var(--bg);box-shadow:inset 0 0 0 1.500px var(--line);padding:10px 12px}.sorting .pick>*{zoom:.5;pointer-events:none}
+.sorting .pick.held{position:relative;z-index:12;box-shadow:0 8px 24px rgba(10,14,20,.35),inset 0 0 0 2px var(--accent-text);will-change:transform;pointer-events:none}
+.tray{position:fixed;inset:auto 0 0;z-index:10;background:var(--surface);box-shadow:0 -6px 20px rgba(10,14,20,.22);padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none}
+.tray p{text-align:center;color:var(--muted);font-size:14px;margin-bottom:6px}.tray div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:640px;margin:auto}
+.tray span{min-height:42px;display:grid;place-items:center;border-radius:10px;background:var(--soft);font-weight:600}.tray .on{background:var(--act);color:var(--on-act)}
+.facts a{color:inherit;text-underline-offset:3px}
+.mapped{display:flex;gap:8px;align-items:center;margin-top:4px;padding-left:12px;color:var(--accent-text);font-weight:600;font-size:15px}.mapped .ico{width:18px;height:18px}
 .body{white-space:pre-wrap;overflow-wrap:break-word}
 .letter{justify-items:start}.letter .body{font-size:18px;line-height:1.6}
 .poem{justify-items:center;padding-block:10px}.poem h2{font-size:26px;text-align:center}.poem .body{font:400 clamp(18px,4.800vw,22px)/1.6 var(--display)}

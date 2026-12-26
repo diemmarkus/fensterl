@@ -16,8 +16,9 @@ fs.mkdirSync(OUT, { recursive: true });
     await ctx.route("https://www.gstatic.com/firebasejs/**", r => r.fulfill({ path: path.join(SDK, path.basename(new URL(r.request().url()).pathname)), contentType: "text/javascript" }));
     await ctx.route("http://localhost:5999/**", r => {
       const rel = new URL(r.request().url()).pathname.slice(1) || "index.html";
+      if (rel === "helper") return r.fulfill({ json: { name: new URL(r.request().url()).searchParams.get("place").includes("goo.gl") ? "Café Sperl" : "" } });
       if (rel === "sw.js") return r.fulfill({ status: 404, body: "" });
-      if (rel === "firebase-config.js") return r.fulfill({ contentType: "text/javascript", body: 'export const firebaseConfig={apiKey:"x",authDomain:"x",projectId:"demo-fensterl"};export const EMULATOR=true;' });
+      if (rel === "firebase-config.js") return r.fulfill({ contentType: "text/javascript", body: 'export const firebaseConfig={apiKey:"x",authDomain:"x",projectId:"demo-fensterl"};export const EMULATOR=true;export const SERVICE="http://localhost:5999/helper";' });
       r.fulfill({ path: path.join(ROOT, rel) });
     });
     return p;
@@ -86,6 +87,22 @@ fs.mkdirSync(OUT, { recursive: true });
   await give({}, [px]); await m.locator(".pickm .chip").nth(5).click(); await m.waitForSelector("#g-status b"); await shot(m, "17-shared-photo"); await m.click("#g-save"); await m.waitForTimeout(900);
   await give({}, [px, px]); await m.locator(".pickm .chip").nth(5).click(); await m.waitForFunction(() => /2 surprises added/.test(document.querySelector("#toast").innerText), null, { timeout: 8000 }).catch(() => {});
   ok("shared photos arrive, one or several", await m.locator("[data-b]").count() === 4);
+  // places
+  await m.click("#fab"); await m.click("[data-k=plan]"); await m.fill("#g-place", "https://www.google.com/maps/place/Volksoper+Wien/@48.22,16.35,17z/data=!3m1");
+  ok("a long map link gives the name", await m.inputValue("#g-place") === "Volksoper Wien" && await m.isVisible("#g-map"));
+  await m.fill("#g-place", "https://maps.app.goo.gl/AbCdEf123"); await m.waitForFunction(() => document.querySelector("#g-place").value === "Café Sperl").catch(() => {}); await shot(m, "20-place"); await m.click("#g-save"); await m.waitForTimeout(300);
+  ok("a short one is looked up, and the name is the link", await m.locator('.facts a[href="https://maps.app.goo.gl/AbCdEf123"]').innerText() === "Café Sperl");
+  await give({ text: "Naschmarkt\n1060 Wien\nhttps://maps.app.goo.gl/Xy" }); await m.locator(".pickm .chip").nth(5).click(); await m.waitForSelector("#g-place"); ok("a shared place becomes a plan", await m.inputValue("#g-place") === "Naschmarkt"); await m.click("#g-save"); await m.waitForTimeout(700);
+  // moving
+  const ids = () => m.locator("[data-b]").evaluateAll(l => l.map(e => e.dataset.b)), was = await ids();
+  const cdp = await m.context().newCDPSession(m), touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  const hold = async n => { await m.evaluate(() => scrollTo(0, 0)); const e = m.locator("[data-b]").nth(n); await e.scrollIntoViewIfNeeded(); const r = await e.boundingBox(), x = 195, y = Math.min(r.y + r.height / 2, 700); await touch("touchStart", x, y); await m.waitForTimeout(600); return [x, y]; };
+  { let [x, y] = await hold(0); await shot(m, "21-moving"); const second = await m.locator("[data-b]").nth(1).boundingBox(); for (let i = 1; i <= 8; i++) await touch("touchMove", x, y + (second.y + 60 - y) * i / 8); await touch("touchEnd"); await m.waitForTimeout(500);
+    const now = await ids(); ok("holding a card moves it down", now[0] === was[1] && now[1] === was[0] && !(await m.locator(".sheet-wrap,.tray,.sorting").count())); }
+  { const n = was.length, id2 = (await ids())[1]; await hold(1); const to = await m.locator('[data-to]').nth(6).boundingBox(); await touch("touchMove", 200, 500); await touch("touchMove", to.x + 20, to.y + 20); await shot(m, "22-moving-month"); await touch("touchEnd");
+    await m.waitForFunction(() => /^Moved to/.test(document.querySelector("#toast").innerText), null, { timeout: 8000 }).catch(() => {}); ok("dropping it on a month moves it there", (await ids()).length === n - 1);
+    await m.click("#toast button"); await m.waitForSelector(`[data-b="${id2}"]`); ok("and it is there, files included", true); await m.evaluate(() => history.back()); await m.waitForSelector(".facts"); }
+  { await hold(0); await m.evaluate(() => dispatchEvent(new Event("blur"))); await m.waitForTimeout(200); ok("a lost finger does not freeze the page", !(await m.locator(".sorting,.tray").count())); await touch("touchEnd"); await m.waitForTimeout(200); if (await m.locator(".sheet-wrap").count()) await m.keyboard.press("Escape"); }
   await m.evaluate(() => history.back()); await m.waitForSelector("#share"); ok("back leads to the calendar", m.url().endsWith(`#c-${id}`));
   await m.click("#share"); await m.waitForTimeout(200); const link = await m.evaluate(() => navigator.clipboard.readText());
   ok("share copies an invite link", /#join-[A-Z2-9]{10}$/.test(link));
