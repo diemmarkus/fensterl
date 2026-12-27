@@ -7,7 +7,7 @@
 // calendars/{id}/months/{ym}        headline, blocks[], files: {fileId: {n, at}}  (locked by firestore.rules)
 // calendars/{id}/dates/{ym}          events[] with only id, date and time. Members can read these at any time
 // calendars/{id}/months/{ym}/parts  the bytes of photos and tickets: Firebase's file storage needs the paid plan
-import { firebaseConfig, EMULATOR } from "./firebase-config.js?v=39";
+import { firebaseConfig, EMULATOR } from "./firebase-config.js?v=40";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const PART = 900 * 1024;               // a Firestore document holds up to 1 MB
@@ -32,10 +32,20 @@ function setMe(u) {
   };
 }
 
+/** Before it says who is signed in, Firebase asks its server about them and waits up to a minute for the answer. On a stalled
+    connection the app would not start that long, so while starting we give up after a few seconds; Firebase then goes on with what the phone knows. */
+function impatient() {
+  const real = globalThis.fetch;
+  const quick = (url, o = {}) => /accounts:lookup|securetoken\./.test(url?.url || url) ? real(url, { ...o, signal: AbortSignal.timeout(4000) }) : real(url, o);
+  globalThis.fetch = quick;
+  return () => { if (globalThis.fetch === quick) globalThis.fetch = real; };
+}
+
 export async function start(onUser) {
   let App;
   [App, A, F] = await Promise.all(["app", "auth", "firestore"].map(n => import(`${SDK}firebase-${n}.js`)));
   const fb = App.initializeApp(firebaseConfig);
+  const patient = impatient();
   auth = A.initializeAuth(fb, {
     persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence, A.browserSessionPersistence],
   });
@@ -46,7 +56,7 @@ export async function start(onUser) {
     F.connectFirestoreEmulator(db, "127.0.0.1", 8080);
     window.__google = name => A.signInWithCredential(auth, A.GoogleAuthProvider.credential(JSON.stringify({ sub: name, email: `${name}@example.com`, email_verified: true, name })));
   }
-  A.onAuthStateChanged(auth, u => { setMe(u); onUser(); });
+  A.onAuthStateChanged(auth, u => { patient(); setMe(u); onUser(); });
 }
 
 export async function signInGoogle() {

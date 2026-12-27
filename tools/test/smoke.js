@@ -164,6 +164,8 @@ const path = require("path"), fs = require("fs");
   await m.click("#set"); await m.locator(".people li", { hasText: "Clara" }).locator("[data-out]").click(); await m.click("#yes"); await h.waitForTimeout(2500);
   ok("a removed admin is out", !(await h.locator("#share,#headline").count()));
   await h.goto(adm); await h.reload(); await h.waitForTimeout(2000); ok("and the old admin link is dead", !(await h.locator("#share").count()));
+  await m.route(/accounts:lookup/, () => {}); await m.reload(); ok("a stalled sign-in check does not keep the app from starting", await m.waitForSelector(".windows", { timeout: 8000 }).then(() => true, () => false)); await m.unroute(/accounts:lookup/);
+  let stuck = true; await m.route(/scenes\.js/, r => stuck || r.fallback()); await m.goto("about:blank"); await m.goto(URL0, { waitUntil: "commit" }); await m.waitForSelector("#again", { timeout: 12000 }); await shot(m, "25-stuck"); stuck = false; await m.click("#again"); await m.waitForSelector(".windows"); ok("a start that hangs says so and can be repeated", true);
   await m.reload(); await m.waitForSelector(".windows"); ok("reload stays on the calendar", (await text(m)).includes("For Lena"));
   await m.click("#me"); await shot(m, "13-menu"); await m.click("[data-m=lang]"); await m.waitForTimeout(100); ok("German switch", (await text(m)).includes("Für Lena"));
   await m.click("#me"); await m.click("[data-m=privacy]"); await m.waitForTimeout(100); ok("privacy page", (await text(m)).includes("Datenschutzerklärung"));

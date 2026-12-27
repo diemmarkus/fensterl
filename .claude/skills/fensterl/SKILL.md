@@ -50,3 +50,6 @@ A second kind, chosen in the "new calendar" sheet: `style: "advent"` and 24 keys
 
 ## Notifications
 `push.js` (app) talks to `tools/sender` (Cloudflare Worker `fensterl`, deployed by Cloudflare from `wrangler.toml` on every push to `main`; one Durable Object keeps everything, a cron looks every 15 minutes). `when.js` decides what is due: loved ones at 8:00 on the day; makers two days before at 9:00 for a month, the evening before at 18:00 for a door. The sender has no key to the database: the app sends its sign-in token along and the sender reads the calendar with it. It never learns what is in a window, only whether it is filled. It also finds the place names behind short Google Maps links (`?place=`). Tests: `tools/test/sender.test.mjs` (no emulators) and `tools/test/notify.js`.
+
+## Starting up
+On 2026-12-27 Markus's phone stayed on the word "Fensterl", the placeholder in `index.html`. It stays until Firebase has said who is signed in, and Firebase waits for its server up to a minute. So `impatient` in `store.js` cuts that short, and a script in `index.html` offers a clean reload after 9 seconds. Keep that script free of modules: it has to work when `app.js` does not.
