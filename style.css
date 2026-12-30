@@ -88,7 +88,9 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .garland{display:block;width:calc(100% + 2*clamp(18px,4.500vw,52px) - 12px);margin:-20px calc(6px - clamp(18px,4.500vw,52px)) 16px}
 .windows li{position:relative}
 .vines{position:absolute;left:-13.800%;top:0;width:127.600%;height:auto;margin-top:-13.800%;pointer-events:none}
-@media(min-width:680px){.windows{gap:24px 60px}.ground .house{max-width:680px}}
+@media(min-width:680px){.windows{gap:24px 60px}.ground .house{max-width:780px}}
+/* on a phone the wall runs from edge to edge and the cornice beyond it (wall = 91% of the house) */
+@media(max-width:679px){div.street:not(.board){padding-top:16px}div.street>div.house:has(.wall){width:110%;margin-inline:-5%}}
 .rail{position:absolute;left:0;bottom:0;width:100%;height:46px}
 .base{height:40px;margin-inline:3.500%;background:radial-gradient(circle,var(--iron) 1.800px,#0000 2.300px) 50% 5px/40px 30px,linear-gradient(90deg,var(--trim2) 1px,#0000 1px) 50% 0/80px 100%,var(--base);border-top:4px solid var(--trim)}
 .win{display:block;width:100%;border:0;padding:0;background:none;color:var(--plate)}

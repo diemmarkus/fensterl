@@ -1,9 +1,9 @@
-import { SERVICE } from "./firebase-config.js?v=40";
-import * as store from "./store.js?v=40";
-import { t, has, lang, setLang, locale } from "./i18n.js?v=40";
-import { scene, LOOKS } from "./scenes.js?v=40";
-import * as push from "./push.js?v=40";
-import { legalDoc } from "./legal.js?v=40";
+import { SERVICE } from "./firebase-config.js?v=41";
+import * as store from "./store.js?v=41";
+import { t, has, lang, setLang, locale } from "./i18n.js?v=41";
+import { scene, LOOKS } from "./scenes.js?v=41";
+import * as push from "./push.js?v=41";
+import { legalDoc } from "./legal.js?v=41";
 
 globalThis.flRuns = true; // for the script in index.html that steps in when the start hangs
 const $ = (s, r = document) => r.querySelector(s);
